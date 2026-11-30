@@ -55,14 +55,17 @@ jobs:
           python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
           import json
           s = json.load(open("docs/dev-status.json"))
-          o = s["overall"]
-          print(f"## Development status: {o['percent']}% ({o['complete']} of {o['counted']} items verified complete, v{s['version']})\n")
-          print("| Status | Items |\n|---|---|")
-          for k, n in s["counts"].items():
-              print(f"| {k} | {n} |")
-          print("\n| Category | Complete | Counted | % |\n|---|---|---|---|")
+          i, f = s["indicators"], s["features"]
+          print(f"## Development status (v{s['version']}, {f['current']} current-release features)\n")
+          print("| Measure | % |\n|---|---|")
+          print(f"| Development completion | {i['development']}% |\n| Testing & validation | {i['testing']}% |\n"
+                f"| Production readiness | {i['readiness']}% |")
+          print(f"\nNot counted: {f['future']} future-release items, {f['verification_tasks']} verification tasks. "
+                f"Not fully implemented: {len(s['incomplete'])}. Implemented, awaiting verification: "
+                f"{len(s['awaiting_verification'])}.")
+          print("\n| Category | Features | Development | Testing | Ready |\n|---|---|---|---|---|")
           for c in s["categories"]:
-              print(f"| {c['title']} | {c['complete']} | {c['counted']} | {c['percent']}% |")
+              print(f"| {c['title']} | {c['features']} | {c['development']}% | {c['testing']}% | {c['readiness']}% |")
           v = s["vendors"]
           print(f"\nVendors verified on real hardware: {v['verified_on_hardware']} of {v['total']}.")
           EOF

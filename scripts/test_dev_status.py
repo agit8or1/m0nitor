@@ -40,27 +40,48 @@ class Validation(unittest.TestCase):
     def test_repository_roadmap_is_valid(self):
         ds.validate(self.data, self.profiles)
 
-    def test_complete_needs_real_evidence(self):
+    def test_verified_needs_real_evidence(self):
         def m(d):
             i = self.item(d, "sys.vendor-parsers")
-            i["status"] = "complete"
-        self.invalid(m, "complete needs production, staging or lab evidence")
+            i.update(testing="verified", readiness="ready")
+            i.pop("tests")
+        self.invalid(m, "verified needs production, staging or lab evidence")
 
     def test_ci_evidence_is_enough_only_for_tooling(self):
-        def m(d):
-            i = self.item(d, "test.unit")
-            del i["kind"]
-        self.invalid(m, "complete needs production")
+        self.invalid(lambda d: self.item(d, "test.unit").pop("kind"), "verified needs production")
 
-    def test_awaiting_cannot_claim_verified_evidence(self):
-        self.invalid(lambda d: self.item(d, "col.ipfix").update(evidence="production"), "awaiting verification")
+    def test_automated_needs_existing_test_files(self):
+        self.invalid(lambda d: self.item(d, "col.ipfix").pop("tests"), "must list the test files")
+        self.invalid(lambda d: self.item(d, "col.ipfix").update(tests=["app/tests/test_nope.py"]), "does not exist")
 
-    def test_blocked_needs_reason(self):
-        self.invalid(lambda d: self.item(d, "ven.pfsense").pop("blocked_by"), "blocked needs blocked_by")
+    def test_evidence_only_with_verified_testing(self):
+        self.invalid(lambda d: self.item(d, "col.ipfix").update(evidence="production"), "recorded but testing")
 
-    def test_unknown_status_and_duplicate_id(self):
-        self.invalid(lambda d: self.item(d, "col.ipfix").update(status="done"), "unknown status")
+    def test_ready_needs_complete_verified_and_unblocked(self):
+        self.invalid(lambda d: self.item(d, "col.ipfix").update(readiness="ready"), "ready needs")
+        self.invalid(lambda d: self.item(d, "col.pipeline").update(blocked_by="x"), "ready needs")
+
+    def test_not_started_cannot_claim_testing(self):
+        self.invalid(lambda d: self.item(d, "sys.auth-view").update(testing="automated",
+                                                                    tests=["app/tests/test_web.py"]), "nothing to test")
+
+    def test_partial_needs_note(self):
+        self.invalid(lambda d: self.item(d, "perf.detector").pop("note"), "needs a note")
+
+    def test_verification_tasks_have_progress_only(self):
+        self.invalid(lambda d: self.item(d, "ven.pfsense").update(implementation="complete"), "has progress")
+        self.invalid(lambda d: self.item(d, "ven.pfsense").update(progress="done"), "needs production")
+
+    def test_unknown_values_and_duplicates(self):
+        self.invalid(lambda d: self.item(d, "col.ipfix").update(implementation="done"), "unknown implementation")
+        self.invalid(lambda d: self.item(d, "col.ipfix").update(release="someday"), "release must be")
         self.invalid(lambda d: d["items"].append(copy.deepcopy(d["items"][0])), "duplicate id")
+
+        def dup_title(d):
+            x = copy.deepcopy(d["items"][0])
+            x["id"] = "col.copy"
+            d["items"].append(x)
+        self.invalid(dup_title, "duplicate title")
 
     def test_vendor_list_must_match_code(self):
         self.invalid(lambda d: d["vendors"].pop(), "vendors must list exactly")
@@ -70,35 +91,51 @@ class Validation(unittest.TestCase):
             next(v for v in d["vendors"] if v["id"] == "pfsense")["real_device"] = "yes"
         self.invalid(m, "vendors.py says")
 
-    def test_every_status_class_is_known(self):
-        self.assertEqual(list(ds.STATUSES), ["complete", "awaiting_verification", "partial", "in_progress", "planned",
-                                             "blocked", "deferred"])
+
+def feat(impl="complete", test="none", ready="not_ready", release="current", **kw):
+    return {"implementation": impl, "testing": test, "readiness": ready, "release": release, **kw}
 
 
 class Calculation(unittest.TestCase):
-    def test_only_complete_counts_and_deferred_is_excluded(self):
-        items = [{"status": s} for s in ["complete", "complete", "awaiting_verification", "partial", "deferred"]]
-        t = ds.tally(items)
-        self.assertEqual((t["complete"], t["counted"], t["total"], t["percent"]), (2, 4, 5, 50))
+    def test_credits_per_implementation_level(self):
+        items = [feat(x) for x in ("complete", "substantial", "partial", "early", "not_started")]
+        self.assertEqual(ds.indicators(items)["development"]["percent"], (100 + 75 + 50 + 25) // 5)
 
-    def test_percent_rounds_down(self):
-        t = ds.tally([{"status": "complete"}, {"status": "complete"}, {"status": "planned"}])
-        self.assertEqual(t["percent"], 66)
+    def test_untested_feature_counts_fully_for_development(self):
+        o = ds.indicators([feat("complete", "none"), feat("complete", "automated")])
+        self.assertEqual((o["development"]["percent"], o["testing"]["percent"], o["readiness"]["percent"]), (100, 25, 0))
 
-    def test_vendor_parser_alone_is_never_complete(self):
+    def test_three_measures_are_independent(self):
+        o = ds.indicators([feat("complete", "verified", "ready"), feat("partial", "verified_partial"),
+                           feat("not_started")])
+        self.assertEqual(o["development"]["percent"], 50)
+        self.assertEqual(o["testing"]["percent"], 58)   # (100 + 75 + 0) / 3, rounded down
+        self.assertEqual(o["readiness"]["percent"], 33)
+
+    def test_future_items_and_tasks_are_not_counted(self):
+        base = [feat("complete", "verified", "ready")]
+        more = base + [feat("not_started", release="future"),
+                       {"kind": "verification", "release": "current", "progress": "not_started"}]
+        self.assertEqual(ds.indicators(base), ds.indicators(more))
+
+    def test_vendor_parser_alone_is_never_verified(self):
         stats = ds.compute(roadmap(), ds.app_version(), ds.vendor_profiles())
         for r in stats["_vrows"]:
             if r["real_device"] != "yes":
-                self.assertNotEqual(r["status"], "complete", r["id"])
-        self.assertEqual([r["id"] for r in stats["_vrows"] if r["status"] == "complete"], ["opnsense"])
+                self.assertNotEqual(r["status"], "verified", r["id"])
+        self.assertEqual([r["id"] for r in stats["_vrows"] if r["status"] == "verified"], ["opnsense"])
 
     def test_json_matches_items(self):
         d = roadmap()
         s = json.loads((ROOT / "docs/dev-status.json").read_text(encoding="utf-8"))
-        self.assertEqual(s["overall"]["total"], len(d["items"]))
-        self.assertEqual(s["overall"]["complete"], sum(1 for i in d["items"] if i["status"] == "complete"))
-        self.assertEqual(sum(c["total"] for c in s["categories"]), len(d["items"]))
+        cur = ds.counted(d["items"])
+        self.assertEqual(s["features"]["current"], len(cur))
+        self.assertEqual(s["features"]["current"] + s["features"]["future"] + s["features"]["verification_tasks"],
+                         len(d["items"]))
+        self.assertEqual(s["readiness"]["ready"], sum(i["readiness"] == "ready" for i in cur))
+        self.assertEqual(sum(c["features"] for c in s["categories"]), len(cur))
         self.assertEqual(len(s["categories"]), 23)
+        self.assertEqual(set(s["indicators"]), {"development", "testing", "readiness"})
 
 
 class GeneratedFiles(unittest.TestCase):
@@ -117,12 +154,16 @@ class GeneratedFiles(unittest.TestCase):
             self.assertTrue(root.tag.endswith("svg"))
             self.assertIn(bg, text)
             self.assertNotIn("<script", text)
+        for k in ds.INDICATORS:
+            ET.fromstring((ROOT / f"docs/badges/{k}.svg").read_text(encoding="utf-8"))
 
-    def test_readme_block_present_once(self):
+    def test_readme_block_present_once_with_three_measures(self):
         r = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertEqual(r.count(ds.README_START), 1)
         self.assertEqual(r.count(ds.README_END), 1)
         self.assertIn("Pre-release", r)  # the pre-release warning stays
+        for label in ("Development completion", "Testing & validation", "Production readiness"):
+            self.assertIn(label, r)
 
 
 class Links(unittest.TestCase):

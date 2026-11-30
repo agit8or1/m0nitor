@@ -1,322 +1,655 @@
 {
-  "schema": 1,
+  "schema": 2,
   "project": "m0nitor",
   "version": "1.63",
   "asOf": "2026-11-30",
   "source": "docs/roadmap.json",
-  "method": "Only items with status complete count, and complete needs production, staging or lab evidence (CI evidence only for tooling). Deferred items are excluded from the denominator. Percentages are rounded down.",
-  "overall": {
-    "complete": 88,
-    "counted": 161,
-    "total": 164,
-    "percent": 54
+  "methodology": "docs/roadmap-methodology.md",
+  "method": {
+    "scope": "Current-release features only. Future-release items and verification tasks are listed, never counted.",
+    "development": {
+      "complete": 100,
+      "substantial": 75,
+      "partial": 50,
+      "early": 25,
+      "not_started": 0
+    },
+    "testing": {
+      "verified": 100,
+      "verified_partial": 75,
+      "automated": 50,
+      "none": 0
+    },
+    "readiness": "ready = implemented, verified on production, staging or lab evidence, nothing blocking",
+    "rounding": "down"
   },
-  "counts": {
-    "Complete": 88,
-    "Awaiting verification": 30,
-    "Partial": 6,
-    "In progress": 0,
-    "Planned": 34,
-    "Blocked": 3,
-    "Deferred": 3
+  "indicators": {
+    "development": 94,
+    "testing": 80,
+    "readiness": 65
   },
+  "features": {
+    "current": 134,
+    "future": 21,
+    "verification_tasks": 10
+  },
+  "development": {
+    "percent": 94,
+    "implemented": 123,
+    "counts": {
+      "complete": 123,
+      "substantial": 3,
+      "partial": 3,
+      "early": 0,
+      "not_started": 5
+    }
+  },
+  "testing": {
+    "percent": 80,
+    "verified": 88,
+    "counts": {
+      "verified": 88,
+      "verified_partial": 5,
+      "automated": 31,
+      "none": 10
+    }
+  },
+  "readiness": {
+    "percent": 65,
+    "ready": 88
+  },
+  "incomplete": [
+    {
+      "id": "sys.auth-view",
+      "title": "Authentication events view",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "snmp.interface-alerts",
+      "title": "Interface errors and utilization thresholds as findings",
+      "implementation": "partial",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "disc.inventory-identity",
+      "title": "Inventory names follow the device identity, not the address",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "ids.dtest-more",
+      "title": "Detection-test scenarios for IDS and firewall-log rules",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "dns.server-card",
+      "title": "Server page DNS card (transport and names with correlation confidence)",
+      "implementation": "partial",
+      "testing": "verified_partial",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "inc.export",
+      "title": "Incident export (report for a ticket or customer)",
+      "implementation": "substantial",
+      "testing": "automated",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "ex.certs",
+      "title": "External exposure checks: certificate expiry for published services (own addresses, opt-in)",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "perf.detector",
+      "title": "Detector keeps its schedule when ClickHouse queries time out",
+      "implementation": "substantial",
+      "testing": "verified_partial",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "perf.loop-recovery",
+      "title": "Background loops (detector, ingest, health, SNMP, Zeek) recover from database errors",
+      "implementation": "partial",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "inst.installer",
+      "title": "Installer script for a fresh host",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "current"
+    },
+    {
+      "id": "ui.identity-labels",
+      "title": "Every page labels devices by identity rather than address",
+      "implementation": "substantial",
+      "testing": "verified_partial",
+      "readiness": "not_ready",
+      "release": "current"
+    }
+  ],
+  "awaiting_verification": [
+    "col.netflow-v5",
+    "col.ipfix",
+    "col.sflow",
+    "col.flowdiag",
+    "col.multi-site",
+    "sys.vendor-parsers",
+    "sys.generic",
+    "sys.host-auth",
+    "snmp.v3",
+    "snmp.multivendor",
+    "disc.ndp-dhcp",
+    "disc.devices",
+    "ven.pfsense-block",
+    "tr.lan-lan",
+    "tr.ipv6",
+    "nat.wan-only",
+    "nat.guided",
+    "ids.device-events",
+    "dns.answers",
+    "zeek.ingest",
+    "zeek.script",
+    "zeek.mirror",
+    "ti.ids-cve",
+    "ti.software",
+    "ti.feeds",
+    "al.channels",
+    "al.routing",
+    "al.maintenance",
+    "al.autoresp-live",
+    "al.health",
+    "rep.daily",
+    "sec.roles",
+    "sec.site-restrict",
+    "int.webhook",
+    "ui.onboarding"
+  ],
+  "future": [
+    {
+      "id": "sys.tls",
+      "title": "TLS syslog (RFC 5425) on the monitor",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "snmp.librenms",
+      "title": "Optional LibreNMS adapter for interface counters",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "disc.netbox",
+      "title": "Optional NetBox adapter for inventory and prefixes",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "ven.enforcement",
+      "title": "Blocking adapters for other vendors",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "geo.policy-vendors",
+      "title": "GeoIP policy read from other vendors",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "dns.resolvers",
+      "title": "Query logs from other resolvers (Pi-hole, BIND, Windows DNS)",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "zeek.guided",
+      "title": "Guided Zeek sensor setup from the UI",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "ti.versions",
+      "title": "Version-aware software matching",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "bl.more-rules",
+      "title": "Learned baselines for the other rules (they use thresholds or novelty today)",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "rep.csv",
+      "title": "CSV export of tables and findings",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "rep.scheduled",
+      "title": "Scheduled reports (weekly traffic and security summary)",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "ex.ports",
+      "title": "Opt-in check of open ports on your own published addresses",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "perf.scale-out",
+      "title": "Several collectors or ClickHouse shards for large sites",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "sec.sso",
+      "title": "Single sign-on (OIDC)",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "int.fleet-sites",
+      "title": "Import firewalls and sites from an OPNsense fleet manager",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "int.fleet-health",
+      "title": "Monitoring health and findings exported to a fleet manager's view",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "int.tickets",
+      "title": "Incidents create or update tickets in a ticketing / PSA system",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "int.assets",
+      "title": "Device identities linked to assets in an IT documentation system",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "int.api-tokens",
+      "title": "Read-only API tokens for other systems",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "inst.images",
+      "title": "Published release images",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    },
+    {
+      "id": "test.e2e",
+      "title": "Browser end-to-end tests against the demo",
+      "implementation": "not_started",
+      "testing": "none",
+      "readiness": "not_ready",
+      "release": "future"
+    }
+  ],
+  "verification_tasks": [
+    {
+      "id": "ven.pfsense",
+      "title": "pfSense real-device validation (softflowd capture mode, UDP filterlog, REST blocking)",
+      "release": "current",
+      "progress": "not_started",
+      "blocked_by": "No pfSense hardware available to the project."
+    },
+    {
+      "id": "ven.fortigate",
+      "title": "FortiGate real-device validation (NetFlow v9/IPFIX per interface, key=value syslog)",
+      "release": "current",
+      "progress": "not_started",
+      "blocked_by": "No FortiGate hardware available to the project."
+    },
+    {
+      "id": "ven.others",
+      "title": "Real-device validation of the remaining 17 PARTIAL families",
+      "release": "current",
+      "progress": "not_started"
+    },
+    {
+      "id": "ven.generic",
+      "title": "Aruba, Omada and generic devices on real hardware",
+      "release": "current",
+      "progress": "not_started"
+    },
+    {
+      "id": "perf.large",
+      "title": "Measured CPU/RAM sizing above 500 flows/s on target hardware",
+      "release": "future",
+      "progress": "not_started"
+    },
+    {
+      "id": "sec.review",
+      "title": "Independent security review",
+      "release": "current",
+      "progress": "not_started"
+    },
+    {
+      "id": "inst.restore-drill",
+      "title": "Restore drill on a fresh VM",
+      "release": "current",
+      "progress": "not_started"
+    },
+    {
+      "id": "ui.a11y",
+      "title": "Accessibility review (keyboard, contrast, screen readers)",
+      "release": "future",
+      "progress": "not_started"
+    },
+    {
+      "id": "test.second-vendor",
+      "title": "A second vendor verified on hardware",
+      "release": "current",
+      "progress": "not_started",
+      "blocked_by": "No pfSense or FortiGate hardware available to the project."
+    },
+    {
+      "id": "test.v1",
+      "title": "1.0 release criteria: installer, restore drill, second vendor verified",
+      "release": "current",
+      "progress": "not_started"
+    }
+  ],
   "categories": [
     {
       "id": "collection",
       "title": "NetFlow, IPFIX and sFlow collection",
-      "complete": 3,
-      "counted": 8,
-      "total": 8,
-      "percent": 37,
-      "counts": {
-        "Complete": 3,
-        "Awaiting verification": 5
-      }
+      "features": 8,
+      "future": 0,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 68,
+      "readiness": 37
     },
     {
       "id": "syslog",
       "title": "Syslog collection and normalization",
-      "complete": 4,
-      "counted": 9,
-      "total": 9,
-      "percent": 44,
-      "counts": {
-        "Complete": 4,
-        "Awaiting verification": 3,
-        "Planned": 2
-      }
+      "features": 8,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 87,
+      "testing": 68,
+      "readiness": 50
     },
     {
       "id": "snmp",
       "title": "SNMP monitoring",
-      "complete": 2,
-      "counted": 6,
-      "total": 6,
-      "percent": 33,
-      "counts": {
-        "Complete": 2,
-        "Awaiting verification": 2,
-        "Planned": 2
-      }
+      "features": 5,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 90,
+      "testing": 60,
+      "readiness": 40
     },
     {
       "id": "discovery",
       "title": "Device discovery and inventory",
-      "complete": 5,
-      "counted": 9,
-      "total": 9,
-      "percent": 55,
-      "counts": {
-        "Complete": 5,
-        "Awaiting verification": 2,
-        "Planned": 2
-      }
+      "features": 8,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 87,
+      "testing": 75,
+      "readiness": 62
     },
     {
       "id": "vendors",
       "title": "Firewall and network vendor compatibility",
-      "complete": 3,
-      "counted": 8,
-      "total": 9,
-      "percent": 37,
-      "counts": {
-        "Complete": 3,
-        "Awaiting verification": 1,
-        "Planned": 2,
-        "Blocked": 2,
-        "Deferred": 1
-      }
+      "features": 4,
+      "future": 1,
+      "verification_tasks": 4,
+      "development": 100,
+      "testing": 87,
+      "readiness": 75
     },
     {
       "id": "traffic",
       "title": "Traffic analysis",
-      "complete": 7,
-      "counted": 9,
-      "total": 9,
-      "percent": 77,
-      "counts": {
-        "Complete": 7,
-        "Awaiting verification": 1,
-        "Partial": 1
-      }
+      "features": 9,
+      "future": 0,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 88,
+      "readiness": 77
     },
     {
       "id": "nat",
       "title": "NAT attribution",
-      "complete": 3,
-      "counted": 5,
-      "total": 5,
-      "percent": 60,
-      "counts": {
-        "Complete": 3,
-        "Awaiting verification": 2
-      }
+      "features": 5,
+      "future": 0,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 80,
+      "readiness": 60
     },
     {
       "id": "geo",
       "title": "Geographic mapping",
-      "complete": 5,
-      "counted": 5,
-      "total": 6,
-      "percent": 100,
-      "counts": {
-        "Complete": 5,
-        "Deferred": 1
-      }
+      "features": 5,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 100,
+      "readiness": 100
     },
     {
       "id": "ids",
       "title": "IDS and security detection",
-      "complete": 6,
-      "counted": 8,
-      "total": 8,
-      "percent": 75,
-      "counts": {
-        "Complete": 6,
-        "Partial": 1,
-        "Planned": 1
-      }
+      "features": 8,
+      "future": 0,
+      "verification_tasks": 0,
+      "development": 87,
+      "testing": 84,
+      "readiness": 75
     },
     {
       "id": "dns",
       "title": "DNS analysis",
-      "complete": 4,
-      "counted": 7,
-      "total": 7,
-      "percent": 57,
-      "counts": {
-        "Complete": 4,
-        "Awaiting verification": 1,
-        "Partial": 1,
-        "Planned": 1
-      }
+      "features": 6,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 91,
+      "testing": 87,
+      "readiness": 66
     },
     {
       "id": "zeek",
       "title": "Zeek integration",
-      "complete": 1,
-      "counted": 5,
-      "total": 5,
-      "percent": 20,
-      "counts": {
-        "Complete": 1,
-        "Awaiting verification": 3,
-        "Planned": 1
-      }
+      "features": 4,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 37,
+      "readiness": 25
     },
     {
       "id": "intel",
       "title": "Threat intelligence",
-      "complete": 2,
-      "counted": 6,
-      "total": 6,
-      "percent": 33,
-      "counts": {
-        "Complete": 2,
-        "Awaiting verification": 2,
-        "Planned": 2
-      }
+      "features": 5,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 70,
+      "readiness": 40
     },
     {
       "id": "baselines",
       "title": "Baseline learning and anomaly detection",
-      "complete": 4,
-      "counted": 5,
-      "total": 5,
-      "percent": 80,
-      "counts": {
-        "Complete": 4,
-        "Planned": 1
-      }
+      "features": 4,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 100,
+      "readiness": 100
     },
     {
       "id": "incidents",
       "title": "Incident management and investigation",
-      "complete": 5,
-      "counted": 6,
-      "total": 6,
-      "percent": 83,
-      "counts": {
-        "Complete": 5,
-        "Planned": 1
-      }
+      "features": 6,
+      "future": 0,
+      "verification_tasks": 0,
+      "development": 95,
+      "testing": 91,
+      "readiness": 83
     },
     {
       "id": "alerting",
       "title": "Alerting and notifications",
-      "complete": 3,
-      "counted": 8,
-      "total": 8,
-      "percent": 37,
-      "counts": {
-        "Complete": 3,
-        "Awaiting verification": 3,
-        "Partial": 1,
-        "Planned": 1
-      }
+      "features": 8,
+      "future": 0,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 71,
+      "readiness": 37
     },
     {
       "id": "reporting",
       "title": "Wallboards and reporting",
-      "complete": 2,
-      "counted": 5,
-      "total": 5,
-      "percent": 40,
-      "counts": {
-        "Complete": 2,
-        "Awaiting verification": 1,
-        "Planned": 2
-      }
+      "features": 3,
+      "future": 2,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 66,
+      "readiness": 66
     },
     {
       "id": "exposure",
       "title": "Network exposure analysis",
-      "complete": 3,
-      "counted": 5,
-      "total": 5,
-      "percent": 60,
-      "counts": {
-        "Complete": 3,
-        "Planned": 2
-      }
+      "features": 4,
+      "future": 1,
+      "verification_tasks": 0,
+      "development": 75,
+      "testing": 75,
+      "readiness": 75
     },
     {
       "id": "performance",
       "title": "Performance and scalability",
-      "complete": 4,
-      "counted": 6,
-      "total": 7,
-      "percent": 66,
-      "counts": {
-        "Complete": 4,
-        "Partial": 1,
-        "Planned": 1,
-        "Deferred": 1
-      }
+      "features": 6,
+      "future": 1,
+      "verification_tasks": 1,
+      "development": 87,
+      "testing": 79,
+      "readiness": 66
     },
     {
       "id": "security",
       "title": "Privacy and security hardening",
-      "complete": 8,
-      "counted": 12,
-      "total": 12,
-      "percent": 66,
-      "counts": {
-        "Complete": 8,
-        "Awaiting verification": 2,
-        "Planned": 2
-      }
+      "features": 10,
+      "future": 1,
+      "verification_tasks": 1,
+      "development": 100,
+      "testing": 90,
+      "readiness": 80
     },
     {
       "id": "integrations",
       "title": "External integrations",
-      "complete": 0,
-      "counted": 6,
-      "total": 6,
-      "percent": 0,
-      "counts": {
-        "Awaiting verification": 1,
-        "Planned": 5
-      }
+      "features": 1,
+      "future": 5,
+      "verification_tasks": 0,
+      "development": 100,
+      "testing": 50,
+      "readiness": 0
     },
     {
       "id": "install",
       "title": "Installation and upgrades",
-      "complete": 4,
-      "counted": 7,
-      "total": 7,
-      "percent": 57,
-      "counts": {
-        "Complete": 4,
-        "Planned": 3
-      }
+      "features": 5,
+      "future": 1,
+      "verification_tasks": 1,
+      "development": 80,
+      "testing": 80,
+      "readiness": 80
     },
     {
       "id": "ui",
       "title": "User interface and experience",
-      "complete": 6,
-      "counted": 9,
-      "total": 9,
-      "percent": 66,
-      "counts": {
-        "Complete": 6,
-        "Awaiting verification": 1,
-        "Partial": 1,
-        "Planned": 1
-      }
+      "features": 8,
+      "future": 0,
+      "verification_tasks": 1,
+      "development": 96,
+      "testing": 90,
+      "readiness": 75
     },
     {
       "id": "testing",
       "title": "Testing and production readiness",
-      "complete": 4,
-      "counted": 7,
-      "total": 7,
-      "percent": 57,
-      "counts": {
-        "Complete": 4,
-        "Planned": 2,
-        "Blocked": 1
-      }
+      "features": 4,
+      "future": 1,
+      "verification_tasks": 2,
+      "development": 100,
+      "testing": 100,
+      "readiness": 100
     }
   ],
   "vendors": {
@@ -333,7 +666,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "yes",
-        "status": "complete"
+        "status": "verified"
       },
       {
         "id": "pfsense",
@@ -343,7 +676,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "fortigate",
@@ -353,7 +686,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "panos",
@@ -363,7 +696,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "cisco_asa",
@@ -373,7 +706,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "cisco_ftd",
@@ -383,7 +716,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "cisco_ios",
@@ -393,7 +726,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "meraki",
@@ -403,7 +736,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "junos",
@@ -413,7 +746,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "mikrotik",
@@ -423,7 +756,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "unifi",
@@ -433,7 +766,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "edgeos",
@@ -443,7 +776,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "vyos",
@@ -453,7 +786,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "linux",
@@ -463,7 +796,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "openwrt",
@@ -473,7 +806,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "ddwrt",
@@ -483,7 +816,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "sophos",
@@ -493,7 +826,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "sonicwall",
@@ -503,7 +836,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "watchguard",
@@ -513,7 +846,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "checkpoint",
@@ -523,7 +856,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "huawei",
@@ -533,7 +866,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "awaiting"
       },
       {
         "id": "aruba",
@@ -543,7 +876,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "generic"
       },
       {
         "id": "omada",
@@ -553,7 +886,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "generic"
       },
       {
         "id": "generic",
@@ -563,7 +896,7 @@
         "parser_tests": "pass",
         "lab": "no",
         "real_device": "no",
-        "status": "awaiting_verification"
+        "status": "generic"
       }
     ]
   }

@@ -27,7 +27,7 @@
 | **Architecture** — components, data flow, trust boundaries | [architecture.md](architecture.md) |
 | **API and storage** — HTTP API, ClickHouse and SQLite schema | [api.md](api.md) |
 | **Troubleshooting** | [troubleshooting.md](troubleshooting.md) |
-| **Roadmap and development status** — every item with status and evidence, generated from [roadmap.json](roadmap.json) | [ROADMAP.md](ROADMAP.md), [dev-status.json](dev-status.json) |
+| **Roadmap and development status** — development completion, testing & validation and production readiness per feature, generated from [roadmap.json](roadmap.json) | [ROADMAP.md](ROADMAP.md), [roadmap-methodology.md](roadmap-methodology.md), [dev-status.json](dev-status.json) |
 | **Investigation program record** — phase reports for v1.40–v1.50 | [improvement-plan.md](improvement-plan.md) |
 | **Changelog** | [../CHANGELOG.md](../CHANGELOG.md) |
 | **Contributing** | [../CONTRIBUTING.md](../CONTRIBUTING.md) |

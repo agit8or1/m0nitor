@@ -2,36 +2,36 @@
 
 <!-- Generated from docs/roadmap.json and app/netmon/vendors.py by scripts/dev_status.py. -->
 
-**1 of 24** device profiles are verified on a real device; 20 have a vendor parser that passes synthetic tests only; 3 are generic profiles (flows, SNMP, syslog stored and categorized by keyword, no firewall decisions). Every unverified profile is *Awaiting verification*.
+**1 of 24** device profiles are verified on a real device; 20 have a vendor parser that passes synthetic tests only; 3 are generic profiles (flows, SNMP, syslog stored and categorized by keyword, no firewall decisions).
 
-A parser that exists and passes tests is **not** full support: field positions and export behaviour vary by firmware. A profile becomes *Complete* only after the [field validation](field-validation.md) procedure passes on real hardware.
+Implementation and verification are separate columns. A parser that exists and passes tests is implemented, but it is **not** full support: field positions and export behaviour vary by firmware. A profile is verified only after the [field validation](field-validation.md) procedure passes on real hardware.
 
 | Device | Implementation | Parser tests (synthetic) | Lab validation | Real-device validation | Firewall decisions | Blocking adapter | Overall |
 |---|---|---|---|---|---|---|---|
-| OPNsense (`opnsense`) | vendor parser `opnsense` | ✅ pass | — | ✅ yes | yes | opnsense | **Complete** |
-| pfSense (`pfsense`) | vendor parser `opnsense` | ✅ pass | — | — | yes | pfsense (fake firewall only) | **Awaiting verification** |
-| Fortinet FortiGate (`fortigate`) | vendor parser `fortigate` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| Palo Alto Networks PAN-OS (`panos`) | vendor parser `panos` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| Cisco ASA (`cisco_asa`) | vendor parser `cisco` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| Cisco Firepower / FTD (`cisco_ftd`) | vendor parser `cisco` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| Cisco IOS / IOS-XE (`cisco_ios`) | vendor parser `cisco` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| Cisco Meraki MX (`meraki`) | vendor parser `meraki` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| Juniper SRX / Junos (`junos`) | vendor parser `junos` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| MikroTik RouterOS (`mikrotik`) | vendor parser `mikrotik` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| Ubiquiti UniFi gateways / UDM (`unifi`) | vendor parser `netfilter` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| Ubiquiti EdgeRouter / EdgeOS (`edgeos`) | vendor parser `netfilter` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| VyOS (`vyos`) | vendor parser `netfilter` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| Linux nftables / iptables (`linux`) | vendor parser `netfilter` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| OpenWrt (`openwrt`) | vendor parser `netfilter` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| DD-WRT (`ddwrt`) | vendor parser `netfilter` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| Sophos Firewall (SFOS) (`sophos`) | vendor parser `kv` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| SonicWall (SonicOS) (`sonicwall`) | vendor parser `kv` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| WatchGuard Firebox (`watchguard`) | vendor parser `watchguard` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| Check Point (Gaia) (`checkpoint`) | vendor parser `kv` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| Huawei (USG / AR / CE) (`huawei`) | vendor parser `huawei` | ✅ pass | — | — | yes | — | **Awaiting verification** |
-| HPE Aruba (CX / AOS-S) (`aruba`) | generic (`generic` keyword categories) | ✅ pass | — | — | no | — | **Awaiting verification** |
-| TP-Link Omada (`omada`) | generic (`generic` keyword categories) | ✅ pass | — | — | no | — | **Awaiting verification** |
-| Generic router / switch / firewall (`generic`) | generic (`generic` keyword categories) | ✅ pass | — | — | no | — | **Awaiting verification** |
+| OPNsense (`opnsense`) | vendor parser `opnsense` | ✅ pass | — | ✅ yes | yes | opnsense | **Verified on hardware** |
+| pfSense (`pfsense`) | vendor parser `opnsense` | ✅ pass | — | — | yes | pfsense (fake firewall only) | **Implemented, awaiting verification** |
+| Fortinet FortiGate (`fortigate`) | vendor parser `fortigate` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| Palo Alto Networks PAN-OS (`panos`) | vendor parser `panos` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| Cisco ASA (`cisco_asa`) | vendor parser `cisco` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| Cisco Firepower / FTD (`cisco_ftd`) | vendor parser `cisco` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| Cisco IOS / IOS-XE (`cisco_ios`) | vendor parser `cisco` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| Cisco Meraki MX (`meraki`) | vendor parser `meraki` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| Juniper SRX / Junos (`junos`) | vendor parser `junos` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| MikroTik RouterOS (`mikrotik`) | vendor parser `mikrotik` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| Ubiquiti UniFi gateways / UDM (`unifi`) | vendor parser `netfilter` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| Ubiquiti EdgeRouter / EdgeOS (`edgeos`) | vendor parser `netfilter` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| VyOS (`vyos`) | vendor parser `netfilter` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| Linux nftables / iptables (`linux`) | vendor parser `netfilter` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| OpenWrt (`openwrt`) | vendor parser `netfilter` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| DD-WRT (`ddwrt`) | vendor parser `netfilter` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| Sophos Firewall (SFOS) (`sophos`) | vendor parser `kv` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| SonicWall (SonicOS) (`sonicwall`) | vendor parser `kv` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| WatchGuard Firebox (`watchguard`) | vendor parser `watchguard` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| Check Point (Gaia) (`checkpoint`) | vendor parser `kv` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| Huawei (USG / AR / CE) (`huawei`) | vendor parser `huawei` | ✅ pass | — | — | yes | — | **Implemented, awaiting verification** |
+| HPE Aruba (CX / AOS-S) (`aruba`) | generic (`generic` keyword categories) | ✅ pass | — | — | no | — | **Generic profile, awaiting verification** |
+| TP-Link Omada (`omada`) | generic (`generic` keyword categories) | ✅ pass | — | — | no | — | **Generic profile, awaiting verification** |
+| Generic router / switch / firewall (`generic`) | generic (`generic` keyword categories) | ✅ pass | — | — | no | — | **Generic profile, awaiting verification** |
 
 Notes:
 
