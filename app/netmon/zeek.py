@@ -13,13 +13,12 @@ import glob
 import ipaddress
 import json
 import os
-import threading
 import time
 from datetime import datetime, timezone
 
 import httpx
 
-from .core import get_state, set_state, ThreadLocalDB
+from .core import get_state, safe_set_state, set_state, supervise, ThreadLocalDB
 
 ZEEK_DIR = os.environ.get("NETMON_ZEEK_DIR", "/var/log/zeek")
 LOGS = ("conn", "dns", "ssl", "http", "notice", "capture_loss", "stats")
@@ -144,8 +143,8 @@ class ZeekIngest:
                 time.sleep(2 if n else 10)
             except Exception as ex:
                 stats["error"] = str(ex)[:300]
-                set_state(conn, "zeek", stats)
+                safe_set_state(conn, "zeek", stats)
                 time.sleep(30)
 
     def start(self):
-        threading.Thread(target=self.run, daemon=True).start()
+        supervise("zeek-ingest", self.run)   # restarted after any error that escapes run() (v1.64)

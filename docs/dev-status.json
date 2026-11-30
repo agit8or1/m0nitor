@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "project": "m0nitor",
-  "version": "1.63",
+  "version": "1.64",
   "asOf": "2026-11-30",
   "source": "docs/roadmap.json",
   "methodology": "docs/roadmap-methodology.md",
@@ -35,11 +35,11 @@
   },
   "development": {
     "percent": 94,
-    "implemented": 123,
+    "implemented": 124,
     "counts": {
-      "complete": 123,
+      "complete": 124,
       "substantial": 3,
-      "partial": 3,
+      "partial": 2,
       "early": 0,
       "not_started": 5
     }
@@ -50,8 +50,8 @@
     "counts": {
       "verified": 88,
       "verified_partial": 5,
-      "automated": 31,
-      "none": 10
+      "automated": 32,
+      "none": 9
     }
   },
   "readiness": {
@@ -124,14 +124,6 @@
       "release": "current"
     },
     {
-      "id": "perf.loop-recovery",
-      "title": "Background loops (detector, ingest, health, SNMP, Zeek) recover from database errors",
-      "implementation": "partial",
-      "testing": "none",
-      "readiness": "not_ready",
-      "release": "current"
-    },
-    {
       "id": "inst.installer",
       "title": "Installer script for a fresh host",
       "implementation": "not_started",
@@ -180,6 +172,7 @@
     "al.autoresp-live",
     "al.health",
     "rep.daily",
+    "perf.loop-recovery",
     "sec.roles",
     "sec.site-restrict",
     "int.webhook",
@@ -597,8 +590,8 @@
       "features": 6,
       "future": 1,
       "verification_tasks": 1,
-      "development": 87,
-      "testing": 79,
+      "development": 95,
+      "testing": 87,
       "readiness": 66
     },
     {

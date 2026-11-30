@@ -626,6 +626,50 @@ def set_state(conn, k: str, v) -> None:
     conn.commit()
 
 
+def safe_set_state(conn, k: str, v) -> bool:
+    """set_state for error paths: never raises. When the database itself is the problem ("database is locked" during a
+    storage stall), the error report must not be what kills the loop that is reporting it."""
+    try:
+        set_state(conn, k, v)
+        return True
+    except Exception as ex:
+        print(f"state {k} not saved: {str(ex)[:200]}", flush=True)
+        return False
+
+
+LOOPS: dict = {}   # name -> {"started", "restarts", "last_error", "last_error_ts"} for every supervise()d thread
+
+
+def supervise(name: str, target, *args, backoff=(5, 300), healthy_after=600, **kw) -> threading.Thread:
+    """Run target(*args, **kw) in a daemon thread and start it again whenever it raises or returns.
+
+    Background loops (detector, ingest, health, ...) catch their own errors, but anything that escapes (for example a
+    failing error-state write while the disk stalls) used to end the thread for good. The wait before a restart
+    doubles from backoff[0] up to backoff[1] seconds, and drops back to backoff[0] once a run lasted healthy_after
+    seconds. Restarts are logged and counted in LOOPS (shown by /netmon/healthz)."""
+    info = LOOPS.setdefault(name, {"started": time.time(), "restarts": 0, "last_error": None, "last_error_ts": None})
+
+    def run():
+        delay = backoff[0]
+        while True:
+            t0 = time.time()
+            try:
+                target(*args, **kw)
+                err = "returned"
+            except Exception as ex:
+                err = f"{type(ex).__name__}: {str(ex)[:200]}"
+            if time.time() - t0 >= healthy_after:
+                delay = backoff[0]
+            info.update(restarts=info["restarts"] + 1, last_error=err, last_error_ts=time.time())
+            print(f"background loop {name} stopped ({err}); restarting in {delay:g} s", flush=True)
+            time.sleep(delay)
+            delay = min(delay * 2, backoff[1])
+
+    t = threading.Thread(target=run, daemon=True, name=name)
+    t.start()
+    return t
+
+
 def get_setting(conn, k: str, default=None):
     r = conn.execute("SELECT v FROM settings WHERE k=?", (k,)).fetchone()
     return json.loads(r["v"]) if r else default

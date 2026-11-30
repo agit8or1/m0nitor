@@ -7,11 +7,10 @@ never a zero.
 import json
 import os
 import subprocess
-import threading
 import time
 
 from . import secretbox
-from .core import db_connect, set_state
+from .core import db_connect, safe_set_state, set_state, supervise
 
 OID_IN = ".1.3.6.1.2.1.31.1.1.1.6."    # ifHCInOctets
 OID_OUT = ".1.3.6.1.2.1.31.1.1.1.10."  # ifHCOutOctets
@@ -133,7 +132,7 @@ class Poller:
                         conn.commit()
                         set_state(conn, f"snmp:{site['id']}:{name}", {"ok": True, "speed_mbps": int(speed)})
                     except Exception as ex:
-                        set_state(conn, f"snmp:{site['id']}:{name}", {"ok": False, "error": str(ex)[:200]})
+                        safe_set_state(conn, f"snmp:{site['id']}:{name}", {"ok": False, "error": str(ex)[:200]})
                 if time.time() - self.__dict__.setdefault("_sys", {}).get(site["id"], 0) > 60:
                     self._sys[site["id"]] = time.time()
                     try:
@@ -153,7 +152,7 @@ class Poller:
                         except Exception:
                             pass
                     except Exception as ex:
-                        set_state(conn, f"snmp:{site['id']}:system", {"ok": False, "ts": time.time(), "error": str(ex)[:200]})
+                        safe_set_state(conn, f"snmp:{site['id']}:system", {"ok": False, "ts": time.time(), "error": str(ex)[:200]})
             if time.time() - last_prune > 3600:
                 conn.execute("DELETE FROM counters WHERE ts < ?", (time.time() - RETAIN_S,))
                 conn.commit()
@@ -161,4 +160,4 @@ class Poller:
             time.sleep(min((sn["interval_seconds"] for _, sn in self.targets()), default=10))
 
     def start(self):
-        threading.Thread(target=self.run, daemon=True).start()
+        supervise("snmp-counters", self.run)   # restarted after any error that escapes run() (v1.64)

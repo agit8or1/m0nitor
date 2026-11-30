@@ -12,7 +12,6 @@ import json
 import queue
 import smtplib
 import ssl
-import threading
 import time
 from email.message import EmailMessage
 
@@ -78,8 +77,9 @@ class Notifier:
     def start(self):
         if not self._started:
             self._started = True
-            threading.Thread(target=self._worker, daemon=True).start()
-            threading.Thread(target=self._summary_loop, daemon=True).start()
+            from .core import supervise
+            supervise("notify", self._worker)
+            supervise("daily-summary", self._summary_loop)
 
     def alert(self, alert_id, test=False):
         """Queue an alert for routing to matching channels (non-blocking)."""
@@ -152,7 +152,10 @@ class Notifier:
                                "link": f"{self.base}/netmon/settings/notifications", "test": True}
                         self._deliver(ch, None, "test", msg)
             except Exception as ex:  # never let the worker die
-                self._log(None, ref if kind == "alert" else None, kind, "error", 0, str(ex))
+                try:
+                    self._log(None, ref if kind == "alert" else None, kind, "error", 0, str(ex))
+                except Exception as ex2:   # the database itself failing (e.g. locked during a disk stall)
+                    print(f"notify: {kind} {ref} failed ({str(ex)[:150]}); not logged: {str(ex2)[:150]}", flush=True)
 
     def _route_alert(self, alert_id):
         a = self.conn.execute("SELECT * FROM alerts WHERE id=?", (alert_id,)).fetchone()

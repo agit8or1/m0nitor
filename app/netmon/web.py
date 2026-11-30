@@ -23,7 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from . import access, auth, secretbox, threatradar
 from . import block as blk
 from .core import (CH_PRIORITY, DATA_DIR, EXPECTED_KEY, INTERACTIVE, ClickHouse, ThreadLocalDB, audit, db_connect, expected_devices, expected_match, get_setting, get_state,
-                   load_config, put_setting, set_state)
+                   load_config, put_setting, safe_set_state, set_state, supervise)
 from .dash import Dash
 from .detect import Detector, fmt_ts, human_bytes
 from .notify import Notifier
@@ -500,7 +500,10 @@ def changelog_page(req: Request):
 def healthz():
     st, ts = get_state(conn, "detector", {})
     ok = bool(ts and time.time() - ts < 3 * cfg["detector"]["interval_seconds"])
-    return JSONResponse({"detector_ok": ok, "last_run": ts, "version": VERSION}, status_code=200 if ok else 503)
+    from .core import LOOPS   # background loops restarted after an error (v1.64); informational, not part of the status
+    loops = {k: {"restarts": v["restarts"], "last_error": v["last_error"], "last_error_ts": v["last_error_ts"]}
+             for k, v in sorted(LOOPS.items()) if v["restarts"]}
+    return JSONResponse({"detector_ok": ok, "last_run": ts, "version": VERSION, "loops": loops}, status_code=200 if ok else 503)
 
 
 def detector_status():
@@ -1639,7 +1642,7 @@ def responder_loop():
         try:
             set_state(rconn, "responder", r.run_once())
         except Exception as ex:
-            set_state(rconn, "responder", {"ts": time.time(), "errors": [f"fatal: {str(ex)[:300]}"]})
+            safe_set_state(rconn, "responder", {"ts": time.time(), "errors": [f"fatal: {str(ex)[:300]}"]})
         time.sleep(60)
 
 
@@ -1658,7 +1661,7 @@ def detector_loop():
             d.run_once()
             failed = bool((get_state(dconn, "detector", {})[0] or {}).get("errors"))
         except Exception as ex:  # keep the loop alive; error is surfaced via state
-            set_state(dconn, "detector", {"last_run": time.time(), "errors": [f"fatal: {ex}"]})
+            safe_set_state(dconn, "detector", {"last_run": time.time(), "errors": [f"fatal: {ex}"]})
             failed = True
         # retry transient failures (e.g. ClickHouse restarting) quickly instead of a full interval
         time.sleep(min(30, cfg["detector"]["interval_seconds"]) if failed else cfg["detector"]["interval_seconds"])
@@ -1693,11 +1696,11 @@ def start():
         from .incidents import backfill
         threading.Thread(target=backfill, args=(cfg,), daemon=True).start()   # once: group findings raised before incidents existed
         from .hunt import feed_loop
-        threading.Thread(target=feed_loop, daemon=True).start()   # indicator feeds an admin added (none by default)
+        supervise("hunt-feeds", feed_loop)   # indicator feeds an admin added (none by default)
         from .logingest import Ingest
         notifier.start()
-        threading.Thread(target=detector_loop, daemon=True).start()
-        threading.Thread(target=responder_loop, daemon=True).start()
+        supervise("detector", detector_loop)   # every background loop restarts itself after an error (v1.64)
+        supervise("responder", responder_loop)
         Poller(cfg).start()
         from . import capacity as _cap, fwres as _fwres
         _cap.Sampler(cfg, db_connect, ch).start()          # export wire size, syslog line size, daily calibration record
@@ -1705,11 +1708,11 @@ def start():
         Ingest(cfg, cfg["clickhouse_url"]).start()
         from .dnsresolve import NameResolver
         NameResolver(cfg, ch, cfg["clickhouse_url"]).start()   # FQDNs for remote addresses from the DNS query log
-        threading.Thread(target=health_loop, daemon=True).start()
+        supervise("health", health_loop)
         from .quality import Runner as ProbeRunner
         ProbeRunner(cfg, db_connect).start()   # WAN / VPN quality probes an admin added (none by default)
         from .views import warm_loop
-        threading.Thread(target=warm_loop, daemon=True).start()
+        supervise("cache-warm", warm_loop)
         from .zeek import ZEEK_DIR, ZeekIngest
         if os.path.isdir(ZEEK_DIR):   # optional sensor: only when its log directory is mounted
             ZeekIngest(cfg, cfg["clickhouse_url"]).start()

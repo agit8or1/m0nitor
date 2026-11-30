@@ -17,6 +17,7 @@ import threading
 import time
 
 from . import capacity as C
+from .core import supervise
 from .counters import auth_args, snmp_get
 
 # standard MIBs
@@ -517,4 +518,4 @@ class Refresher:
             time.sleep(300)
 
     def start(self):
-        threading.Thread(target=self.run, daemon=True).start()
+        supervise("device-resources", self.run)   # restarted after any error that escapes run() (v1.64)
