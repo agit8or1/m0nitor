@@ -6,7 +6,8 @@
 | **Install**, upgrade, rollback, backup, restore, uninstall | [install.md](install.md) |
 | **Configuration** — config file, what lives in the UI, secrets | [configuration.md](configuration.md) |
 | **Devices** — add routers, switches and other vendors' firewalls; what is actually arriving | [devices.md](devices.md) |
-| **Device compatibility** — VERIFIED / PARTIAL / GENERIC per vendor, protocols, test coverage | [vendors.md](vendors.md) |
+| **Vendor compatibility matrix** — implementation, parser tests, lab and real-device validation per vendor | [vendor-compatibility.md](vendor-compatibility.md) |
+| **Device capabilities** — VERIFIED / PARTIAL / GENERIC per vendor, protocols, parsed categories, test coverage | [vendors.md](vendors.md) |
 | **Firewall setup** — OPNsense and pfSense: NetFlow, syslog, SNMP, Suricata, API user, Unbound | [opnsense-setup.md](opnsense-setup.md) |
 | **Firewall API permissions** — the privileges the API user needs, per feature, and the live check | [opnsense-permissions.md](opnsense-permissions.md) |
 | **Blocking** — one-time alias and rules per firewall | [BLOCKING.md](BLOCKING.md) |
@@ -26,7 +27,8 @@
 | **Architecture** — components, data flow, trust boundaries | [architecture.md](architecture.md) |
 | **API and storage** — HTTP API, ClickHouse and SQLite schema | [api.md](api.md) |
 | **Troubleshooting** | [troubleshooting.md](troubleshooting.md) |
-| **Roadmap** — and the record of the investigation and usability program | [ROADMAP.md](ROADMAP.md), [improvement-plan.md](improvement-plan.md) |
+| **Roadmap and development status** — every item with status and evidence, generated from [roadmap.json](roadmap.json) | [ROADMAP.md](ROADMAP.md), [dev-status.json](dev-status.json) |
+| **Investigation program record** — phase reports for v1.40–v1.50 | [improvement-plan.md](improvement-plan.md) |
 | **Changelog** | [../CHANGELOG.md](../CHANGELOG.md) |
 | **Contributing** | [../CONTRIBUTING.md](../CONTRIBUTING.md) |
 

@@ -1,7 +1,8 @@
 # Field validation: real-device status and procedure
 
 This page lists which vendor paths have been checked against real hardware and which are covered by synthetic
-fixtures only. It also gives the procedure for checking a new device. A claim stays **unverified** until someone runs
+fixtures only. It also gives the procedure for checking a new device. The per-vendor summary is in the
+[vendor compatibility matrix](vendor-compatibility.md). A claim stays **unverified** until someone runs
 the procedure on a real device and publishes the result here. A fixture shows that the parser follows the vendor's
 documented format. It does not show that a given firmware actually sends that format.
 
