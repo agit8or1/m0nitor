@@ -3,6 +3,19 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.64 — 2026-11-30
+
+### Fixed
+- **Detection, log ingest and health checks stopped after a disk stall.** When the server's storage stalled for a
+  few minutes, every database write failed with "database is locked". The background loops caught that error, but
+  then failed again while recording it, and the error ended the loop for good. Detection, firewall-log ingest,
+  health checks, SNMP counters, DNS names, Zeek ingest and capacity sampling stayed stopped until the app was
+  restarted, while the pages kept loading. Recording an error can no longer end a loop. Each background loop now
+  restarts on its own after any error, waiting longer after each failure (5 seconds at first, up to 5 minutes).
+  Firewall-log and Zeek ingest continue from their saved file positions, so lines that arrive during the stall are
+  read once the loop comes back. `/netmon/healthz` now also lists any loop that had to restart, with its last
+  error. Its status code and `detector_ok` are unchanged.
+
 ## v1.63 — 2026-11-13
 
 ### Fixed

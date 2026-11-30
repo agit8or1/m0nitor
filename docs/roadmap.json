@@ -1548,10 +1548,14 @@
    "category": "performance",
    "release": "current",
    "title": "Background loops (detector, ingest, health, SNMP, Zeek) recover from database errors",
-   "implementation": "partial",
-   "testing": "none",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_supervise.py"
+   ],
    "readiness": "not_ready",
-   "note": "Loops survive most failures, but a database write that fails inside the error handler stops the loop until the app restarts (seen after a storage stall). Fix in preparation."
+   "since": "v1.64",
+   "note": "Each background loop runs under a supervisor that restarts it with capped backoff, and error-state writes can no longer end a loop. healthz lists restarted loops. Tests simulate a locked database; recovery from a real storage stall is not yet observed."
   },
   {
    "id": "perf.large",

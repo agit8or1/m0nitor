@@ -23,7 +23,7 @@ import re
 import threading
 import time
 
-from .core import DATA_DIR, expand_flow_sql, flow_predicates, get_setting, get_state, set_state
+from .core import DATA_DIR, expand_flow_sql, flow_predicates, get_setting, get_state, set_state, supervise
 
 GAP_MIN = 10
 WINDOWS = {"1h": 3600, "24h": 86400, "7d": 7 * 86400, "30d": 30 * 86400}
@@ -1233,4 +1233,4 @@ class Sampler:
             time.sleep(300)
 
     def start(self):
-        threading.Thread(target=self.run, daemon=True).start()
+        supervise("capacity", self.run)   # restarted after any error that escapes run() (v1.64)

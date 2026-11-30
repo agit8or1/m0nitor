@@ -24,7 +24,7 @@ import time
 
 import httpx
 
-from .core import audit, get_setting, get_state, put_setting, set_state
+from .core import audit, get_setting, get_state, put_setting, safe_set_state, set_state
 
 DEFAULTS = {
     "enabled": True, "notify": False, "grace_seconds": 600, "consecutive": 2, "cooldown_minutes": 60,
@@ -558,5 +558,5 @@ class Health:
             try:
                 self.run_once()
             except Exception as ex:
-                set_state(self.conn, "health", {"ts": time.time(), "checks": [], "error": str(ex)[:300]})
+                safe_set_state(self.conn, "health", {"ts": time.time(), "checks": [], "error": str(ex)[:300]})
             time.sleep(interval)

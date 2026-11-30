@@ -14,14 +14,13 @@ import ipaddress
 import json
 import os
 import re
-import threading
 import time
 from datetime import datetime, timezone
 
 import httpx
 
 from . import parsers, vendors
-from .core import get_setting, get_state, set_state, ThreadLocalDB
+from .core import get_setting, get_state, safe_set_state, set_state, supervise, ThreadLocalDB
 from .parsers import EVENT_SCHEMA
 
 BUILTIN = ("opnsense", "pfsense")   # the original filterlog/Suricata/Unbound path, unchanged
@@ -433,8 +432,8 @@ class Ingest:
             except Exception as ex:
                 stats["errors"] += 1
                 stats["error"] = str(ex)[:300]
-                set_state(conn, "ingest", stats)
+                safe_set_state(conn, "ingest", stats)
                 time.sleep(10)
 
     def start(self):
-        threading.Thread(target=self.run, daemon=True).start()
+        supervise("log-ingest", self.run)   # restarted after any error that escapes run() (v1.64)

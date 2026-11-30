@@ -13,13 +13,12 @@ import json
 import os
 import socket
 import struct
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 
-from .core import get_setting, get_state, put_setting, set_state, ThreadLocalDB
+from .core import get_setting, get_state, put_setting, set_state, supervise, ThreadLocalDB
 
 SETTING = "dnsnames"
 DEFAULTS = {"enabled": True, "resolver": "", "fw_mode": "", "fw_note": "", "noted_by": "", "noted_at": None}
@@ -208,7 +207,7 @@ class NameResolver:
             time.sleep(30)
 
     def start(self):
-        threading.Thread(target=self.run, daemon=True).start()
+        supervise("dns-names", self.run)   # restarted after any error that escapes run() (v1.64)
 
 
 # ---- lookup for the UI ----------------------------------------------------------------------------------------------
