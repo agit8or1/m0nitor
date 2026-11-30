@@ -1,0 +1,570 @@
+{
+  "schema": 1,
+  "project": "m0nitor",
+  "version": "1.63",
+  "asOf": "2026-11-30",
+  "source": "docs/roadmap.json",
+  "method": "Only items with status complete count, and complete needs production, staging or lab evidence (CI evidence only for tooling). Deferred items are excluded from the denominator. Percentages are rounded down.",
+  "overall": {
+    "complete": 88,
+    "counted": 161,
+    "total": 164,
+    "percent": 54
+  },
+  "counts": {
+    "Complete": 88,
+    "Awaiting verification": 30,
+    "Partial": 6,
+    "In progress": 0,
+    "Planned": 34,
+    "Blocked": 3,
+    "Deferred": 3
+  },
+  "categories": [
+    {
+      "id": "collection",
+      "title": "NetFlow, IPFIX and sFlow collection",
+      "complete": 3,
+      "counted": 8,
+      "total": 8,
+      "percent": 37,
+      "counts": {
+        "Complete": 3,
+        "Awaiting verification": 5
+      }
+    },
+    {
+      "id": "syslog",
+      "title": "Syslog collection and normalization",
+      "complete": 4,
+      "counted": 9,
+      "total": 9,
+      "percent": 44,
+      "counts": {
+        "Complete": 4,
+        "Awaiting verification": 3,
+        "Planned": 2
+      }
+    },
+    {
+      "id": "snmp",
+      "title": "SNMP monitoring",
+      "complete": 2,
+      "counted": 6,
+      "total": 6,
+      "percent": 33,
+      "counts": {
+        "Complete": 2,
+        "Awaiting verification": 2,
+        "Planned": 2
+      }
+    },
+    {
+      "id": "discovery",
+      "title": "Device discovery and inventory",
+      "complete": 5,
+      "counted": 9,
+      "total": 9,
+      "percent": 55,
+      "counts": {
+        "Complete": 5,
+        "Awaiting verification": 2,
+        "Planned": 2
+      }
+    },
+    {
+      "id": "vendors",
+      "title": "Firewall and network vendor compatibility",
+      "complete": 3,
+      "counted": 8,
+      "total": 9,
+      "percent": 37,
+      "counts": {
+        "Complete": 3,
+        "Awaiting verification": 1,
+        "Planned": 2,
+        "Blocked": 2,
+        "Deferred": 1
+      }
+    },
+    {
+      "id": "traffic",
+      "title": "Traffic analysis",
+      "complete": 7,
+      "counted": 9,
+      "total": 9,
+      "percent": 77,
+      "counts": {
+        "Complete": 7,
+        "Awaiting verification": 1,
+        "Partial": 1
+      }
+    },
+    {
+      "id": "nat",
+      "title": "NAT attribution",
+      "complete": 3,
+      "counted": 5,
+      "total": 5,
+      "percent": 60,
+      "counts": {
+        "Complete": 3,
+        "Awaiting verification": 2
+      }
+    },
+    {
+      "id": "geo",
+      "title": "Geographic mapping",
+      "complete": 5,
+      "counted": 5,
+      "total": 6,
+      "percent": 100,
+      "counts": {
+        "Complete": 5,
+        "Deferred": 1
+      }
+    },
+    {
+      "id": "ids",
+      "title": "IDS and security detection",
+      "complete": 6,
+      "counted": 8,
+      "total": 8,
+      "percent": 75,
+      "counts": {
+        "Complete": 6,
+        "Partial": 1,
+        "Planned": 1
+      }
+    },
+    {
+      "id": "dns",
+      "title": "DNS analysis",
+      "complete": 4,
+      "counted": 7,
+      "total": 7,
+      "percent": 57,
+      "counts": {
+        "Complete": 4,
+        "Awaiting verification": 1,
+        "Partial": 1,
+        "Planned": 1
+      }
+    },
+    {
+      "id": "zeek",
+      "title": "Zeek integration",
+      "complete": 1,
+      "counted": 5,
+      "total": 5,
+      "percent": 20,
+      "counts": {
+        "Complete": 1,
+        "Awaiting verification": 3,
+        "Planned": 1
+      }
+    },
+    {
+      "id": "intel",
+      "title": "Threat intelligence",
+      "complete": 2,
+      "counted": 6,
+      "total": 6,
+      "percent": 33,
+      "counts": {
+        "Complete": 2,
+        "Awaiting verification": 2,
+        "Planned": 2
+      }
+    },
+    {
+      "id": "baselines",
+      "title": "Baseline learning and anomaly detection",
+      "complete": 4,
+      "counted": 5,
+      "total": 5,
+      "percent": 80,
+      "counts": {
+        "Complete": 4,
+        "Planned": 1
+      }
+    },
+    {
+      "id": "incidents",
+      "title": "Incident management and investigation",
+      "complete": 5,
+      "counted": 6,
+      "total": 6,
+      "percent": 83,
+      "counts": {
+        "Complete": 5,
+        "Planned": 1
+      }
+    },
+    {
+      "id": "alerting",
+      "title": "Alerting and notifications",
+      "complete": 3,
+      "counted": 8,
+      "total": 8,
+      "percent": 37,
+      "counts": {
+        "Complete": 3,
+        "Awaiting verification": 3,
+        "Partial": 1,
+        "Planned": 1
+      }
+    },
+    {
+      "id": "reporting",
+      "title": "Wallboards and reporting",
+      "complete": 2,
+      "counted": 5,
+      "total": 5,
+      "percent": 40,
+      "counts": {
+        "Complete": 2,
+        "Awaiting verification": 1,
+        "Planned": 2
+      }
+    },
+    {
+      "id": "exposure",
+      "title": "Network exposure analysis",
+      "complete": 3,
+      "counted": 5,
+      "total": 5,
+      "percent": 60,
+      "counts": {
+        "Complete": 3,
+        "Planned": 2
+      }
+    },
+    {
+      "id": "performance",
+      "title": "Performance and scalability",
+      "complete": 4,
+      "counted": 6,
+      "total": 7,
+      "percent": 66,
+      "counts": {
+        "Complete": 4,
+        "Partial": 1,
+        "Planned": 1,
+        "Deferred": 1
+      }
+    },
+    {
+      "id": "security",
+      "title": "Privacy and security hardening",
+      "complete": 8,
+      "counted": 12,
+      "total": 12,
+      "percent": 66,
+      "counts": {
+        "Complete": 8,
+        "Awaiting verification": 2,
+        "Planned": 2
+      }
+    },
+    {
+      "id": "integrations",
+      "title": "External integrations",
+      "complete": 0,
+      "counted": 6,
+      "total": 6,
+      "percent": 0,
+      "counts": {
+        "Awaiting verification": 1,
+        "Planned": 5
+      }
+    },
+    {
+      "id": "install",
+      "title": "Installation and upgrades",
+      "complete": 4,
+      "counted": 7,
+      "total": 7,
+      "percent": 57,
+      "counts": {
+        "Complete": 4,
+        "Planned": 3
+      }
+    },
+    {
+      "id": "ui",
+      "title": "User interface and experience",
+      "complete": 6,
+      "counted": 9,
+      "total": 9,
+      "percent": 66,
+      "counts": {
+        "Complete": 6,
+        "Awaiting verification": 1,
+        "Partial": 1,
+        "Planned": 1
+      }
+    },
+    {
+      "id": "testing",
+      "title": "Testing and production readiness",
+      "complete": 4,
+      "counted": 7,
+      "total": 7,
+      "percent": 57,
+      "counts": {
+        "Complete": 4,
+        "Planned": 2,
+        "Blocked": 1
+      }
+    }
+  ],
+  "vendors": {
+    "total": 24,
+    "verified_on_hardware": 1,
+    "vendor_parser_unverified": 20,
+    "generic_unverified": 3,
+    "rows": [
+      {
+        "id": "opnsense",
+        "name": "OPNsense",
+        "profile": "VERIFIED",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "yes",
+        "status": "complete"
+      },
+      {
+        "id": "pfsense",
+        "name": "pfSense",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "fortigate",
+        "name": "Fortinet FortiGate",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "panos",
+        "name": "Palo Alto Networks PAN-OS",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "cisco_asa",
+        "name": "Cisco ASA",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "cisco_ftd",
+        "name": "Cisco Firepower / FTD",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "cisco_ios",
+        "name": "Cisco IOS / IOS-XE",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "meraki",
+        "name": "Cisco Meraki MX",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "junos",
+        "name": "Juniper SRX / Junos",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "mikrotik",
+        "name": "MikroTik RouterOS",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "unifi",
+        "name": "Ubiquiti UniFi gateways / UDM",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "edgeos",
+        "name": "Ubiquiti EdgeRouter / EdgeOS",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "vyos",
+        "name": "VyOS",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "linux",
+        "name": "Linux nftables / iptables",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "openwrt",
+        "name": "OpenWrt",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "ddwrt",
+        "name": "DD-WRT",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "sophos",
+        "name": "Sophos Firewall (SFOS)",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "sonicwall",
+        "name": "SonicWall (SonicOS)",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "watchguard",
+        "name": "WatchGuard Firebox",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "checkpoint",
+        "name": "Check Point (Gaia)",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "huawei",
+        "name": "Huawei (USG / AR / CE)",
+        "profile": "PARTIAL",
+        "implementation": "parser",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "aruba",
+        "name": "HPE Aruba (CX / AOS-S)",
+        "profile": "GENERIC",
+        "implementation": "generic",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "omada",
+        "name": "TP-Link Omada",
+        "profile": "GENERIC",
+        "implementation": "generic",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      },
+      {
+        "id": "generic",
+        "name": "Generic router / switch / firewall",
+        "profile": "GENERIC",
+        "implementation": "generic",
+        "parser_tests": "pass",
+        "lab": "no",
+        "real_device": "no",
+        "status": "awaiting_verification"
+      }
+    ]
+  }
+}

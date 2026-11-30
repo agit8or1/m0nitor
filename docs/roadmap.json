@@ -1,0 +1,1623 @@
+{
+ "$comment": "The authoritative m0nitor roadmap. scripts/dev_status.py validates it and generates docs/ROADMAP.md, ROADMAP.md, docs/vendor-compatibility.md, docs/dev-status.json, docs/dev-status.svg, docs/dev-status-dark.svg and the status block in README.md. Change an item's status in the same commit as the work that changes it, then run python3 scripts/dev_status.py.",
+ "schema": 1,
+ "asOf": "2026-11-30",
+ "categories": [
+  {
+   "id": "collection",
+   "title": "NetFlow, IPFIX and sFlow collection",
+   "short": "Flow collection",
+   "docs": "docs/architecture.md"
+  },
+  {
+   "id": "syslog",
+   "title": "Syslog collection and normalization",
+   "short": "Syslog",
+   "docs": "docs/vendors.md"
+  },
+  {
+   "id": "snmp",
+   "title": "SNMP monitoring",
+   "short": "SNMP",
+   "docs": "docs/firewall-resource-requirements.md"
+  },
+  {
+   "id": "discovery",
+   "title": "Device discovery and inventory",
+   "short": "Discovery and inventory",
+   "docs": "docs/devices.md"
+  },
+  {
+   "id": "vendors",
+   "title": "Firewall and network vendor compatibility",
+   "short": "Vendor compatibility",
+   "docs": "docs/vendor-compatibility.md"
+  },
+  {
+   "id": "traffic",
+   "title": "Traffic analysis",
+   "short": "Traffic analysis",
+   "docs": "docs/maps.md"
+  },
+  {
+   "id": "nat",
+   "title": "NAT attribution",
+   "short": "NAT attribution",
+   "docs": "docs/nat-attribution.md"
+  },
+  {
+   "id": "geo",
+   "title": "Geographic mapping",
+   "short": "Geographic mapping",
+   "docs": "docs/geoip.md"
+  },
+  {
+   "id": "ids",
+   "title": "IDS and security detection",
+   "short": "IDS and detection",
+   "docs": "docs/alerting.md"
+  },
+  {
+   "id": "dns",
+   "title": "DNS analysis",
+   "short": "DNS analysis",
+   "docs": "docs/dns-zeek-hostlogs.md"
+  },
+  {
+   "id": "zeek",
+   "title": "Zeek integration",
+   "short": "Zeek",
+   "docs": "docs/zeek-sensor.md"
+  },
+  {
+   "id": "intel",
+   "title": "Threat intelligence",
+   "short": "Threat intelligence",
+   "docs": "docs/threat-intel.md"
+  },
+  {
+   "id": "baselines",
+   "title": "Baseline learning and anomaly detection",
+   "short": "Baselines and anomalies",
+   "docs": "docs/investigation.md"
+  },
+  {
+   "id": "incidents",
+   "title": "Incident management and investigation",
+   "short": "Incidents and investigation",
+   "docs": "docs/investigation.md"
+  },
+  {
+   "id": "alerting",
+   "title": "Alerting and notifications",
+   "short": "Alerting",
+   "docs": "docs/alerting.md"
+  },
+  {
+   "id": "reporting",
+   "title": "Wallboards and reporting",
+   "short": "Wallboards and reporting",
+   "docs": "docs/maps.md"
+  },
+  {
+   "id": "exposure",
+   "title": "Network exposure analysis",
+   "short": "Exposure analysis",
+   "docs": "docs/alerting.md"
+  },
+  {
+   "id": "performance",
+   "title": "Performance and scalability",
+   "short": "Performance",
+   "docs": "docs/performance-benchmarks.md"
+  },
+  {
+   "id": "security",
+   "title": "Privacy and security hardening",
+   "short": "Privacy and security",
+   "docs": "docs/privacy-hardening.md"
+  },
+  {
+   "id": "integrations",
+   "title": "External integrations",
+   "short": "External integrations",
+   "docs": "docs/api.md"
+  },
+  {
+   "id": "install",
+   "title": "Installation and upgrades",
+   "short": "Install and upgrade",
+   "docs": "docs/install.md"
+  },
+  {
+   "id": "ui",
+   "title": "User interface and experience",
+   "short": "User interface",
+   "docs": "docs/README.md"
+  },
+  {
+   "id": "testing",
+   "title": "Testing and production readiness",
+   "short": "Testing and readiness",
+   "docs": "docs/field-validation.md"
+  }
+ ],
+ "items": [
+  {
+   "id": "col.pipeline",
+   "category": "collection",
+   "title": "Akvorado pipeline: inlet, Kafka, outlet and ClickHouse flow storage",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05",
+   "note": "Runs on the reference deployment since 2026-10-29."
+  },
+  {
+   "id": "col.netflow-v9",
+   "category": "collection",
+   "title": "NetFlow v9 from OPNsense (WAN and LAN, per host after NAT)",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05",
+   "note": "The reference deployment's only flow source."
+  },
+  {
+   "id": "col.netflow-v5",
+   "category": "collection",
+   "title": "NetFlow v5",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.05",
+   "note": "Decoded by Akvorado; flowdiag decoder tests are synthetic. No v5 exporter has been checked."
+  },
+  {
+   "id": "col.ipfix",
+   "category": "collection",
+   "title": "IPFIX on 2055 and 4739",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.05",
+   "note": "Synthetic decoder tests only; no IPFIX exporter has been checked."
+  },
+  {
+   "id": "col.sflow",
+   "category": "collection",
+   "title": "sFlow v5 on 6343",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.05",
+   "note": "Synthetic decoder tests only; no sFlow agent has been checked."
+  },
+  {
+   "id": "col.flowdiag",
+   "category": "collection",
+   "title": "Export check: templates, sequence gaps, duplicates, clock drift and sampling (flowdiag --record)",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.59",
+   "note": "Tested on synthetic packets; the recorded export check has not been published for a real exporter."
+  },
+  {
+   "id": "col.host-acl",
+   "category": "collection",
+   "title": "Collector ports open only to registered device addresses",
+   "status": "complete",
+   "evidence": "production",
+   "note": "Host firewall rendered from the configured sites (netmon-apply-sites)."
+  },
+  {
+   "id": "col.multi-site",
+   "category": "collection",
+   "title": "Several firewalls and sites in one installation",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.41",
+   "note": "Tests and the demo use several sites; the reference deployment has one firewall."
+  },
+  {
+   "id": "sys.ingest",
+   "category": "syslog",
+   "title": "Remote syslog over UDP and TCP on 5514 (rsyslog, per-source rate limits)",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "sys.filterlog",
+   "category": "syslog",
+   "title": "OPNsense filterlog: allow/deny decisions, rule, interface and direction",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "sys.suricata",
+   "category": "syslog",
+   "title": "Suricata EVE alerts",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "sys.opnsense-events",
+   "category": "syslog",
+   "title": "OPNsense audit, VPN and gateway events",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05",
+   "note": "Configuration changes feed What changed?."
+  },
+  {
+   "id": "sys.vendor-parsers",
+   "category": "syslog",
+   "title": "Vendor parsers for 17 more firewall families, normalized to common categories",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.14",
+   "note": "Synthetic fixtures from documented formats. See the vendor compatibility matrix."
+  },
+  {
+   "id": "sys.generic",
+   "category": "syslog",
+   "title": "Generic syslog stored and categorized by keyword (no firewall decisions)",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.14",
+   "note": "No generic device sends to the reference deployment."
+  },
+  {
+   "id": "sys.host-auth",
+   "category": "syslog",
+   "title": "Server authentication logs (sshd, sudo, su)",
+   "status": "awaiting_verification",
+   "evidence": "ci"
+  },
+  {
+   "id": "sys.auth-view",
+   "category": "syslog",
+   "title": "Authentication events view",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Carried over from the previous roadmap. Configuration changes already have their own evidence page."
+  },
+  {
+   "id": "sys.tls",
+   "category": "syslog",
+   "title": "TLS syslog (RFC 5425) on the monitor",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Devices can send it; the monitor does not accept it yet."
+  },
+  {
+   "id": "snmp.counters",
+   "category": "snmp",
+   "title": "Interface counters over SNMP v2c from OPNsense",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05",
+   "note": "Checked against the firewall on 2026-10-29."
+  },
+  {
+   "id": "snmp.v3",
+   "category": "snmp",
+   "title": "SNMPv3 (auth and privacy) with sealed secrets",
+   "status": "awaiting_verification",
+   "evidence": "ci"
+  },
+  {
+   "id": "snmp.resources",
+   "category": "snmp",
+   "title": "Firewall CPU, memory and state-table discovery for the capacity planner",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.28"
+  },
+  {
+   "id": "snmp.multivendor",
+   "category": "snmp",
+   "title": "SNMP polling of other vendors' devices",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.14"
+  },
+  {
+   "id": "snmp.interface-alerts",
+   "category": "snmp",
+   "title": "Interface errors and utilization thresholds as findings",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "snmp.librenms",
+   "category": "snmp",
+   "title": "Optional LibreNMS adapter for interface counters",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Carried over from the previous roadmap."
+  },
+  {
+   "id": "disc.arp",
+   "category": "discovery",
+   "title": "Discovery from traffic and the firewall's ARP table",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "disc.ndp-dhcp",
+   "category": "discovery",
+   "title": "IPv6 neighbour table and DHCP leases as identity evidence",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.41",
+   "note": "Needs two optional API privileges that the reference deployment has not granted."
+  },
+  {
+   "id": "disc.identity",
+   "category": "discovery",
+   "title": "Persistent device identity across address changes",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.41"
+  },
+  {
+   "id": "disc.identity-review",
+   "category": "discovery",
+   "title": "Identity review: merge, separate, undo and rename with audit",
+   "status": "complete",
+   "evidence": "staging",
+   "since": "v1.41",
+   "note": "Staging run on real ARP data: no false suggestions."
+  },
+  {
+   "id": "disc.types",
+   "category": "discovery",
+   "title": "Device type and vendor classification",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "disc.inventory",
+   "category": "discovery",
+   "title": "Inventory names, expected devices and owners",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "disc.devices",
+   "category": "discovery",
+   "title": "Settings → Devices: additional routers and switches with supported / configured / receiving per protocol",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.14",
+   "note": "Only the site firewall sends to the reference deployment; additional devices are shown in the demo."
+  },
+  {
+   "id": "disc.inventory-identity",
+   "category": "discovery",
+   "title": "Inventory names follow the device identity, not the address",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Names are still stored per address."
+  },
+  {
+   "id": "disc.netbox",
+   "category": "discovery",
+   "title": "Optional NetBox adapter for inventory and prefixes",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Carried over from the previous roadmap."
+  },
+  {
+   "id": "ven.opnsense",
+   "category": "vendors",
+   "title": "OPNsense 26.x: flows, logs, IDS, DNS, API inventory, GeoIP policy and blocking",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05",
+   "note": "The VERIFIED profile."
+  },
+  {
+   "id": "ven.profiles",
+   "category": "vendors",
+   "title": "24 device profiles with a generated compatibility table kept in sync by tests",
+   "status": "complete",
+   "evidence": "ci",
+   "since": "v1.14",
+   "kind": "tooling"
+  },
+  {
+   "id": "ven.pfsense",
+   "category": "vendors",
+   "title": "pfSense real-device validation (softflowd capture mode, UDP filterlog, REST blocking)",
+   "status": "blocked",
+   "evidence": "none",
+   "note": "Parser and capture-mode logic are fixture-tested.",
+   "blocked_by": "No pfSense hardware available to the project."
+  },
+  {
+   "id": "ven.fortigate",
+   "category": "vendors",
+   "title": "FortiGate real-device validation (NetFlow v9/IPFIX per interface, key=value syslog)",
+   "status": "blocked",
+   "evidence": "none",
+   "note": "Parser and routed NAT attribution are fixture-tested.",
+   "blocked_by": "No FortiGate hardware available to the project."
+  },
+  {
+   "id": "ven.others",
+   "category": "vendors",
+   "title": "Real-device validation of the remaining 17 PARTIAL families",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Needs a report from a real device following the field validation procedure."
+  },
+  {
+   "id": "ven.generic",
+   "category": "vendors",
+   "title": "Aruba, Omada and generic devices on real hardware",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Generic flows, SNMP and syslog storage only."
+  },
+  {
+   "id": "ven.pfsense-block",
+   "category": "vendors",
+   "title": "Approval-gated blocking on pfSense (REST API package)",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.14",
+   "note": "Tested against a fake firewall only."
+  },
+  {
+   "id": "ven.enforcement",
+   "category": "vendors",
+   "title": "Blocking adapters for other vendors",
+   "status": "deferred",
+   "evidence": "none",
+   "note": "Every other vendor stays monitoring-only until its monitoring path is verified on hardware."
+  },
+  {
+   "id": "ven.field-procedure",
+   "category": "vendors",
+   "title": "Field validation procedure and result template",
+   "status": "complete",
+   "evidence": "ci",
+   "since": "v1.59",
+   "note": "docs/field-validation.md.",
+   "kind": "tooling"
+  },
+  {
+   "id": "tr.servers",
+   "category": "traffic",
+   "title": "Per-server bandwidth and history",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "tr.connections",
+   "category": "traffic",
+   "title": "Connections with direction, protocol, port, country and organization filters",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "tr.countries",
+   "category": "traffic",
+   "title": "Countries and organizations (ASN) views",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "tr.explorer",
+   "category": "traffic",
+   "title": "Advanced flow explorer (Akvorado console)",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "tr.what-changed",
+   "category": "traffic",
+   "title": "What changed? period comparisons in each firewall's time zone",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.42"
+  },
+  {
+   "id": "tr.apps",
+   "category": "traffic",
+   "title": "Application dependency map with outage impact",
+   "status": "complete",
+   "evidence": "staging",
+   "since": "v1.47",
+   "note": "Staging on real data: 22 dependencies over 7 days in 0.6 s. No applications defined on the reference deployment yet."
+  },
+  {
+   "id": "tr.segments",
+   "category": "traffic",
+   "title": "Segmentation policies checked against observed traffic",
+   "status": "complete",
+   "evidence": "staging",
+   "since": "v1.46",
+   "note": "Staging on real data flagged a development port used from VPN clients."
+  },
+  {
+   "id": "tr.lan-lan",
+   "category": "traffic",
+   "title": "LAN-to-LAN traffic that does not cross the firewall",
+   "status": "partial",
+   "evidence": "none",
+   "since": "v1.05",
+   "note": "Only with the optional Zeek sensor on a mirror port."
+  },
+  {
+   "id": "tr.ipv6",
+   "category": "traffic",
+   "title": "IPv6 parity in every traffic view",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.05",
+   "note": "IPv6 addresses are handled in code and tests; the reference network carries little IPv6."
+  },
+  {
+   "id": "nat.return-path",
+   "category": "nat",
+   "title": "Shared outbound NAT attributed to LAN hosts from the return path, with confidence tiers",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05",
+   "note": "Manual two-host upload check on OPNsense: both hosts high, sum equals WAN egress."
+  },
+  {
+   "id": "nat.one-to-one",
+   "category": "nat",
+   "title": "1:1 NAT and port-forward mapping",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "nat.honest",
+   "category": "nat",
+   "title": "Unanswered connections, asymmetric routing, duplicates and export loss handled without over-attribution",
+   "status": "complete",
+   "evidence": "ci",
+   "since": "v1.59",
+   "note": "Scenario tests against a real ClickHouse in CI.",
+   "kind": "tooling"
+  },
+  {
+   "id": "nat.wan-only",
+   "category": "nat",
+   "title": "wan_only tier for capture-mode exporters (no LAN side)",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.59",
+   "note": "Needs a pfSense softflowd run."
+  },
+  {
+   "id": "nat.guided",
+   "category": "nat",
+   "title": "In-app guided NAT validation",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.59",
+   "note": "Not yet run on the reference deployment."
+  },
+  {
+   "id": "geo.country-asn",
+   "category": "geo",
+   "title": "Country and ASN lookup (IPinfo)",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "geo.city",
+   "category": "geo",
+   "title": "City-level placement (DB-IP)",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "geo.map",
+   "category": "geo",
+   "title": "World map: arcs, zoom, tooltips with WAN address or alias, LAN hosts and reverse DNS",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "geo.policy",
+   "category": "geo",
+   "title": "Live GeoIP policy from OPNsense: policy vs. enforcement",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "geo.blocks",
+   "category": "geo",
+   "title": "Logged blocks by country over 7 days",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.61"
+  },
+  {
+   "id": "geo.policy-vendors",
+   "category": "geo",
+   "title": "GeoIP policy read from other vendors",
+   "status": "deferred",
+   "evidence": "none",
+   "note": "Waits for real-device validation of those vendors."
+  },
+  {
+   "id": "ids.suricata",
+   "category": "ids",
+   "title": "Suricata IDS alerts as findings",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "ids.flow-rules",
+   "category": "ids",
+   "title": "Flow rules: new country or network, outbound volume, unexpected inbound, fan-out, beaconing",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "ids.fw-rules",
+   "category": "ids",
+   "title": "Blocked-traffic patterns from firewall logs",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "ids.explainable",
+   "category": "ids",
+   "title": "Every finding carries evidence, query, baseline, alternatives and next steps",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "ids.device-events",
+   "category": "ids",
+   "title": "Rules over device events: VPN, interface, routing, HA, configuration, failed logins",
+   "status": "partial",
+   "evidence": "ci",
+   "since": "v1.14",
+   "note": "OPNsense events verified; other vendors' events fixture-only."
+  },
+  {
+   "id": "ids.dtest",
+   "category": "ids",
+   "title": "Detection tests on synthetic data and rule-change replay",
+   "status": "complete",
+   "evidence": "staging",
+   "since": "v1.50",
+   "note": "All six scenarios ran through the real rules on real ClickHouse."
+  },
+  {
+   "id": "ids.dtest-more",
+   "category": "ids",
+   "title": "Detection-test scenarios for IDS and firewall-log rules",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Carried over from the previous roadmap. Traffic rules are covered today."
+  },
+  {
+   "id": "ids.detections",
+   "category": "ids",
+   "title": "Saved-search detections with admin review",
+   "status": "complete",
+   "evidence": "staging",
+   "since": "v1.49",
+   "note": "A staging detection fired once and was not due again within its interval."
+  },
+  {
+   "id": "dns.transport",
+   "category": "dns",
+   "title": "DNS transport per host: resolvers, DoT, possible DoH, bypass",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "dns.querylog",
+   "category": "dns",
+   "title": "Unbound query log ingestion",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "dns.names",
+   "category": "dns",
+   "title": "Names for remote addresses from the host's own lookups",
+   "status": "complete",
+   "evidence": "production",
+   "note": "Catch-up fixed in v1.60."
+  },
+  {
+   "id": "dns.anomaly",
+   "category": "dns",
+   "title": "DNS anomaly rule",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "dns.server-card",
+   "category": "dns",
+   "title": "Server page DNS card (transport and names with correlation confidence)",
+   "status": "partial",
+   "evidence": "production",
+   "note": "Names appear under remote addresses; the dedicated server card is carried over from the previous roadmap."
+  },
+  {
+   "id": "dns.answers",
+   "category": "dns",
+   "title": "Answer and TTL correlation from Zeek dns.log",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.05",
+   "note": "Needs a Zeek sensor."
+  },
+  {
+   "id": "dns.resolvers",
+   "category": "dns",
+   "title": "Query logs from other resolvers (Pi-hole, BIND, Windows DNS)",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "zeek.ingest",
+   "category": "zeek",
+   "title": "Zeek dns, conn, ssl, http and notice JSON ingestion",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.05",
+   "note": "No sensor runs on the reference deployment."
+  },
+  {
+   "id": "zeek.script",
+   "category": "zeek",
+   "title": "Zeek sensor as a compose profile (pinned zeek 9.0.0, read-only, capture caps)",
+   "status": "awaiting_verification",
+   "evidence": "ci"
+  },
+  {
+   "id": "zeek.mirror",
+   "category": "zeek",
+   "title": "Proxmox mirror-port helper (host/pve-mirror)",
+   "status": "awaiting_verification",
+   "evidence": "none",
+   "since": "v1.05",
+   "note": "Shipped, not active on the reference deployment."
+  },
+  {
+   "id": "zeek.coverage",
+   "category": "zeek",
+   "title": "Coverage page shows Zeek as awaiting until data arrives",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "zeek.guided",
+   "category": "zeek",
+   "title": "Guided Zeek sensor setup from the UI",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "ti.radar",
+   "category": "intel",
+   "title": "ExploitHound Threat Radar fetch (CISA KEV, EPSS, new CVEs)",
+   "status": "complete",
+   "evidence": "production"
+  },
+  {
+   "id": "ti.ids-cve",
+   "category": "intel",
+   "title": "IDS findings that cite exploited CVEs are marked",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "note": "No IDS finding on the reference deployment has cited a radar CVE yet."
+  },
+  {
+   "id": "ti.software",
+   "category": "intel",
+   "title": "Server software matched against current CVEs",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "note": "Name matching only, no versions."
+  },
+  {
+   "id": "ti.hunt",
+   "category": "intel",
+   "title": "Retrospective threat hunt against indicator lists",
+   "status": "complete",
+   "evidence": "staging",
+   "since": "v1.45",
+   "note": "Staging: a 7-day hunt over 4 indicators took 12–18 s with matches tied to named devices."
+  },
+  {
+   "id": "ti.versions",
+   "category": "intel",
+   "title": "Version-aware software matching",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "ti.feeds",
+   "category": "intel",
+   "title": "Optional address and domain reputation feeds for hunts",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Enrichment only; no finding may depend on a feed alone."
+  },
+  {
+   "id": "bl.learned",
+   "category": "baselines",
+   "title": "Learned hour-of-day baseline for outbound volume; roles and schedules",
+   "status": "complete",
+   "evidence": "staging",
+   "since": "v1.44",
+   "note": "Only the outbound-volume rule has an hour-of-day baseline."
+  },
+  {
+   "id": "bl.exceptions",
+   "category": "baselines",
+   "title": "Precise exceptions with preview, hit counts and review dates",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.44"
+  },
+  {
+   "id": "bl.normal",
+   "category": "baselines",
+   "title": "This is normal: scope by rule, finding or device; rule scope preselected for varying subjects",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.63"
+  },
+  {
+   "id": "bl.acked",
+   "category": "baselines",
+   "title": "Acknowledged findings absorb repeats until quiet, unless severity rises",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.63"
+  },
+  {
+   "id": "bl.more-rules",
+   "category": "baselines",
+   "title": "Learned baselines for the other rules (they use thresholds or novelty today)",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "inc.correlation",
+   "category": "incidents",
+   "title": "Incidents: related findings grouped with a timeline",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.43"
+  },
+  {
+   "id": "inc.workflow",
+   "category": "incidents",
+   "title": "Assign, resolve, dismiss and reopen incidents",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.51"
+  },
+  {
+   "id": "inc.search",
+   "category": "incidents",
+   "title": "Plain-English, read-only investigation search",
+   "status": "complete",
+   "evidence": "staging",
+   "since": "v1.49"
+  },
+  {
+   "id": "inc.ai",
+   "category": "incidents",
+   "title": "Preview-first AI analysis with pseudonymized evidence",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "inc.config-evidence",
+   "category": "incidents",
+   "title": "Configuration-change evidence page",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.42"
+  },
+  {
+   "id": "inc.export",
+   "category": "incidents",
+   "title": "Incident export (report for a ticket or customer)",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "al.pushover",
+   "category": "alerting",
+   "title": "Pushover notifications",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "al.channels",
+   "category": "alerting",
+   "title": "Email, SMS, webhook, Slack, Teams, Discord and ntfy",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.05",
+   "note": "Delivery tested against fakes only."
+  },
+  {
+   "id": "al.routing",
+   "category": "alerting",
+   "title": "Routing by severity and category, quiet hours, rate limits and dedup per incident",
+   "status": "partial",
+   "evidence": "production",
+   "since": "v1.43",
+   "note": "Severity routing and dedup run in production; quiet hours and daily summary are test-only."
+  },
+  {
+   "id": "al.maintenance",
+   "category": "alerting",
+   "title": "Maintenance windows mute notifications",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.05"
+  },
+  {
+   "id": "al.block",
+   "category": "alerting",
+   "title": "Approval-gated blocking through m0nitor's own alias",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "al.autoresp-dry",
+   "category": "alerting",
+   "title": "Auto-response in dry-run mode",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05",
+   "note": "Decisions are logged on the reference deployment."
+  },
+  {
+   "id": "al.autoresp-live",
+   "category": "alerting",
+   "title": "Auto-response enforcing blocks",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.05",
+   "note": "Off on the reference deployment."
+  },
+  {
+   "id": "al.health",
+   "category": "alerting",
+   "title": "Health notifications (off by default)",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Carried over from the previous roadmap."
+  },
+  {
+   "id": "rep.wallboards",
+   "category": "reporting",
+   "title": "Wallboards for shared screens",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "rep.overview",
+   "category": "reporting",
+   "title": "One-screen overview that fits any window",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.55"
+  },
+  {
+   "id": "rep.csv",
+   "category": "reporting",
+   "title": "CSV export of tables and findings",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "rep.daily",
+   "category": "reporting",
+   "title": "Daily summary notification",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.05"
+  },
+  {
+   "id": "rep.scheduled",
+   "category": "reporting",
+   "title": "Scheduled reports (weekly traffic and security summary)",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "ex.inbound",
+   "category": "exposure",
+   "title": "Unexpected inbound services",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "ex.published",
+   "category": "exposure",
+   "title": "Internet-reachable servers (port forwards, 1:1 NAT) marked in threat intel",
+   "status": "complete",
+   "evidence": "production"
+  },
+  {
+   "id": "ex.new-services",
+   "category": "exposure",
+   "title": "Newly observed inbound services in What changed?",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.42"
+  },
+  {
+   "id": "ex.certs",
+   "category": "exposure",
+   "title": "External exposure checks: certificate expiry for published services (own addresses, opt-in)",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Carried over from the previous roadmap."
+  },
+  {
+   "id": "ex.ports",
+   "category": "exposure",
+   "title": "Opt-in check of open ports on your own published addresses",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "perf.pipeline",
+   "category": "performance",
+   "title": "End-to-end pipeline benchmark: no loss up to 48,207 flows/s",
+   "status": "complete",
+   "evidence": "lab",
+   "since": "v1.59",
+   "note": "Isolated bench stack, synthetic NetFlow v9; generator-bound."
+  },
+  {
+   "id": "perf.capacity",
+   "category": "performance",
+   "title": "Capacity planner from the server's own measurements",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.28"
+  },
+  {
+   "id": "perf.overview",
+   "category": "performance",
+   "title": "Overview and Countries load in seconds (per-IP caches, bounded scans)",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.60"
+  },
+  {
+   "id": "perf.priority",
+   "category": "performance",
+   "title": "Interactive ClickHouse queries ahead of background work",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.60"
+  },
+  {
+   "id": "perf.detector",
+   "category": "performance",
+   "title": "Detector keeps its schedule when ClickHouse queries time out",
+   "status": "partial",
+   "evidence": "production",
+   "since": "v1.63",
+   "note": "The new-destination rule was fixed in v1.63; a run can still stall behind slow queries."
+  },
+  {
+   "id": "perf.large",
+   "category": "performance",
+   "title": "Measured CPU/RAM sizing above 500 flows/s on target hardware",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Storage is calculated; CPU and RAM above that are not measured."
+  },
+  {
+   "id": "perf.scale-out",
+   "category": "performance",
+   "title": "Several collectors or ClickHouse shards for large sites",
+   "status": "deferred",
+   "evidence": "none",
+   "note": "One collector and one ClickHouse node handle the measured load; revisit when a site needs more."
+  },
+  {
+   "id": "sec.secrets",
+   "category": "security",
+   "title": "Secrets sealed at rest (AES-256-GCM)",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.26"
+  },
+  {
+   "id": "sec.mfa",
+   "category": "security",
+   "title": "TOTP 2FA, optional or required; single use under concurrency",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.40"
+  },
+  {
+   "id": "sec.roles",
+   "category": "security",
+   "title": "Viewer, analyst and admin roles",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.05",
+   "note": "One admin account on the reference deployment."
+  },
+  {
+   "id": "sec.site-restrict",
+   "category": "security",
+   "title": "Per-user firewall restrictions on every page and API",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.53"
+  },
+  {
+   "id": "sec.audit",
+   "category": "security",
+   "title": "Append-only audit log",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "sec.web",
+   "category": "security",
+   "title": "CSRF protection, escaping and TLS front end",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "sec.ai-privacy",
+   "category": "security",
+   "title": "AI requests pseudonymize internal addresses; preview before sending",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "sec.images",
+   "category": "security",
+   "title": "Patched third-party images",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.25"
+  },
+  {
+   "id": "sec.backup",
+   "category": "security",
+   "title": "Encrypted backup of data and secrets",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.27"
+  },
+  {
+   "id": "sec.repo",
+   "category": "security",
+   "title": "Secret scanning, push protection and dependency advisories",
+   "status": "complete",
+   "evidence": "ci",
+   "since": "v1.26",
+   "kind": "tooling"
+  },
+  {
+   "id": "sec.review",
+   "category": "security",
+   "title": "Independent security review",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "sec.sso",
+   "category": "security",
+   "title": "Single sign-on (OIDC)",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "int.webhook",
+   "category": "integrations",
+   "title": "Outbound webhook carrying findings and incidents as JSON",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "note": "Delivery tested against a fake receiver; the reference deployment uses Pushover."
+  },
+  {
+   "id": "int.fleet-sites",
+   "category": "integrations",
+   "title": "Import firewalls and sites from an OPNsense fleet manager",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Avoids entering each firewall twice."
+  },
+  {
+   "id": "int.fleet-health",
+   "category": "integrations",
+   "title": "Monitoring health and findings exported to a fleet manager's view",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "int.tickets",
+   "category": "integrations",
+   "title": "Incidents create or update tickets in a ticketing / PSA system",
+   "status": "planned",
+   "evidence": "none",
+   "note": "The webhook channel can post incidents today; a native ticket integration is not built."
+  },
+  {
+   "id": "int.assets",
+   "category": "integrations",
+   "title": "Device identities linked to assets in an IT documentation system",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "int.api-tokens",
+   "category": "integrations",
+   "title": "Read-only API tokens for other systems",
+   "status": "planned",
+   "evidence": "none",
+   "note": "The HTTP API uses session sign-in today."
+  },
+  {
+   "id": "inst.manual",
+   "category": "install",
+   "title": "Documented install, upgrade, rollback, backup, restore and uninstall",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05",
+   "note": "The reference deployment was built with these steps."
+  },
+  {
+   "id": "inst.demo",
+   "category": "install",
+   "title": "Demo stack with synthetic data",
+   "status": "complete",
+   "evidence": "lab"
+  },
+  {
+   "id": "inst.migrations",
+   "category": "install",
+   "title": "Backward-compatible schema migrations (v5 → v13 kept every row)",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.50"
+  },
+  {
+   "id": "inst.versioning",
+   "category": "install",
+   "title": "Version, changelog, image tag and release tag kept consistent by tests",
+   "status": "complete",
+   "evidence": "ci",
+   "since": "v1.05",
+   "kind": "tooling"
+  },
+  {
+   "id": "inst.installer",
+   "category": "install",
+   "title": "Installer script for a fresh host",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Carried over from the previous roadmap."
+  },
+  {
+   "id": "inst.restore-drill",
+   "category": "install",
+   "title": "Restore drill on a fresh VM",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Carried over from the previous roadmap."
+  },
+  {
+   "id": "inst.images",
+   "category": "install",
+   "title": "Published release images",
+   "status": "planned",
+   "evidence": "none",
+   "note": "Images are built locally today."
+  },
+  {
+   "id": "ui.themes",
+   "category": "ui",
+   "title": "Light and dark mode",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "ui.mobile",
+   "category": "ui",
+   "title": "Phone layout",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "ui.nav",
+   "category": "ui",
+   "title": "Eight-entry navigation and multi-firewall picker",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.41"
+  },
+  {
+   "id": "ui.loading",
+   "category": "ui",
+   "title": "Loading indicators on slow panels",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.61"
+  },
+  {
+   "id": "ui.permissions",
+   "category": "ui",
+   "title": "Missing firewall privilege named on every 403",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.41"
+  },
+  {
+   "id": "ui.coverage",
+   "category": "ui",
+   "title": "Coverage page: which telemetry arrives and what each view can see",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05"
+  },
+  {
+   "id": "ui.onboarding",
+   "category": "ui",
+   "title": "Per-firewall onboarding test",
+   "status": "awaiting_verification",
+   "evidence": "ci",
+   "since": "v1.59"
+  },
+  {
+   "id": "ui.identity-labels",
+   "category": "ui",
+   "title": "Every page labels devices by identity rather than address",
+   "status": "partial",
+   "evidence": "production",
+   "since": "v1.41",
+   "note": "New pages and findings use the identity; older pages still show the address label."
+  },
+  {
+   "id": "ui.a11y",
+   "category": "ui",
+   "title": "Accessibility review (keyboard, contrast, screen readers)",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "test.unit",
+   "category": "testing",
+   "title": "Synthetic test suite in CI (no firewall, ClickHouse or network)",
+   "status": "complete",
+   "evidence": "ci",
+   "since": "v1.05",
+   "kind": "tooling"
+  },
+  {
+   "id": "test.lint",
+   "category": "testing",
+   "title": "Lint and secret scan on every push and pull request",
+   "status": "complete",
+   "evidence": "ci",
+   "since": "v1.05",
+   "kind": "tooling"
+  },
+  {
+   "id": "test.reference",
+   "category": "testing",
+   "title": "Running on a reference deployment (OPNsense)",
+   "status": "complete",
+   "evidence": "production",
+   "since": "v1.05",
+   "note": "Since 2026-10-29."
+  },
+  {
+   "id": "test.dev-status",
+   "category": "testing",
+   "title": "Development status recalculated on every push; feature commits reconciled with the roadmap",
+   "status": "complete",
+   "evidence": "ci",
+   "since": "v1.63",
+   "kind": "tooling"
+  },
+  {
+   "id": "test.e2e",
+   "category": "testing",
+   "title": "Browser end-to-end tests against the demo",
+   "status": "planned",
+   "evidence": "none"
+  },
+  {
+   "id": "test.second-vendor",
+   "category": "testing",
+   "title": "A second vendor verified on hardware",
+   "status": "blocked",
+   "evidence": "none",
+   "blocked_by": "No pfSense or FortiGate hardware available to the project."
+  },
+  {
+   "id": "test.v1",
+   "category": "testing",
+   "title": "1.0 release criteria: installer, restore drill, second vendor verified",
+   "status": "planned",
+   "evidence": "none",
+   "note": "m0nitor stays pre-release until these are met."
+  }
+ ],
+ "vendors": [
+  {
+   "id": "opnsense",
+   "lab": "no",
+   "real_device": "yes",
+   "note": "Reference deployment, OPNsense 26.x: flows, logs, IDS, DNS, API inventory and blocking."
+  },
+  {
+   "id": "pfsense",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Uses the OPNsense filterlog parser; softflowd capture mode (WAN only). No hardware available to the project."
+  },
+  {
+   "id": "fortigate",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Routed NAT attribution fixture-tested. No hardware available to the project."
+  },
+  {
+   "id": "panos",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "cisco_asa",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "cisco_ftd",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "cisco_ios",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "meraki",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "junos",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "mikrotik",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Log lines carry no action: only a log prefix naming it counts as a block."
+  },
+  {
+   "id": "unifi",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Flow export depends on the UniFi Network version and gateway model."
+  },
+  {
+   "id": "edgeos",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "vyos",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "linux",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "openwrt",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "ddwrt",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "sophos",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Flow export depends on the SFOS version."
+  },
+  {
+   "id": "sonicwall",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "watchguard",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Flow export is not documented for Fireware."
+  },
+  {
+   "id": "checkpoint",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "huawei",
+   "lab": "no",
+   "real_device": "no"
+  },
+  {
+   "id": "aruba",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Generic flows, SNMP and syslog storage; no vendor parser."
+  },
+  {
+   "id": "omada",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Generic syslog storage; no documented flow export."
+  },
+  {
+   "id": "generic",
+   "lab": "no",
+   "real_device": "no",
+   "note": "Any standard exporter; syslog categorized by keyword only."
+  }
+ ]
+}

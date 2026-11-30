@@ -1,5 +1,8 @@
 # Usability and investigation improvements — checklist
 
+> Record of the v1.40–v1.50 program (all phases done). Current status of every feature, including what these
+> phases left open, is in the [roadmap](ROADMAP.md).
+
 Goal: show quickly **whether anything is wrong, which device or application is affected, what changed, why it
 matters and what to do next**, without needing a security analyst. Each phase ships as its own version with tests and
 backward-compatible migrations. Monitoring only: nothing here changes a firewall. The existing approval workflow

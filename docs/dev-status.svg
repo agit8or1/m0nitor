@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="502" viewBox="0 0 880 502" role="img" aria-labelledby="title desc">
+<title id="title">m0nitor development status</title>
+<desc id="desc">m0nitor v1.63: 54% complete, 88 of 161 roadmap items verified complete. Complete 88, Awaiting verification 30, Partial 6, In progress 0, Planned 34, Blocked 3, Deferred 3.</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}.t{fill:#172033}.m{fill:#5B6B82}.k{fill:#EEF2F7}</style>
+<rect x="0.5" y="0.5" width="879" height="501" rx="8" fill="#FFFFFF" stroke="#D8E0EA"/>
+<text class="t" x="24" y="38" font-size="18" font-weight="600">m0nitor development status</text>
+<text class="m" x="856" y="38" font-size="13" text-anchor="end">v1.63 · roadmap as of 2026-11-30</text>
+<text class="t" x="24" y="80" font-size="30" font-weight="700">54%</text>
+<text class="m" x="88" y="78" font-size="14">88 of 161 roadmap items verified complete · 3 deferred not counted</text>
+<rect class="k" x="24" y="94" width="832" height="14" rx="7"/>
+<rect x="24.0" y="94" width="446.4" height="14" fill="#16A34A"><title>Complete: 88</title></rect>
+<rect x="470.4" y="94" width="152.2" height="14" fill="#7C3AED"><title>Awaiting verification: 30</title></rect>
+<rect x="622.6" y="94" width="30.4" height="14" fill="#D97706"><title>Partial: 6</title></rect>
+<rect x="653.1" y="94" width="172.5" height="14" fill="#8A9BB0"><title>Planned: 34</title></rect>
+<rect x="825.6" y="94" width="15.2" height="14" fill="#DC2626"><title>Blocked: 3</title></rect>
+<rect x="840.8" y="94" width="15.2" height="14" fill="#D8E0EA"><title>Deferred: 3</title></rect>
+<rect x="24" y="122" width="10" height="10" rx="2" fill="#16A34A"/>
+<text class="t" x="39" y="131" font-size="12.5">Complete <tspan font-weight="600">88</tspan></text>
+<rect x="136.0" y="122" width="10" height="10" rx="2" fill="#7C3AED"/>
+<text class="t" x="151.0" y="131" font-size="12.5">Awaiting verification <tspan font-weight="600">30</tspan></text>
+<rect x="339.0" y="122" width="10" height="10" rx="2" fill="#D97706"/>
+<text class="t" x="354.0" y="131" font-size="12.5">Partial <tspan font-weight="600">6</tspan></text>
+<rect x="437.0" y="122" width="10" height="10" rx="2" fill="#0284C7"/>
+<text class="t" x="452.0" y="131" font-size="12.5">In progress <tspan font-weight="600">0</tspan></text>
+<rect x="563.0" y="122" width="10" height="10" rx="2" fill="#8A9BB0"/>
+<text class="t" x="578.0" y="131" font-size="12.5">Planned <tspan font-weight="600">34</tspan></text>
+<rect x="668.0" y="122" width="10" height="10" rx="2" fill="#DC2626"/>
+<text class="t" x="683.0" y="131" font-size="12.5">Blocked <tspan font-weight="600">3</tspan></text>
+<rect x="766.0" y="122" width="10" height="10" rx="2" fill="#D8E0EA"/>
+<text class="t" x="781.0" y="131" font-size="12.5">Deferred <tspan font-weight="600">3</tspan></text>
+<text class="t" x="24" y="166" font-size="14" font-weight="600">By category</text>
+<text class="m" x="856" y="166" font-size="12" text-anchor="end">verified complete / counted items</text>
+<text class="t" x="24" y="193" font-size="12">Flow collection</text>
+<rect class="k" x="200" y="185" width="150" height="9" rx="4.5"/>
+<rect x="200.0" y="185" width="56.2" height="9" fill="#16A34A"><title>NetFlow, IPFIX and sFlow collection — Complete: 3</title></rect>
+<rect x="256.2" y="185" width="93.8" height="9" fill="#7C3AED"><title>NetFlow, IPFIX and sFlow collection — Awaiting verification: 5</title></rect>
+<text class="m" x="428" y="193" font-size="12" text-anchor="end">3/8 · 37%</text>
+<text class="t" x="24" y="217" font-size="12">Syslog</text>
+<rect class="k" x="200" y="209" width="150" height="9" rx="4.5"/>
+<rect x="200.0" y="209" width="66.7" height="9" fill="#16A34A"><title>Syslog collection and normalization — Complete: 4</title></rect>
+<rect x="266.7" y="209" width="50.0" height="9" fill="#7C3AED"><title>Syslog collection and normalization — Awaiting verification: 3</title></rect>
+<rect x="316.7" y="209" width="33.3" height="9" fill="#8A9BB0"><title>Syslog collection and normalization — Planned: 2</title></rect>
+<text class="m" x="428" y="217" font-size="12" text-anchor="end">4/9 · 44%</text>
+<text class="t" x="24" y="241" font-size="12">SNMP</text>
+<rect class="k" x="200" y="233" width="150" height="9" rx="4.5"/>
+<rect x="200.0" y="233" width="50.0" height="9" fill="#16A34A"><title>SNMP monitoring — Complete: 2</title></rect>
+<rect x="250.0" y="233" width="50.0" height="9" fill="#7C3AED"><title>SNMP monitoring — Awaiting verification: 2</title></rect>
+<rect x="300.0" y="233" width="50.0" height="9" fill="#8A9BB0"><title>SNMP monitoring — Planned: 2</title></rect>
+<text class="m" x="428" y="241" font-size="12" text-anchor="end">2/6 · 33%</text>
+<text class="t" x="24" y="265" font-size="12">Discovery and inventory</text>
+<rect class="k" x="200" y="257" width="150" height="9" rx="4.5"/>
+<rect x="200.0" y="257" width="83.3" height="9" fill="#16A34A"><title>Device discovery and inventory — Complete: 5</title></rect>
+<rect x="283.3" y="257" width="33.3" height="9" fill="#7C3AED"><title>Device discovery and inventory — Awaiting verification: 2</title></rect>
+<rect x="316.7" y="257" width="33.3" height="9" fill="#8A9BB0"><title>Device discovery and inventory — Planned: 2</title></rect>
+<text class="m" x="428" y="265" font-size="12" text-anchor="end">5/9 · 55%</text>
+<text class="t" x="24" y="289" font-size="12">Vendor compatibility</text>
+<rect class="k" x="200" y="281" width="150" height="9" rx="4.5"/>
+<rect x="200.0" y="281" width="50.0" height="9" fill="#16A34A"><title>Firewall and network vendor compatibility — Complete: 3</title></rect>
+<rect x="250.0" y="281" width="16.7" height="9" fill="#7C3AED"><title>Firewall and network vendor compatibility — Awaiting verification: 1</title></rect>
+<rect x="266.7" y="281" width="33.3" height="9" fill="#8A9BB0"><title>Firewall and network vendor compatibility — Planned: 2</title></rect>
+<rect x="300.0" y="281" width="33.3" height="9" fill="#DC2626"><title>Firewall and network vendor compatibility — Blocked: 2</title></rect>
+<rect x="333.3" y="281" width="16.7" height="9" fill="#D8E0EA"><title>Firewall and network vendor compatibility — Deferred: 1</title></rect>
+<text class="m" x="428" y="289" font-size="12" text-anchor="end">3/8 · 37%</text>
+<text class="t" x="24" y="313" font-size="12">Traffic analysis</text>
+<rect class="k" x="200" y="305" width="150" height="9" rx="4.5"/>
+<rect x="200.0" y="305" width="116.7" height="9" fill="#16A34A"><title>Traffic analysis — Complete: 7</title></rect>
+<rect x="316.7" y="305" width="16.7" height="9" fill="#7C3AED"><title>Traffic analysis — Awaiting verification: 1</title></rect>
+<rect x="333.3" y="305" width="16.7" height="9" fill="#D97706"><title>Traffic analysis — Partial: 1</title></rect>
+<text class="m" x="428" y="313" font-size="12" text-anchor="end">7/9 · 77%</text>
+<text class="t" x="24" y="337" font-size="12">NAT attribution</text>
+<rect class="k" x="200" y="329" width="150" height="9" rx="4.5"/>
+<rect x="200.0" y="329" width="90.0" height="9" fill="#16A34A"><title>NAT attribution — Complete: 3</title></rect>
+<rect x="290.0" y="329" width="60.0" height="9" fill="#7C3AED"><title>NAT attribution — Awaiting verification: 2</title></rect>
+<text class="m" x="428" y="337" font-size="12" text-anchor="end">3/5 · 60%</text>
+<text class="t" x="24" y="361" font-size="12">Geographic mapping</text>
+<rect class="k" x="200" y="353" width="150" height="9" rx="4.5"/>
+<rect x="200.0" y="353" width="125.0" height="9" fill="#16A34A"><title>Geographic mapping — Complete: 5</title></rect>
+<rect x="325.0" y="353" width="25.0" height="9" fill="#D8E0EA"><title>Geographic mapping — Deferred: 1</title></rect>
+<text class="m" x="428" y="361" font-size="12" text-anchor="end">5/5 · 100%</text>
+<text class="t" x="24" y="385" font-size="12">IDS and detection</text>
+<rect class="k" x="200" y="377" width="150" height="9" rx="4.5"/>
+<rect x="200.0" y="377" width="112.5" height="9" fill="#16A34A"><title>IDS and security detection — Complete: 6</title></rect>
+<rect x="312.5" y="377" width="18.8" height="9" fill="#D97706"><title>IDS and security detection — Partial: 1</title></rect>
+<rect x="331.2" y="377" width="18.8" height="9" fill="#8A9BB0"><title>IDS and security detection — Planned: 1</title></rect>
+<text class="m" x="428" y="385" font-size="12" text-anchor="end">6/8 · 75%</text>
+<text class="t" x="24" y="409" font-size="12">DNS analysis</text>
+<rect class="k" x="200" y="401" width="150" height="9" rx="4.5"/>
+<rect x="200.0" y="401" width="85.7" height="9" fill="#16A34A"><title>DNS analysis — Complete: 4</title></rect>
+<rect x="285.7" y="401" width="21.4" height="9" fill="#7C3AED"><title>DNS analysis — Awaiting verification: 1</title></rect>
+<rect x="307.1" y="401" width="21.4" height="9" fill="#D97706"><title>DNS analysis — Partial: 1</title></rect>
+<rect x="328.6" y="401" width="21.4" height="9" fill="#8A9BB0"><title>DNS analysis — Planned: 1</title></rect>
+<text class="m" x="428" y="409" font-size="12" text-anchor="end">4/7 · 57%</text>
+<text class="t" x="24" y="433" font-size="12">Zeek</text>
+<rect class="k" x="200" y="425" width="150" height="9" rx="4.5"/>
+<rect x="200.0" y="425" width="30.0" height="9" fill="#16A34A"><title>Zeek integration — Complete: 1</title></rect>
+<rect x="230.0" y="425" width="90.0" height="9" fill="#7C3AED"><title>Zeek integration — Awaiting verification: 3</title></rect>
+<rect x="320.0" y="425" width="30.0" height="9" fill="#8A9BB0"><title>Zeek integration — Planned: 1</title></rect>
+<text class="m" x="428" y="433" font-size="12" text-anchor="end">1/5 · 20%</text>
+<text class="t" x="24" y="457" font-size="12">Threat intelligence</text>
+<rect class="k" x="200" y="449" width="150" height="9" rx="4.5"/>
+<rect x="200.0" y="449" width="50.0" height="9" fill="#16A34A"><title>Threat intelligence — Complete: 2</title></rect>
+<rect x="250.0" y="449" width="50.0" height="9" fill="#7C3AED"><title>Threat intelligence — Awaiting verification: 2</title></rect>
+<rect x="300.0" y="449" width="50.0" height="9" fill="#8A9BB0"><title>Threat intelligence — Planned: 2</title></rect>
+<text class="m" x="428" y="457" font-size="12" text-anchor="end">2/6 · 33%</text>
+<text class="t" x="452" y="193" font-size="12">Baselines and anomalies</text>
+<rect class="k" x="628" y="185" width="150" height="9" rx="4.5"/>
+<rect x="628.0" y="185" width="120.0" height="9" fill="#16A34A"><title>Baseline learning and anomaly detection — Complete: 4</title></rect>
+<rect x="748.0" y="185" width="30.0" height="9" fill="#8A9BB0"><title>Baseline learning and anomaly detection — Planned: 1</title></rect>
+<text class="m" x="856" y="193" font-size="12" text-anchor="end">4/5 · 80%</text>
+<text class="t" x="452" y="217" font-size="12">Incidents and investigation</text>
+<rect class="k" x="628" y="209" width="150" height="9" rx="4.5"/>
+<rect x="628.0" y="209" width="125.0" height="9" fill="#16A34A"><title>Incident management and investigation — Complete: 5</title></rect>
+<rect x="753.0" y="209" width="25.0" height="9" fill="#8A9BB0"><title>Incident management and investigation — Planned: 1</title></rect>
+<text class="m" x="856" y="217" font-size="12" text-anchor="end">5/6 · 83%</text>
+<text class="t" x="452" y="241" font-size="12">Alerting</text>
+<rect class="k" x="628" y="233" width="150" height="9" rx="4.5"/>
+<rect x="628.0" y="233" width="56.2" height="9" fill="#16A34A"><title>Alerting and notifications — Complete: 3</title></rect>
+<rect x="684.2" y="233" width="56.2" height="9" fill="#7C3AED"><title>Alerting and notifications — Awaiting verification: 3</title></rect>
+<rect x="740.5" y="233" width="18.8" height="9" fill="#D97706"><title>Alerting and notifications — Partial: 1</title></rect>
+<rect x="759.2" y="233" width="18.8" height="9" fill="#8A9BB0"><title>Alerting and notifications — Planned: 1</title></rect>
+<text class="m" x="856" y="241" font-size="12" text-anchor="end">3/8 · 37%</text>
+<text class="t" x="452" y="265" font-size="12">Wallboards and reporting</text>
+<rect class="k" x="628" y="257" width="150" height="9" rx="4.5"/>
+<rect x="628.0" y="257" width="60.0" height="9" fill="#16A34A"><title>Wallboards and reporting — Complete: 2</title></rect>
+<rect x="688.0" y="257" width="30.0" height="9" fill="#7C3AED"><title>Wallboards and reporting — Awaiting verification: 1</title></rect>
+<rect x="718.0" y="257" width="60.0" height="9" fill="#8A9BB0"><title>Wallboards and reporting — Planned: 2</title></rect>
+<text class="m" x="856" y="265" font-size="12" text-anchor="end">2/5 · 40%</text>
+<text class="t" x="452" y="289" font-size="12">Exposure analysis</text>
+<rect class="k" x="628" y="281" width="150" height="9" rx="4.5"/>
+<rect x="628.0" y="281" width="90.0" height="9" fill="#16A34A"><title>Network exposure analysis — Complete: 3</title></rect>
+<rect x="718.0" y="281" width="60.0" height="9" fill="#8A9BB0"><title>Network exposure analysis — Planned: 2</title></rect>
+<text class="m" x="856" y="289" font-size="12" text-anchor="end">3/5 · 60%</text>
+<text class="t" x="452" y="313" font-size="12">Performance</text>
+<rect class="k" x="628" y="305" width="150" height="9" rx="4.5"/>
+<rect x="628.0" y="305" width="85.7" height="9" fill="#16A34A"><title>Performance and scalability — Complete: 4</title></rect>
+<rect x="713.7" y="305" width="21.4" height="9" fill="#D97706"><title>Performance and scalability — Partial: 1</title></rect>
+<rect x="735.1" y="305" width="21.4" height="9" fill="#8A9BB0"><title>Performance and scalability — Planned: 1</title></rect>
+<rect x="756.6" y="305" width="21.4" height="9" fill="#D8E0EA"><title>Performance and scalability — Deferred: 1</title></rect>
+<text class="m" x="856" y="313" font-size="12" text-anchor="end">4/6 · 66%</text>
+<text class="t" x="452" y="337" font-size="12">Privacy and security</text>
+<rect class="k" x="628" y="329" width="150" height="9" rx="4.5"/>
+<rect x="628.0" y="329" width="100.0" height="9" fill="#16A34A"><title>Privacy and security hardening — Complete: 8</title></rect>
+<rect x="728.0" y="329" width="25.0" height="9" fill="#7C3AED"><title>Privacy and security hardening — Awaiting verification: 2</title></rect>
+<rect x="753.0" y="329" width="25.0" height="9" fill="#8A9BB0"><title>Privacy and security hardening — Planned: 2</title></rect>
+<text class="m" x="856" y="337" font-size="12" text-anchor="end">8/12 · 66%</text>
+<text class="t" x="452" y="361" font-size="12">External integrations</text>
+<rect class="k" x="628" y="353" width="150" height="9" rx="4.5"/>
+<rect x="628.0" y="353" width="25.0" height="9" fill="#7C3AED"><title>External integrations — Awaiting verification: 1</title></rect>
+<rect x="653.0" y="353" width="125.0" height="9" fill="#8A9BB0"><title>External integrations — Planned: 5</title></rect>
+<text class="m" x="856" y="361" font-size="12" text-anchor="end">0/6 · 0%</text>
+<text class="t" x="452" y="385" font-size="12">Install and upgrade</text>
+<rect class="k" x="628" y="377" width="150" height="9" rx="4.5"/>
+<rect x="628.0" y="377" width="85.7" height="9" fill="#16A34A"><title>Installation and upgrades — Complete: 4</title></rect>
+<rect x="713.7" y="377" width="64.3" height="9" fill="#8A9BB0"><title>Installation and upgrades — Planned: 3</title></rect>
+<text class="m" x="856" y="385" font-size="12" text-anchor="end">4/7 · 57%</text>
+<text class="t" x="452" y="409" font-size="12">User interface</text>
+<rect class="k" x="628" y="401" width="150" height="9" rx="4.5"/>
+<rect x="628.0" y="401" width="100.0" height="9" fill="#16A34A"><title>User interface and experience — Complete: 6</title></rect>
+<rect x="728.0" y="401" width="16.7" height="9" fill="#7C3AED"><title>User interface and experience — Awaiting verification: 1</title></rect>
+<rect x="744.7" y="401" width="16.7" height="9" fill="#D97706"><title>User interface and experience — Partial: 1</title></rect>
+<rect x="761.3" y="401" width="16.7" height="9" fill="#8A9BB0"><title>User interface and experience — Planned: 1</title></rect>
+<text class="m" x="856" y="409" font-size="12" text-anchor="end">6/9 · 66%</text>
+<text class="t" x="452" y="433" font-size="12">Testing and readiness</text>
+<rect class="k" x="628" y="425" width="150" height="9" rx="4.5"/>
+<rect x="628.0" y="425" width="85.7" height="9" fill="#16A34A"><title>Testing and production readiness — Complete: 4</title></rect>
+<rect x="713.7" y="425" width="42.9" height="9" fill="#8A9BB0"><title>Testing and production readiness — Planned: 2</title></rect>
+<rect x="756.6" y="425" width="21.4" height="9" fill="#DC2626"><title>Testing and production readiness — Blocked: 1</title></rect>
+<text class="m" x="856" y="433" font-size="12" text-anchor="end">4/7 · 57%</text>
+<text class="m" x="24" y="490" font-size="11">Only verified items count as complete. Generated from docs/roadmap.json by scripts/dev_status.py.</text>
+</svg>

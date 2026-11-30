@@ -30,8 +30,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          fetch-depth: 0             # roadmap reconciliation reads the pull request's commits
           persist-credentials: false
-      - run: pipx run ruff==0.8.4 check app
+      - run: pipx run ruff==0.8.4 check app scripts
+      - name: development status is current (docs/roadmap.json -> generated files)
+        run: python3 scripts/dev_status.py --check
+      - name: roadmap reconciliation (feature commits update docs/roadmap.json or name their item)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 scripts/dev_status.py --reconcile "$BASE" "$HEAD"
   test:
     runs-on: ubuntu-24.04
     steps:

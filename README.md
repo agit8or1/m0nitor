@@ -22,13 +22,29 @@ the forwarding path: if it stops, your traffic is unaffected.
 > **Pre-release.** m0nitor runs in production on the maintainer's network, but there is no installer yet and
 > interfaces may change between versions. See the [roadmap](docs/ROADMAP.md) and [changelog](CHANGELOG.md).
 
+## Development status
+
+<!-- dev-status:start -->
+<!-- Generated from docs/roadmap.json by scripts/dev_status.py. Do not edit by hand. -->
+<a href="docs/ROADMAP.md"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dev-status-dark.svg">
+  <img src="docs/dev-status.svg" alt="Development status: 54% complete, 88 of 161 roadmap items verified complete, with progress by category" width="880">
+</picture></a>
+
+**54% complete** — 88 of 161 roadmap items verified complete (v1.63, as of 2026-11-30). Complete **88** · Awaiting verification **30** · Partial **6** · In progress **0** · Planned **34** · Blocked **3** · Deferred **3**.
+
+Vendors: **1 of 24** verified on real hardware; 20 vendor parsers and 3 generic profiles pass synthetic tests only. Least complete: External integrations 0%, Zeek integration 20%, SNMP monitoring 33%.
+
+[Roadmap](docs/ROADMAP.md) · [Vendor compatibility](docs/vendor-compatibility.md) · [Status JSON](docs/dev-status.json) · [Roadmap JSON](docs/roadmap.json)
+<!-- dev-status:end -->
+
 ## Features
 
 - **Any device, honestly labelled** — device profiles for OPNsense, pfSense, FortiGate, PAN-OS, Cisco ASA/FTD/IOS,
   Meraki, Juniper, MikroTik, UniFi, EdgeOS, VyOS, Linux, OpenWrt, SonicWall, Sophos, WatchGuard, Check Point, Huawei
   and Generic. Each shows what the device documents, what is configured and what actually arrives; vendor parsers
   normalize firewall decisions, IDS, VPN, login, configuration, interface, routing and HA events.
-  → [Devices](docs/devices.md) · [Compatibility](docs/vendors.md)
+  → [Devices](docs/devices.md) · [Compatibility](docs/vendor-compatibility.md)
 - **Traffic** — per-server bandwidth, connections with direction, protocol and port filters, countries and
   organizations, wallboards. Flow storage and the advanced flow explorer are [Akvorado](https://github.com/akvorado/akvorado).
 - **World map** — inbound and outbound arcs, city-level placement, zoom up to 24×, and tooltips that list the
@@ -80,7 +96,7 @@ All screenshots come from the isolated [demo](docs/demo.md): synthetic data and 
 | ![What changed: today vs yesterday, ranked changes with confidence and evidence links](docs/screenshots/what-changed.png) **What changed?** | ![Plain-English search: the question, the filters it became, and read-only results](docs/screenshots/search.png) **Plain-English search** |
 | ![Application dependencies with service, evidence, first seen and confirm buttons](docs/screenshots/app-dependencies.png) **Application dependencies** | ![Detection tests: synthetic scenarios with expected vs actual and the rule's explanation](docs/screenshots/detection-test.png) **Detection tests** |
 | ![Devices list: site firewall and additional devices with profile status and live telemetry per protocol](docs/screenshots/devices.png) **Devices — multi-vendor onboarding** | ![Device page: supported, configured and receiving per protocol with evidence](docs/screenshots/device-detail.png) **Device detail — evidence per protocol** |
-| ![Users and 2FA: a viewer limited to one firewall](docs/screenshots/users-firewalls.png) **Users — per-user firewall restrictions** | |
+| ![Users and 2FA: a viewer limited to one firewall](docs/screenshots/users-firewalls.png) **Users — per-user firewall restrictions** | ![Onboarding test: WAN flows, LAN return flows, firewall logs and NAT evidence per firewall](docs/screenshots/onboarding.png) **Onboarding test** |
 
 <p align="center"><img src="docs/screenshots/mobile-overview.png" alt="Overview on a phone" width="260"><br><b>Mobile</b></p>
 
@@ -106,6 +122,7 @@ helpers), then [configure your firewall](docs/opnsense-setup.md) and run Setting
 | **PARTIAL** | pfSense, FortiGate, PAN-OS, Cisco ASA / FTD / IOS-XE, Meraki MX, Juniper SRX, MikroTik, UniFi, EdgeOS, VyOS, Linux nftables/iptables, OpenWrt, DD-WRT, SonicWall, Sophos, WatchGuard, Check Point, Huawei | flows, SNMP and a vendor log parser tested with synthetic fixtures from the vendor's documented format — **not yet validated on hardware**; blocking only on pfSense |
 | **GENERIC** | HPE Aruba, TP-Link Omada, any other router or switch | NetFlow/IPFIX/sFlow, SNMP, syslog stored and keyword-categorized; no firewall decisions |
 
+Implementation, parser tests, lab and real-device validation per vendor: [vendor compatibility matrix](docs/vendor-compatibility.md).
 Per-protocol details, firmware notes and test coverage: [docs/vendors.md](docs/vendors.md). Reports from real devices
 (with a sanitized log sample) move a profile to VERIFIED.
 
@@ -145,11 +162,11 @@ installation needs. See [hardware sizing](docs/hardware-sizing.md), [capacity pl
 | | |
 |---|---|
 | [Demo](docs/demo.md) · [Install, upgrade, backup, rollback](docs/install.md) · [Configuration](docs/configuration.md) | getting started |
-| [Devices](docs/devices.md) · [Compatibility matrix](docs/vendors.md) · [OPNsense / pfSense setup](docs/opnsense-setup.md) · [Blocking](docs/BLOCKING.md) · [Firewall API permissions](docs/opnsense-permissions.md) · [GeoIP](docs/geoip.md) | device side |
+| [Devices](docs/devices.md) · [Vendor compatibility](docs/vendor-compatibility.md) · [Protocols per vendor](docs/vendors.md) · [OPNsense / pfSense setup](docs/opnsense-setup.md) · [Blocking](docs/BLOCKING.md) · [Firewall API permissions](docs/opnsense-permissions.md) · [GeoIP](docs/geoip.md) | device side |
 | [Investigation](docs/investigation.md) · [Maps](docs/maps.md) · [Findings and alerting](docs/alerting.md) · [NAT attribution](docs/nat-attribution.md) · [Threat intel](docs/threat-intel.md) | using m0nitor |
 | [Hardware sizing](docs/hardware-sizing.md) · [Capacity planning](docs/capacity-planning.md) · [Firewall resource requirements](docs/firewall-resource-requirements.md) · [Benchmarks](docs/performance-benchmarks.md) | sizing |
 | [Architecture](docs/architecture.md) · [API and storage](docs/api.md) · [Security and privacy](docs/privacy-hardening.md) | internals |
-| [Troubleshooting](docs/troubleshooting.md) · [Roadmap](docs/ROADMAP.md) · [All docs](docs/README.md) | more |
+| [Troubleshooting](docs/troubleshooting.md) · [Roadmap](docs/ROADMAP.md) · [Field validation](docs/field-validation.md) · [All docs](docs/README.md) | more |
 
 ## Repository layout
 
