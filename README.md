@@ -26,16 +26,18 @@ the forwarding path: if it stops, your traffic is unaffected.
 
 <!-- dev-status:start -->
 <!-- Generated from docs/roadmap.json by scripts/dev_status.py. Do not edit by hand. -->
+<a href="docs/roadmap-methodology.md"><img src="docs/badges/development.svg" alt="Development completion: 94%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/testing.svg" alt="Testing & validation: 80%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/readiness.svg" alt="Production readiness: 65%"></a>
+
 <a href="docs/ROADMAP.md"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/dev-status-dark.svg">
-  <img src="docs/dev-status.svg" alt="Development status: 54% complete, 88 of 161 roadmap items verified complete, with progress by category" width="880">
+  <img src="docs/dev-status.svg" alt="Development completion 94%, testing and validation 80%, production readiness 65%, with progress by category" width="880">
 </picture></a>
 
-**54% complete** — 88 of 161 roadmap items verified complete (v1.63, as of 2026-11-30). Complete **88** · Awaiting verification **30** · Partial **6** · In progress **0** · Planned **34** · Blocked **3** · Deferred **3**.
+**Development completion 94%** · **Testing & validation 80%** · **Production readiness 65%** — 134 current-release features (v1.63, as of 2026-11-30). 35 implemented features await verification on real traffic; 11 are not yet fully implemented; 21 future-release items are not counted.
 
-Vendors: **1 of 24** verified on real hardware; 20 vendor parsers and 3 generic profiles pass synthetic tests only. Least complete: External integrations 0%, Zeek integration 20%, SNMP monitoring 33%.
+Vendors: **1 of 24** verified on real hardware; 20 vendor parsers and 3 generic profiles pass synthetic tests only.
 
-[Roadmap](docs/ROADMAP.md) · [Vendor compatibility](docs/vendor-compatibility.md) · [Status JSON](docs/dev-status.json) · [Roadmap JSON](docs/roadmap.json)
+[Roadmap](docs/ROADMAP.md) · [How progress is measured](docs/roadmap-methodology.md) · [Vendor compatibility](docs/vendor-compatibility.md) · [Status JSON](docs/dev-status.json) · [Roadmap JSON](docs/roadmap.json)
 <!-- dev-status:end -->
 
 ## Features

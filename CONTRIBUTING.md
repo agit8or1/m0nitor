@@ -15,11 +15,14 @@
 4. **Versioning:** every change is a new version. Bump `__version__` in `app/netmon/__init__.py` (`1.12` → `1.13`),
    the image tag in `app/docker-compose.yml`, and add a `## v1.13 — YYYY-MM-DD` section at the top of
    `app/CHANGELOG.md` (the root `CHANGELOG.md` is a copy). `tests/test_version.py` checks that all three agree.
-5. **Roadmap:** [`docs/roadmap.json`](docs/roadmap.json) is the one roadmap. Change the item's status, evidence and
-   note in the same commit as the work, then run `python3 scripts/dev_status.py` and commit the regenerated files
-   (CI fails when they are stale). A feature commit that does not change the roadmap names its item with a
-   `Roadmap: <item id>` trailer, or `Roadmap: none — <reason>`. Only verified work may be marked complete: see
-   [docs/ROADMAP.md](docs/ROADMAP.md#how-status-is-decided).
+5. **Roadmap:** [`docs/roadmap.json`](docs/roadmap.json) is the one roadmap and feature inventory. In the same commit
+   as the work, update the item's `implementation`, `testing` (with `tests` or `evidence`), `readiness` and `note`,
+   then run `python3 scripts/dev_status.py` and commit the regenerated files (CI fails when they are stale or a claim
+   lacks evidence). Development completion, testing & validation and production readiness are separate measures:
+   a built but untested feature is `implementation: complete`, `testing: none` or `automated`. Never record testing
+   or validation that did not happen. See [docs/roadmap-methodology.md](docs/roadmap-methodology.md). A feature commit
+   that does not change the roadmap names its item with a `Roadmap: <item id>` trailer, or
+   `Roadmap: none — <reason>`.
 6. Update the docs where behaviour changes; screenshots come from the demo (`demo/screenshots.py`), never from a
    real network.
 7. Open a pull request using the template; CI must be green.
