@@ -284,6 +284,13 @@ def parse_line(line, site_of, device_of=None):
     return "sys_events", {**base, "ts": t, "app": app, "severity": pri & 7, "kind": KIND.get(app, "other"), "message": msg[:2000]}
 
 
+def _ch_ts(ts):
+    """Epoch seconds -> ClickHouse DateTime64(3) text; text is passed through unchanged."""
+    if isinstance(ts, (int, float)):
+        return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+    return ts
+
+
 PASS_LINES = 20000   # lines read per pass at most (a backlog is read without pausing)
 PACE = 1.0           # seconds between passes once caught up
 
@@ -328,22 +335,37 @@ class Ingest:
     def insert(self, table, rows):
         if not rows:
             return
-        for r in rows:
-            r["ts"] = datetime.fromtimestamp(r["ts"], timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
-        body = "\n".join(json.dumps(r) for r in rows).encode()
+        # rows are not modified, so a failed batch can be sent again unchanged
+        body = "\n".join(json.dumps({**r, "ts": _ch_ts(r["ts"])}) for r in rows).encode()
         q = (f"INSERT INTO netmon.{table} SETTINGS date_time_input_format='best_effort', input_format_skip_unknown_fields=1 "
              "FORMAT JSONEachRow")
         r = self.http.post(self.url, params={"query": q}, content=body)
         if r.status_code != 200:
             raise RuntimeError(f"ClickHouse insert {table}: {r.status_code} {r.text[:200]}")
 
+    def flush(self, batch):
+        """Insert every table of a batch; each table leaves the batch once ClickHouse accepted it, so a retry after a
+        failure sends only the tables still missing (no gap, no duplicate rows from the tables already stored)."""
+        for t in list(batch):
+            self.insert(t, batch[t])
+            del batch[t]
+
     def run(self):
         conn = ThreadLocalDB()
         stats = {"lines": 0, "fw": 0, "ids": 0, "sys": 0, "errors": 0, "unparsed": {}, "last_line": None, "error": None}
         st, _ = get_state(conn, "ingest:offset", {})
         cur_file, offset = (st or {}).get("file"), (st or {}).get("offset", 0)  # noqa: F841
+        # A batch that was read but not yet fully stored. The read position only moves past its lines once every table
+        # is in ClickHouse; until then the same batch is retried, so a failed insert never skips log lines.
+        pending = None
         while True:
             try:
+                if pending is not None:
+                    self.flush(pending["batch"])
+                    offset = pending["offset"]
+                    self._count(stats, pending["counts"])
+                    pending = None
+                    set_state(conn, "ingest:offset", {"file": cur_file, "offset": offset})
                 files = sorted(glob.glob(os.path.join(LOG_DIR, "opnsense-*.log")))
                 if not files:
                     stats["error"] = None
@@ -363,13 +385,14 @@ class Ingest:
                 per_dev = stats.setdefault("devices", {})
                 limit = self.__dict__.setdefault("_limit", RateLimit(self.cfg.get("syslog_max_lines_per_second", 5000)))
                 lines_before = stats["lines"]
+                end = offset
                 with open(cur_file, "r", errors="replace") as fh:
                     fh.seek(offset)
                     for _ in range(PASS_LINES):
                         line = fh.readline()
                         if not line or not line.endswith("\n"):
                             break
-                        offset = fh.tell()
+                        end = fh.tell()
                         stats["lines"] += 1
                         env = line.split(" ", 2)
                         sender = env[1] if len(env) == 3 else "?"
@@ -410,18 +433,15 @@ class Ingest:
                         else:
                             stats["unparsed"][row] = stats["unparsed"].get(row, 0) + 1
                 batch["ids_events"] = self.dedupe_ids(batch["ids_events"], stats)
-                for t, rows in batch.items():
-                    self.insert(t, rows)
-                stats["fw"] += len(batch["fw_events"])
-                stats["ids"] += len(batch["ids_events"])
-                stats["sys"] += len(batch["sys_events"])
-                stats["dns"] = stats.get("dns", 0) + len(batch["dns_events"])
-                stats["norm"] = stats.get("norm", 0) + len(batch["events"])
-                stats["auth"] = stats.get("auth", 0) + len(batch["auth_events"])
+                counts = {t: len(v) for t, v in batch.items()}
+                pending = {"offset": end, "batch": batch, "counts": counts}
+                self.flush(batch)
+                offset, pending = end, None
+                self._count(stats, counts)
                 stats["error"] = None
                 set_state(conn, "ingest:offset", {"file": cur_file, "offset": offset})
                 idx = files.index(cur_file)
-                moved = sum(len(v) for v in batch.values())
+                moved = sum(counts.values())
                 if not moved and idx < len(files) - 1 and offset >= os.path.getsize(cur_file):
                     cur_file, offset = files[idx + 1], 0   # finished an older day's file
                 set_state(conn, "ingest", {**stats, "files": len(files), "file": os.path.basename(cur_file)})
@@ -434,6 +454,15 @@ class Ingest:
                 stats["error"] = str(ex)[:300]
                 safe_set_state(conn, "ingest", stats)
                 time.sleep(10)
+
+    @staticmethod
+    def _count(stats, counts):
+        stats["fw"] += counts["fw_events"]
+        stats["ids"] += counts["ids_events"]
+        stats["sys"] += counts["sys_events"]
+        stats["dns"] = stats.get("dns", 0) + counts["dns_events"]
+        stats["norm"] = stats.get("norm", 0) + counts["events"]
+        stats["auth"] = stats.get("auth", 0) + counts["auth_events"]
 
     def start(self):
         supervise("log-ingest", self.run)   # restarted after any error that escapes run() (v1.64)
