@@ -3,6 +3,16 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.65 — 2026-11-30
+
+### Fixed
+- **Firewall log lines could be lost when a ClickHouse insert failed.** The log ingest moved its read position past a
+  batch of lines before ClickHouse had stored it. If the insert then failed, for example on a timeout while
+  ClickHouse was overloaded, the next attempt started after that batch, so those lines never reached the database.
+  The read position now moves only after every table of the batch is stored. A failed batch is sent again, and
+  tables that ClickHouse already accepted are not sent twice. Inserting a batch also no longer changes its rows, so
+  the same rows can be sent again.
+
 ## v1.64 — 2026-11-30
 
 ### Fixed
