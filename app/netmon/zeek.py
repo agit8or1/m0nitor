@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 import httpx
 
 from .core import get_state, safe_set_state, set_state, supervise, ThreadLocalDB
+from .schema import dedup_token
 
 ZEEK_DIR = os.environ.get("NETMON_ZEEK_DIR", "/var/log/zeek")
 LOGS = ("conn", "dns", "ssl", "http", "notice", "capture_loss", "stats")
@@ -92,19 +93,24 @@ class ZeekIngest:
                 out.append((os.path.basename(os.path.dirname(path)), kind, path))
         return sorted(out)
 
-    def insert(self, table, rows):
+    def insert(self, table, rows, source=None):
         if not rows:
             return
         q = f"INSERT INTO netmon.{table} SETTINGS date_time_input_format='best_effort' FORMAT JSONEachRow"
-        r = self.http.post(self.url, params={"query": q}, content="\n".join(json.dumps(x) for x in rows).encode())
+        body = "\n".join(json.dumps(x) for x in rows).encode()
+        params = {"query": q}
+        if source:   # ClickHouse drops a retry of an insert it already stored (schema.DEDUP_TABLES)
+            params["insert_deduplication_token"] = dedup_token(source, table, body)
+        r = self.http.post(self.url, params=params, content=body)
         if r.status_code != 200:
             raise RuntimeError(f"ClickHouse insert {table}: {r.status_code} {r.text[:200]}")
 
-    def flush(self, batch):
+    def flush(self, batch, source=None):
         """Insert every table of a batch; each table leaves the batch once ClickHouse accepted it, so a retry after a
-        failure sends only the tables still missing (no duplicate rows from the tables already stored)."""
+        failure sends only the tables still missing (no duplicate rows from the tables already stored). With a source,
+        ClickHouse also drops a retry of a table it stored although the reply was lost."""
         for t in list(batch):
-            self.insert(t, batch[t])
+            self.insert(t, batch[t], source)
             del batch[t]
 
     def run_once(self, conn, stats):
@@ -116,7 +122,7 @@ class ZeekIngest:
             key = f"zeek:offset:{sensor}:{kind}"
             p = pending.get(key)
             if p is not None:
-                self.flush(p["batch"])
+                self.flush(p["batch"], p["source"])
                 set_state(conn, key, {"inode": p["inode"], "offset": p["offset"]})
                 del pending[key]
                 moved += p["n"]
@@ -124,7 +130,7 @@ class ZeekIngest:
             st = st or {}
             ino, size = os.stat(path).st_ino, os.path.getsize(path)
             off = st.get("offset", 0) if st.get("inode") == ino and size >= st.get("offset", 0) else 0  # rotated/truncated -> start over
-            batch = {}
+            batch, start = {}, off
             with open(path, "r", errors="replace") as fh:
                 fh.seek(off)
                 for _ in range(20000):
@@ -142,8 +148,9 @@ class ZeekIngest:
                     if table:
                         batch.setdefault(table, []).append(row)
             n = sum(len(rows) for rows in batch.values())
-            pending[key] = {"inode": ino, "offset": off, "batch": batch, "n": n}
-            self.flush(batch)
+            source = f"zeek:{sensor}:{kind}:{ino}:{start}-{off}"
+            pending[key] = {"inode": ino, "offset": off, "batch": batch, "n": n, "source": source}
+            self.flush(batch, source)
             set_state(conn, key, {"inode": ino, "offset": off})
             del pending[key]
             moved += n

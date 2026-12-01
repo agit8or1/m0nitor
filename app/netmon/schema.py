@@ -84,9 +84,27 @@ TABLES = {
 
 # Additive migrations, applied in order and idempotent (ADD COLUMN IF NOT EXISTS). Version 2: owning device and vendor
 # on the existing event tables; rows written before stay '' (= the site's primary firewall).
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 MIGRATIONS = [f"ALTER TABLE netmon.{t} ADD COLUMN IF NOT EXISTS {c} LowCardinality(String) DEFAULT ''"
               for t in ("fw_events", "ids_events", "sys_events", "auth_events") for c in ("device", "vendor")]
+
+# Version 3: insert deduplication for the tables the log and Zeek ingest write. Every ingest insert carries a token
+# derived from where its lines came from (file, inode, byte range) and a hash of the rows, so an insert that is
+# retried after ClickHouse stored it but the reply was lost (a timeout) is dropped instead of stored twice. Plain
+# MergeTree only checks tokens when non_replicated_deduplication_window > 0. fw_hourly is the target of fw_hourly_mv:
+# without the window there too, the view would count a deduplicated retry again (checked on ClickHouse 26.3).
+# dns_resolved is written without tokens by dnsresolve and keeps the default (no deduplication).
+DEDUP_WINDOW = 1000   # last N inserted blocks per table; ingest inserts about one block per table per second
+DEDUP_TABLES = ("fw_events", "ids_events", "sys_events", "dns_events", "auth_events", "events", "zeek_conn", "zeek_tls",
+                "zeek_http", "zeek_notice", "zeek_stats", "fw_hourly")
+MIGRATIONS += [f"ALTER TABLE netmon.{t} MODIFY SETTING non_replicated_deduplication_window = {DEDUP_WINDOW}"
+               for t in DEDUP_TABLES]
+
+
+def dedup_token(source, table, body):
+    """insert_deduplication_token for one ingest insert: the same lines from the same place give the same token."""
+    import hashlib
+    return f"{source}:{table}:{hashlib.sha256(body).hexdigest()[:32]}"
 
 
 def ensure(ch, dns_days=7):

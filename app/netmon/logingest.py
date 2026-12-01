@@ -21,6 +21,7 @@ import httpx
 
 from . import parsers, vendors
 from .core import get_setting, get_state, safe_set_state, set_state, supervise, ThreadLocalDB
+from .schema import dedup_token
 from .parsers import EVENT_SCHEMA
 
 BUILTIN = ("opnsense", "pfsense")   # the original filterlog/Suricata/Unbound path, unchanged
@@ -332,22 +333,26 @@ class Ingest:
         # read per line: sites added in the UI take effect without a restart
         return next((s["id"] for s in self.cfg["sites"] if s.get("syslog_source") == ip), ip)
 
-    def insert(self, table, rows):
+    def insert(self, table, rows, source=None):
         if not rows:
             return
         # rows are not modified, so a failed batch can be sent again unchanged
         body = "\n".join(json.dumps({**r, "ts": _ch_ts(r["ts"])}) for r in rows).encode()
         q = (f"INSERT INTO netmon.{table} SETTINGS date_time_input_format='best_effort', input_format_skip_unknown_fields=1 "
              "FORMAT JSONEachRow")
-        r = self.http.post(self.url, params={"query": q}, content=body)
+        params = {"query": q}
+        if source:   # ClickHouse drops a retry of an insert it already stored (schema.DEDUP_TABLES)
+            params["insert_deduplication_token"] = dedup_token(source, table, body)
+        r = self.http.post(self.url, params=params, content=body)
         if r.status_code != 200:
             raise RuntimeError(f"ClickHouse insert {table}: {r.status_code} {r.text[:200]}")
 
-    def flush(self, batch):
+    def flush(self, batch, source=None):
         """Insert every table of a batch; each table leaves the batch once ClickHouse accepted it, so a retry after a
-        failure sends only the tables still missing (no gap, no duplicate rows from the tables already stored)."""
+        failure sends only the tables still missing (no gap, no duplicate rows from the tables already stored). With a
+        source, ClickHouse also drops a retry of a table it stored although the reply was lost."""
         for t in list(batch):
-            self.insert(t, batch[t])
+            self.insert(t, batch[t], source)
             del batch[t]
 
     def run(self):
@@ -361,7 +366,7 @@ class Ingest:
         while True:
             try:
                 if pending is not None:
-                    self.flush(pending["batch"])
+                    self.flush(pending["batch"], pending["source"])
                     offset = pending["offset"]
                     self._count(stats, pending["counts"])
                     pending = None
@@ -385,7 +390,7 @@ class Ingest:
                 per_dev = stats.setdefault("devices", {})
                 limit = self.__dict__.setdefault("_limit", RateLimit(self.cfg.get("syslog_max_lines_per_second", 5000)))
                 lines_before = stats["lines"]
-                end = offset
+                start = end = offset
                 with open(cur_file, "r", errors="replace") as fh:
                     fh.seek(offset)
                     for _ in range(PASS_LINES):
@@ -434,8 +439,9 @@ class Ingest:
                             stats["unparsed"][row] = stats["unparsed"].get(row, 0) + 1
                 batch["ids_events"] = self.dedupe_ids(batch["ids_events"], stats)
                 counts = {t: len(v) for t, v in batch.items()}
-                pending = {"offset": end, "batch": batch, "counts": counts}
-                self.flush(batch)
+                source = f"log:{os.path.basename(cur_file)}:{os.stat(cur_file).st_ino}:{start}-{end}"
+                pending = {"offset": end, "batch": batch, "counts": counts, "source": source}
+                self.flush(batch, source)
                 offset, pending = end, None
                 self._count(stats, counts)
                 stats["error"] = None
