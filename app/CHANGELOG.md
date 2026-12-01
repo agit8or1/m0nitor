@@ -3,6 +3,15 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.66 — 2026-12-01
+
+### Fixed
+- **Zeek ingest could store the same lines twice.** It saved its position in each Zeek log only after ClickHouse
+  had stored the lines, and every pass read again from the saved position. If saving the position failed after a
+  successful insert, for example while the database was locked during a storage stall, the next pass stored the
+  same lines again. A batch that has been read is now finished before the file is read again: rows ClickHouse
+  already accepted are not sent a second time, and a failed insert is retried without losing lines.
+
 ## v1.65 — 2026-11-30
 
 ### Fixed
