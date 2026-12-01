@@ -23,7 +23,7 @@ class FlakyClickHouse:
     def __init__(self, fail):
         self.fail, self.calls, self.rows = fail, 0, {}
 
-    def __call__(self, table, rows):
+    def __call__(self, table, rows, source=None):
         if not rows:
             return
         self.calls += 1
@@ -81,7 +81,7 @@ def test_flush_retries_only_the_tables_still_missing(cfg):
     stored = []
     fails = {"sys_events": 1}
 
-    def insert(table, rows):
+    def insert(table, rows, source=None):
         if fails.get(table):
             fails[table] -= 1
             raise RuntimeError("timed out")

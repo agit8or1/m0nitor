@@ -19,7 +19,7 @@ class ClickHouse:
     def __init__(self, fail=0):
         self.fail, self.rows = fail, []
 
-    def __call__(self, table, rows):
+    def __call__(self, table, rows, source=None):
         if not rows:
             return
         if self.fail:
@@ -85,7 +85,7 @@ def test_lines_appended_after_a_failure_are_read_after_the_retry(cfg, conn, tmp_
 def test_flush_retries_only_the_tables_still_missing(cfg, tmp_path):
     stored, fails = [], {"zeek_dns": 1}
 
-    def insert(table, rows):
+    def insert(table, rows, source=None):
         if fails.get(table):
             fails[table] -= 1
             raise RuntimeError("timed out")

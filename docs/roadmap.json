@@ -1044,7 +1044,8 @@
    "tests": [
     "app/tests/test_health_dns.py",
     "app/tests/test_dtest.py",
-    "app/tests/test_zeek_retry.py"
+    "app/tests/test_zeek_retry.py",
+    "app/tests/test_dedup.py"
    ],
    "readiness": "not_ready",
    "since": "v1.05",

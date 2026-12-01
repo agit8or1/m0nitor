@@ -9,7 +9,7 @@ Not commitments; items are ordered roughly by value within each category. m0nito
   <img src="dev-status.svg" alt="Development completion 94%, testing and validation 80%, production readiness 65%" width="880">
 </picture>
 
-**Development completion 94%** · **Testing & validation 80%** · **Production readiness 65%** — 134 current-release features (v1.66, roadmap as of 2026-11-30). 21 future-release items and 10 verification tasks are listed but not counted.
+**Development completion 94%** · **Testing & validation 80%** · **Production readiness 65%** — 134 current-release features (v1.67, roadmap as of 2026-11-30). 21 future-release items and 10 verification tasks are listed but not counted.
 
 Related: [how progress is measured](roadmap-methodology.md) · [vendor compatibility matrix](vendor-compatibility.md) · [field validation](field-validation.md) · [changelog](../CHANGELOG.md) · machine-readable: [roadmap.json](roadmap.json), [dev-status.json](dev-status.json)
 
@@ -229,7 +229,7 @@ Future releases (not counted): Query logs from other resolvers (Pi-hole, BIND, W
 
 | Item | Implementation | Testing | Ready | Since | Notes |
 |---|---|---|---|---|---|
-| Zeek dns, conn, ssl, http and notice JSON ingestion <sub>`zeek.ingest`</sub> | Implemented | Automated tests | Not yet | v1.05 | No sensor runs on the reference deployment. Tests: `test_health_dns.py`, `test_dtest.py`, `test_zeek_retry.py`. |
+| Zeek dns, conn, ssl, http and notice JSON ingestion <sub>`zeek.ingest`</sub> | Implemented | Automated tests | Not yet | v1.05 | No sensor runs on the reference deployment. Tests: `test_health_dns.py`, `test_dtest.py`, `test_zeek_retry.py`, `test_dedup.py`. |
 | Zeek sensor as a compose profile (pinned zeek 9.0.0, read-only, capture caps) <sub>`zeek.script`</sub> | Implemented | Not tested | Not yet |  | Compose profile with pinned zeek 9.0.0, read-only, capture caps. Not exercised by CI. |
 | Proxmox mirror-port helper (host/pve-mirror) <sub>`zeek.mirror`</sub> | Implemented | Not tested | Not yet | v1.05 | Shipped, not active on the reference deployment. |
 | Coverage page shows Zeek as awaiting until data arrives <sub>`zeek.coverage`</sub> | Implemented | Verified (production) | Ready | v1.05 |  |

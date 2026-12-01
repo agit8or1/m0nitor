@@ -269,8 +269,11 @@ def test_vendor_matrix_doc_matches_profiles():
 
 def test_schema_migrations_are_additive():
     from netmon import schema
-    assert all(s.startswith("ALTER TABLE netmon.") and "ADD COLUMN IF NOT EXISTS" in s for s in schema.MIGRATIONS)
-    assert all("IF NOT EXISTS" in s for s in schema.statements())
+    # additive only: new columns, or the insert deduplication window (a table setting; no data changes)
+    assert all(s.startswith("ALTER TABLE netmon.") and ("ADD COLUMN IF NOT EXISTS" in s
+               or s.endswith(f"MODIFY SETTING non_replicated_deduplication_window = {schema.DEDUP_WINDOW}"))
+               for s in schema.MIGRATIONS)
+    assert all("IF NOT EXISTS" in s for s in schema.statements() if not s.startswith("ALTER TABLE"))
 
 
 # ---- detection over normalized device events ---------------------------------------------------------------------

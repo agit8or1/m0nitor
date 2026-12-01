@@ -3,6 +3,22 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.67 — 2026-12-01
+
+### Fixed
+- **A log or Zeek batch could be stored twice when ClickHouse's reply was lost.** If ClickHouse stored a batch
+  but the reply timed out, the ingest sent the same batch again and both copies were kept. Every log and Zeek insert
+  now carries a deduplication token built from where its lines came from (file, inode, byte range) and a hash of the
+  rows, and ClickHouse drops a repeat of an insert it already stored. Identical rows from different lines are still
+  stored, because they are separate events.
+
+### Changed
+- **ClickHouse schema v3.** The tables the log and Zeek ingest write (`fw_events`, `ids_events`, `sys_events`,
+  `dns_events`, `auth_events`, `events`, `zeek_*`) and `fw_hourly` keep a deduplication window of the last 1000 inserts
+  (`non_replicated_deduplication_window`). The window on `fw_hourly` is needed too: without it, the hourly summary
+  view counted a dropped repeat again. The setting is applied automatically at startup and changes no existing data.
+  `dns_resolved` is unchanged.
+
 ## v1.66 — 2026-12-01
 
 ### Fixed
