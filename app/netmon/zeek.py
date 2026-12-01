@@ -100,10 +100,26 @@ class ZeekIngest:
         if r.status_code != 200:
             raise RuntimeError(f"ClickHouse insert {table}: {r.status_code} {r.text[:200]}")
 
+    def flush(self, batch):
+        """Insert every table of a batch; each table leaves the batch once ClickHouse accepted it, so a retry after a
+        failure sends only the tables still missing (no duplicate rows from the tables already stored)."""
+        for t in list(batch):
+            self.insert(t, batch[t])
+            del batch[t]
+
     def run_once(self, conn, stats):
         moved = 0
+        # Per log file: a batch that was read but not yet fully stored, with the position after it. It is finished
+        # before the file is read again, so a failed insert neither loses nor duplicates lines.
+        pending = self.__dict__.setdefault("_pending", {})
         for sensor, kind, path in self.files():
             key = f"zeek:offset:{sensor}:{kind}"
+            p = pending.get(key)
+            if p is not None:
+                self.flush(p["batch"])
+                set_state(conn, key, {"inode": p["inode"], "offset": p["offset"]})
+                del pending[key]
+                moved += p["n"]
             st, _ = get_state(conn, key, {})
             st = st or {}
             ino, size = os.stat(path).st_ino, os.path.getsize(path)
@@ -125,10 +141,12 @@ class ZeekIngest:
                         continue
                     if table:
                         batch.setdefault(table, []).append(row)
-            for t, rows in batch.items():
-                self.insert(t, rows)
-                moved += len(rows)
+            n = sum(len(rows) for rows in batch.values())
+            pending[key] = {"inode": ino, "offset": off, "batch": batch, "n": n}
+            self.flush(batch)
             set_state(conn, key, {"inode": ino, "offset": off})
+            del pending[key]
+            moved += n
         return moved
 
     def run(self):
