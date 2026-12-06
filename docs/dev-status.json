@@ -1,8 +1,8 @@
 {
   "schema": 2,
   "project": "m0nitor",
-  "version": "1.67",
-  "asOf": "2026-11-30",
+  "version": "1.69",
+  "asOf": "2026-12-06",
   "source": "docs/roadmap.json",
   "methodology": "docs/roadmap-methodology.md",
   "method": {
@@ -24,20 +24,20 @@
     "rounding": "down"
   },
   "indicators": {
-    "development": 94,
+    "development": 95,
     "testing": 80,
     "readiness": 65
   },
   "features": {
-    "current": 134,
+    "current": 135,
     "future": 21,
     "verification_tasks": 10
   },
   "development": {
-    "percent": 94,
-    "implemented": 124,
+    "percent": 95,
+    "implemented": 125,
     "counts": {
-      "complete": 124,
+      "complete": 125,
       "substantial": 3,
       "partial": 2,
       "early": 0,
@@ -50,7 +50,7 @@
     "counts": {
       "verified": 88,
       "verified_partial": 5,
-      "automated": 32,
+      "automated": 33,
       "none": 9
     }
   },
@@ -146,6 +146,7 @@
     "col.sflow",
     "col.flowdiag",
     "col.multi-site",
+    "col.multi-lan",
     "sys.vendor-parsers",
     "sys.generic",
     "sys.host-auth",
@@ -417,12 +418,12 @@
     {
       "id": "collection",
       "title": "NetFlow, IPFIX and sFlow collection",
-      "features": 8,
+      "features": 9,
       "future": 0,
       "verification_tasks": 0,
       "development": 100,
-      "testing": 68,
-      "readiness": 37
+      "testing": 66,
+      "readiness": 33
     },
     {
       "id": "syslog",

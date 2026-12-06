@@ -12,7 +12,7 @@ import time
 import os
 
 from . import threatradar
-from .core import (get_setting, DATA_DIR, PROTO, apply_overrides, audit, expand_flow_sql, expected_devices, expected_match,
+from .core import (get_setting, lan_ifs, DATA_DIR, PROTO, apply_overrides, audit, expand_flow_sql, expected_devices, expected_match,
                    flow_predicates, set_state)
 
 IP = "replaceOne(IPv6NumToString({col}), '::ffff:', '')"
@@ -97,7 +97,7 @@ class Detector:
     # ---- helpers -------------------------------------------------------
     def base_params(self) -> dict:
         s = self.site
-        return {"exporter": s["exporter"], "wan": s["wan_if"], "lan": s["lan_if"], "site": s["id"],
+        return {"exporter": s["exporter"], "wan": s["wan_if"], "lan": s["lan_if"], "lans": lan_ifs(s), "site": s["id"],
                 "svc": self.cfg["service_ports"]}
 
     def q(self, sql, params):
@@ -588,7 +588,7 @@ class Detector:
     def rule_fw_blocks(self, now):
         """Firewall-logged blocks: outbound attempts from internal hosts (security) and inbound scanning (informational)."""
         out = []
-        lan, wan = self.site["lan_if"], self.site["wan_if"]
+        lans, wan = lan_ifs(self.site), self.site["wan_if"]
         rc = self.cfg["rules"]["fw_blocked_outbound"]
         if rc["enabled"]:
             we = int(now - 30)
@@ -598,9 +598,9 @@ class Detector:
                    groupUniqArray(8)(dport) AS dports, groupUniqArray(5)(replaceOne(IPv6NumToString(dst), '::ffff:', '')) AS sample_dsts,
                    groupUniqArray(3)(rulenr) AS rules
             FROM netmon.fw_events WHERE ts >= toDateTime({ws:UInt32}) AND ts < toDateTime({we:UInt32})
-              AND action = 'block' AND dir = 'in' AND iface = {lan:String} AND site = {site:String} AND device IN ('', {site:String})
+              AND action = 'block' AND dir = 'in' AND has({lans:Array(String)}, iface) AND site = {site:String} AND device IN ('', {site:String})
             GROUP BY src HAVING events >= {m:UInt32} ORDER BY events DESC LIMIT 50"""
-            params = {"ws": ws, "we": we, "lan": lan, "m": rc["min_events"], "site": self.site["id"]}
+            params = {"ws": ws, "we": we, "lans": lans, "m": rc["min_events"], "site": self.site["id"]}
             for r in self.ch.query(sql, params):
                 out.append(dict(
                     rule="fw_blocked_outbound", severity="medium", confidence="high", asset=r["s"], subject="outbound-blocked",
@@ -832,10 +832,11 @@ class Detector:
     def _by_states(self, f, ws, we, out_where, in_where, params, guess, what):
         """Decide direction from who opened the connections: WAN-out states were opened from
         inside, LAN-out states from the peer (the firewall forwarded a new inbound connection)."""
-        wan, lan = self.site["wan_if"], self.site["lan_if"]
+        wan, lans = self.site["wan_if"], lan_ifs(self.site)
+        lan = ", ".join(lans) or "LAN"
         o = self._fw_states(ws, we, f"iface = {{wan:String}} AND {out_where}", {**params, "wan": wan}).get(wan)
-        i = self._fw_states(ws, we, f"iface = {{lan:String}} AND {in_where}", {**params, "lan": lan}).get(lan)
-        no, ni = (o or {}).get("n", 0), (i or {}).get("n", 0)
+        ins = self._fw_states(ws, we, f"has({{lans:Array(String)}}, iface) AND {in_where}", {**params, "lans": lans}) if lans else {}
+        no, ni = (o or {}).get("n", 0), sum(int(r.get("n", 0)) for k, r in ins.items() if k in lans)
         if no and not ni:
             return "outbound", True, f"Firewall state log: {no} connection(s) {what} were opened from inside (WAN egress, {wan})."
         if ni and not no:
@@ -876,7 +877,7 @@ class Detector:
             dsts = ev.get("sample_dsts") or []
             internal = dsts and all(self._ours(x) for x in dsts)
             res = ("internal" if internal else "outbound", True,
-                   f"Firewall log: blocked as it entered from the LAN ({self.site['lan_if']}), sent by {ev.get('s')}.")
+                   f"Firewall log: blocked as it entered from the LAN ({', '.join(lan_ifs(self.site)) or 'LAN'}), sent by {ev.get('s')}.")
         elif rule == "outbound_volume":
             res = ("outbound", True, f"Flow records on WAN egress ({self.site['wan_if']}): these bytes left the network. "
                                      "Who opened the connections is not determined.")

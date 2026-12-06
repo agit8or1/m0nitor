@@ -17,7 +17,7 @@ sites:
     exporter: fw-a
     exporter_ip: 10.40.0.1     # NetFlow source address (Akvorado exporter + host ACL)
     wan_if: ix0
-    lan_if: bridge0
+    lan_if: bridge0             # several internal interfaces/VLANs: lan_ifs: [bridge0, igb2, igb1_vlan10] (first = main LAN)
     # Kernel ifindex (netstat -inW Link#N on the firewall). Rendered into Akvorado outlet.yaml.
     ifindexes:
       5:  {name: ix0, description: "WAN", speed: 10000}

@@ -573,6 +573,25 @@ class Dash:
         return {"exposed": ex[:limit], "outbound": used}
 
     # ---- conversations ----------------------------------------------------------------------
+    def lan_gap(self, sc: Scope) -> str:
+        """Why a host filter matched nothing although the host has flows: the firewall delivered its Internet traffic on an
+        interface that is not one of the site's LAN interfaces (Settings -> Firewalls & sites). "" when that is not it."""
+        try:
+            rows = self.q(sc, """SELECT ExporterName AS exp, OutIfName AS i, count() AS n FROM flows
+                WHERE ExporterName IN {exps:Array(String)}
+                  AND TimeReceived >= toDateTime({t0:UInt32}) AND TimeReceived < toDateTime({t1:UInt32})
+                  AND INB AND NOT TOLAN AND OutIfName != '' AND DstAddr = toIPv6({host:String})
+                GROUP BY exp, i ORDER BY n DESC LIMIT 5""")
+        except Exception:   # an explanation only: never fail the list over it
+            return ""
+        if not rows:
+            return ""
+        names = {x["exporter"]: x["name"] for x in sc.sites}
+        where = "; ".join(f"{names.get(r['exp'], r['exp'])}: {r['i']} ({int(r['n']):,} flows)" for r in rows)
+        return (f"{sc.host} has Internet traffic in this window, but the firewall delivered it on an interface that is not "
+                f"configured as a LAN interface ({where}). Add the interface under Settings → Firewalls & sites → LAN interfaces "
+                "to include this host in Connections, server statistics and detection.")
+
     def conversations(self, sc: Scope, page=1, per=50, sort="bytes", direction="", proto=""):
         order = "last DESC" if sort == "time" else "rx DESC"
         # direction is inferred from which side used the service port (see the row's direction evidence)
@@ -629,6 +648,7 @@ class Dash:
             for r in rows:
                 r["service"] = "—"
         return {"rows": rows, "total": int(total), "page": page, "per": per,
+                "empty_reason": self.lan_gap(sc) if not total and sc.host else "",
                 "note": "Observed conversations aggregated from flow records (not live connection state). "
                         "Bytes are remote → server; server → remote bytes are only attributable for port-forward replies."}
 

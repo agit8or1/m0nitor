@@ -3,6 +3,40 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.69 — 2026-12-06
+
+### Fixed
+- **Log ingest stalled for good on a damaged log file.** When the monitor host stopped uncleanly, the day's log file
+  could end in a partial line (often a run of zero bytes). The ingest moves on to the next day's file only after
+  reading the older one to the end, and it waited for that line's newline, which never comes because the syslog
+  daemon already writes to the newer file. Firewall logs, IDS, DNS and system events then stopped being stored
+  while the raw logs kept arriving. The ingest now skips such a remainder (no complete line, at most 1 MiB, file not
+  written for 2 minutes), records the skipped bytes in the ingest status, and carries on with the newer files,
+  catching up on everything they hold. The file being written is never skipped.
+
+## v1.68 — 2026-12-06
+
+### Added
+- **Several LAN interfaces per firewall** (GitHub issue #18). A firewall with more than one internal network, such
+  as extra physical interfaces, VLANs or bridges, can now list all of them under Settings → Firewalls & sites → LAN
+  interfaces, one per line as `name ifindex description`. Before, only one LAN interface could be set, so Internet
+  traffic to hosts on any other internal interface was left out of Connections, server statistics, What changed,
+  discovery and detection. The edit form also lists the interfaces that received Internet traffic in the last 24
+  hours but are not in the list yet, and adds one with a click.
+- **Connections explains an empty result.** When a host filter finds no conversations but the firewall did deliver
+  Internet traffic to that host on an interface that is not a LAN interface, the page says which interface it was
+  and where to add it, instead of only "No conversations match these filters".
+- **Onboarding test warns about missing LAN interfaces.** The LAN return flows check names the interfaces that
+  carry Internet traffic to the site's internal networks but are not listed as LAN interfaces.
+
+### Changed
+- Traffic is still counted once: the WAN boundary (traffic entering or leaving on the WAN interface) decides what
+  is counted, and the LAN list only decides which of those flows reached an internal host. A flow leaves the
+  firewall on exactly one interface, so listing more interfaces cannot count it twice.
+- Firewall-log rules that look at the LAN side (outbound blocks, who opened a connection) check every LAN interface.
+- Existing firewalls with one LAN interface keep working unchanged: `lan_if` becomes the first entry of the list
+  (`lan_ifs` in the saved settings and in `config.yaml`), and the single-interface query is the same as before.
+
 ## v1.67 — 2026-12-01
 
 ### Fixed

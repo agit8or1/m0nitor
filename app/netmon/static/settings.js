@@ -6,6 +6,28 @@
     const show = () => f.querySelectorAll(".fw-routed").forEach((l) => { l.hidden = v.value !== "opnsense"; });
     v.addEventListener("change", show); show();
   });
+  // LAN interfaces: offer the interfaces Internet traffic was delivered to that are not in the list yet
+  document.querySelectorAll(".lancand[data-site]").forEach(async (box) => {
+    const ta = box.closest("form").querySelector("textarea.lanifs"); if (!ta) return;
+    let d;
+    try { d = await (await fetch(`/netmon/api/sites/${encodeURIComponent(box.dataset.site)}/lan-candidates`, { credentials: "same-origin" })).json(); }
+    catch (e) { return; }
+    const listed = () => new Set(ta.value.split("\n").map((l) => l.trim().split(/\s+/)[0]).filter(Boolean));
+    const miss = (d.interfaces || []).filter((x) => !listed().has(x.name));
+    if (!miss.length) return;
+    box.append(document.createElement("br"), "Delivered Internet traffic in the last 24 h but not listed: ");
+    miss.forEach((x) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip";
+      b.title = `${x.flows.toLocaleString()} flows to ${x.hosts.toLocaleString()} host(s) — click to add`;
+      b.textContent = `+ ${x.name}`;
+      b.addEventListener("click", () => {
+        if (!listed().has(x.name)) ta.value = ta.value.replace(/\s*$/, "") + (ta.value.trim() ? "\n" : "") + x.name;
+        b.remove();
+      });
+      box.append(" ", b);
+    });
+  });
   const capNodes = document.querySelectorAll("[data-capacity]");
   if (capNodes.length && typeof NM !== "undefined") NM.onLive((L) => capNodes.forEach((n) =>
     NM.meters(n, (L.capacity || []).filter((x) => x.id === n.dataset.capacity), { compact: true })));

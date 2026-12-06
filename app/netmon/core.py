@@ -197,12 +197,26 @@ SITE_ID = r"^[a-z0-9][a-z0-9-]{0,23}$"
 IFNAME = r"^[A-Za-z0-9_.-]{1,15}$"
 
 
+def lan_ifs(site: dict) -> list:
+    """The firewall's internal (LAN-side) interfaces, primary first. `lan_if` alone is the pre-1.68 single-LAN form."""
+    names = site.get("lan_ifs")
+    if not names:
+        names = [site["lan_if"]] if site.get("lan_if") else []
+    out = []
+    for n in names:
+        n = str(n or "").strip()
+        if n and n not in out:
+            out.append(n)
+    return out
+
+
 def normalize_site(s: dict, raw: dict, first: bool) -> dict:
     """Fill per-site defaults. The first site inherits the legacy top-level settings."""
     s = dict(s)
     s.setdefault("vendor", "opnsense")
     s.setdefault("flow_mode", VENDORS.get(s["vendor"], VENDORS["opnsense"])["flow_mode"])
-    s.setdefault("lan_if", "")
+    s["lan_ifs"] = lan_ifs(s)                          # every internal interface (routed exporters)
+    s["lan_if"] = s["lan_ifs"][0] if s["lan_ifs"] else ""   # primary: legacy single-LAN key, kept in step
     s.setdefault("exporter_ip", s.get("syslog_source", ""))
     s.setdefault("syslog_source", s.get("exporter_ip", ""))
     s.setdefault("active_timeout", raw.get("exporter_active_timeout", 1800) if first else 1800)
@@ -238,7 +252,7 @@ def rebuild_sites(cfg, sites: list) -> None:
     # legacy single-site keys keep pointing at the first site
     if cfg.raw["sites"]:
         f = cfg.raw["sites"][0]
-        cfg.raw.update(exporter=f["exporter"], wan_if=f["wan_if"], lan_if=f["lan_if"],
+        cfg.raw.update(exporter=f["exporter"], wan_if=f["wan_if"], lan_if=f["lan_if"], lan_ifs=list(f["lan_ifs"]),
                        exporter_active_timeout=f["active_timeout"])
 
 
@@ -263,7 +277,7 @@ def load_config(path: str = CONFIG_PATH) -> Config:
         raw["rules"].setdefault(k, dict(v))
     if not raw.get("sites"):
         raw["sites"] = [{"id": "site1", "name": raw.get("exporter", "firewall"), "exporter": raw.get("exporter", ""),
-                         "wan_if": raw.get("wan_if", ""), "lan_if": raw.get("lan_if", "")}]
+                         "wan_if": raw.get("wan_if", ""), "lan_if": raw.get("lan_if", ""), "lan_ifs": list(raw.get("lan_ifs") or [])}]
     cfg = Config(raw=raw, exposures=[parse_exposure(s) for s in raw.get("exposures", [])])
     cfg._sites_yaml = [dict(x) for x in raw["sites"]]
     cfg._assets_yaml = {str(k): dict(v) for k, v in (raw.get("assets") or {}).items()}
@@ -319,7 +333,7 @@ def flow_predicates(cfg, sites) -> tuple[dict, dict]:
     routed = [x for x in sites if x["flow_mode"] == "routed"]
     cap = [x for x in sites if x["flow_mode"] == "capture"]
     p = {"fd_wan": [(x["exporter"], x["wan_if"]) for x in routed],
-         "fd_lan": [(x["exporter"], x["lan_if"]) for x in routed if x.get("lan_if")],
+         "fd_lan": [(x["exporter"], n) for x in routed for n in lan_ifs(x)],
          "fd_rexp": [x["exporter"] for x in routed]}
     # Plain equalities per site: ClickHouse evaluates them on the LowCardinality dictionaries. The equivalent
     # has([(exporter, if), ...], (ExporterName, InIfName)) builds a tuple per row and was ~30x slower.
@@ -328,9 +342,15 @@ def flow_predicates(cfg, sites) -> tuple[dict, dict]:
         p[f"fd_re{i}"], p[f"fd_rw{i}"] = x["exporter"], x["wan_if"]
         inb.append(f"(ExporterName = {{fd_re{i}:String}} AND InIfName = {{fd_rw{i}:String}})")
         outb.append(f"(ExporterName = {{fd_re{i}:String}} AND OutIfName = {{fd_rw{i}:String}})")
-        if x.get("lan_if"):
-            p[f"fd_rl{i}"] = x["lan_if"]
-            tolan.append(f"(ExporterName = {{fd_re{i}:String}} AND OutIfName = {{fd_rl{i}:String}})")
+        lans = lan_ifs(x)
+        if lans:
+            # every internal interface (physical, VLAN, bridge) counts as "delivered to a LAN host"; INB already fixes the
+            # WAN boundary, so a flow is counted once whichever LAN interface it leaves on (no double counting)
+            keys = [f"fd_rl{i}"] + [f"fd_rl{i}_{j}" for j in range(1, len(lans))]
+            p.update(zip(keys, lans))
+            out_if = (f"OutIfName = {{{keys[0]}:String}}" if len(keys) == 1
+                      else "OutIfName IN (" + ", ".join(f"{{{k}:String}}" for k in keys) + ")")
+            tolan.append(f"(ExporterName = {{fd_re{i}:String}} AND {out_if})")
     for i, x in enumerate(cap):
         p[f"fd_c{i}"], p[f"fd_ci{i}"], p[f"fd_cn{i}"] = x["exporter"], x["wan_if"], cfg.site_ours(x)
         ours = lambda c: f"arrayExists(n -> isIPAddressInRange({_IPSTR.format(c=c)}, n), {{fd_cn{i}:Array(String)}})"  # noqa: E731

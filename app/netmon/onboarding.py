@@ -21,7 +21,7 @@ import ipaddress
 import time
 
 from . import access
-from .core import get_state, set_state
+from .core import get_state, lan_ifs, set_state
 
 TIERS = ("high", "medium", "low", "ambiguous", "no_return", "unanswered", "wan_only")
 RANK = {"high": 3, "medium": 2, "low": 1}
@@ -212,8 +212,30 @@ def inspect_text(site, key, cfg, monitor="MONITOR"):
     t = (INSPECT.get(site.get("vendor") or "generic") or INSPECT["generic"])[key]
     nat = ", ".join(nat_ips(cfg, site)) or "not set"
     return (t.replace("{MON}", monitor).replace("{EXIP}", str(site.get("exporter_ip") or "not set"))
-            .replace("{WAN}", str(site.get("wan_if") or "not set")).replace("{LAN}", str(site.get("lan_if") or "not set"))
+            .replace("{WAN}", str(site.get("wan_if") or "not set")).replace("{LAN}", ", ".join(lan_ifs(site)) or "not set")
             .replace("{SYS}", str(site.get("syslog_source") or "not set")).replace("{NAT}", nat))
+
+
+def _unlisted_lans(dash, sc, site, cfg) -> str:
+    """Warn when Internet traffic to this site's internal networks leaves the firewall on interfaces that are not
+    configured as LAN interfaces: those hosts are missing from Connections, server statistics and detection."""
+    inets = [str(n) for n in (site.get("internal_nets") or [])] or [str(n) for n in cfg.internal_nets]
+    if not inets:
+        return ""
+    try:
+        rows = dash.q(sc, """SELECT OutIfName AS i, count() AS n, uniqExact(DstAddr) AS hosts FROM flows
+                   WHERE ExporterName IN {exps:Array(String)} AND TimeReceived > now() - 3600 AND INB AND NOT TOLAN
+                   AND OutIfName NOT IN ('', {uw:String})
+                   AND arrayExists(n -> isIPAddressInRange(replaceOne(IPv6NumToString(DstAddr), '::ffff:', ''), n), {inets:Array(String)})
+                   GROUP BY i ORDER BY n DESC LIMIT 8""", {"inets": inets, "uw": site.get("wan_if") or ""})
+    except Exception:   # a coverage hint only: never fail the onboarding test over it
+        return ""
+    if not rows:
+        return ""
+    ifs = ", ".join(f"{r['i']} ({int(r['hosts'])} host{'s' if int(r['hosts']) != 1 else ''})" for r in rows)
+    return (f"Internet traffic to internal hosts also leaves on {ifs}, which {'is' if len(rows) == 1 else 'are'} not listed as LAN "
+            "interfaces: those hosts are missing from Connections, server statistics and detection. Add them under "
+            "Firewalls & sites → LAN interfaces.")
 
 
 def nat_ips(cfg, site):
@@ -268,9 +290,9 @@ def evaluate(cfg, ch, dash, conn, site, now=None, monitor="MONITOR"):
     if capture:
         src["lan_return"] = {"label": "LAN return flows", "state": "not_possible", "last": None,
                              "evidence": "WAN-only capture exporter: records show the NAT address, never the internal host", "warn": ""}
-    elif not site.get("lan_if"):
+    elif not lan_ifs(site):
         src["lan_return"] = {"label": "LAN return flows", "state": "not_configured", "last": None,
-                             "evidence": "no LAN interface configured for this firewall", "warn": ""}
+                             "evidence": "no LAN interface configured for this firewall", "warn": _unlisted_lans(dash, sc24, site, cfg)}
     else:
         inets = [str(n) for n in (site.get("internal_nets") or [])] or [str(n) for n in cfg.internal_nets]
         lan_sql = """SELECT toUInt32(max(TimeReceived)) AS last, count() AS n1h, uniqExact(DstAddr) AS hosts
@@ -281,8 +303,9 @@ def evaluate(cfg, ch, dash, conn, site, now=None, monitor="MONITOR"):
             r = {**(dash.q(sc24, lan_sql, {"inets": inets, "win": 86400}) or [{}])[0], "n1h": 0, "hosts": 0}
         st = _state(r.get("last"), now, hs["netflow_warn_s"], hs["netflow_fail_s"])
         src["lan_return"] = {"label": "LAN return flows", "state": st, "last": r.get("last") or None,
-                             "evidence": f"{int(r.get('n1h') or 0):,} replies delivered to {int(r.get('hosts') or 0):,} internal hosts in the last hour",
-                             "warn": ""}
+                             "evidence": f"{int(r.get('n1h') or 0):,} replies delivered to {int(r.get('hosts') or 0):,} internal hosts in the last hour"
+                                         f" on {', '.join(lan_ifs(site))}",
+                             "warn": _unlisted_lans(dash, sc24, site, cfg)}
 
     # firewall logs
     if not site.get("syslog_source") or not monitored(site, "syslog"):
