@@ -240,7 +240,7 @@ body.login { display: flex; align-items: center; justify-content: center; min-he
 .subtabs a.on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); } .subtabs a:hover { text-decoration: none; color: var(--ink); }
 .stackform { display: flex; flex-direction: column; gap: 10px; max-width: 420px; } .stackform.wide { max-width: none; }
 .stackform label, .formgrid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
-.formgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; } .formgrid .span2 { grid-column: span 2; }
+.formgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; } .formgrid .span2 { grid-column: span 2; } .formgrid .full { grid-column: 1 / -1; }
 fieldset.chfields { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; }
 fieldset.chfields legend { font-weight: 650; padding: 0 6px; } fieldset.chfields label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
 label.cb { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; } label.inl { display: inline-flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); margin: 0 10px 6px 0; }

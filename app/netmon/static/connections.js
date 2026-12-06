@@ -24,7 +24,7 @@
     try {
       const d = await NM.loading("#conv", NM.get(`/netmon/api/connections?${NM.qs({ page, sort, dir, proto })}`));
       NM.scopeDesc(d.scope); $("convnote").textContent = `${d.total.toLocaleString()} conversation(s) · ${d.note}`;
-      NM.convTable($("conv"), d.rows, { empty: "No conversations match these filters" });
+      NM.convTable($("conv"), d.rows, { empty: d.empty_reason || "No conversations match these filters" });
       NM.pager($("pager"), d.page, d.per, d.total, (p) => { page = p; load(); });
     } catch (e) { NM.state($("conv"), "error", e.message); }
   }

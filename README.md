@@ -26,14 +26,14 @@ the forwarding path: if it stops, your traffic is unaffected.
 
 <!-- dev-status:start -->
 <!-- Generated from docs/roadmap.json by scripts/dev_status.py. Do not edit by hand. -->
-<a href="docs/roadmap-methodology.md"><img src="docs/badges/development.svg" alt="Development completion: 94%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/testing.svg" alt="Testing & validation: 80%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/readiness.svg" alt="Production readiness: 65%"></a>
+<a href="docs/roadmap-methodology.md"><img src="docs/badges/development.svg" alt="Development completion: 95%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/testing.svg" alt="Testing & validation: 80%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/readiness.svg" alt="Production readiness: 65%"></a>
 
 <a href="docs/ROADMAP.md"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/dev-status-dark.svg">
-  <img src="docs/dev-status.svg" alt="Development completion 94%, testing and validation 80%, production readiness 65%, with progress by category" width="880">
+  <img src="docs/dev-status.svg" alt="Development completion 95%, testing and validation 80%, production readiness 65%, with progress by category" width="880">
 </picture></a>
 
-**Development completion 94%** · **Testing & validation 80%** · **Production readiness 65%** — 134 current-release features (v1.67, as of 2026-11-30). 36 implemented features await verification on real traffic; 10 are not yet fully implemented; 21 future-release items are not counted.
+**Development completion 95%** · **Testing & validation 80%** · **Production readiness 65%** — 135 current-release features (v1.69, as of 2026-12-06). 37 implemented features await verification on real traffic; 10 are not yet fully implemented; 21 future-release items are not counted.
 
 Vendors: **1 of 24** verified on real hardware; 20 vendor parsers and 3 generic profiles pass synthetic tests only.
 

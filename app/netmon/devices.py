@@ -20,7 +20,7 @@ from fastapi import Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 from . import secretbox, vendors
-from .core import IFNAME, SITE_ID, audit, get_setting, get_state, put_setting
+from .core import IFNAME, SITE_ID, audit, get_setting, get_state, put_setting, lan_ifs
 
 DEV_KEY = "devices:db"
 FLOW_KINDS = ("netflow_v5", "netflow_v9", "ipfix", "sflow")
@@ -34,6 +34,7 @@ def primary(s):
     return {"id": s["id"], "site": s["id"], "name": s["name"], "vendor": s.get("vendor", "opnsense"), "primary": True,
             "exporter": s.get("exporter", ""), "exporter_ip": s.get("exporter_ip") or None,
             "syslog_source": s.get("syslog_source") or None, "wan_if": s.get("wan_if", ""), "lan_if": s.get("lan_if", ""),
+            "lan_ifs": lan_ifs(s),
             "wan_zones": s.get("wan_zones") or [], "snmp": s.get("snmp") or {}, "model": s.get("model", ""),
             "firmware": s.get("firmware", ""), "flows": ["netflow_v9"] if s.get("exporter_ip") else [],
             "syslog": bool(s.get("syslog_source")), "role": "firewall", "block": s.get("block") or {}}

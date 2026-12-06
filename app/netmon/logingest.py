@@ -309,6 +309,20 @@ class RateLimit:
         return n <= self.rate
 
 
+TORN_QUIET_S = 120   # an older file untouched this long gets no more lines
+
+
+def torn_tail(path, offset, size, now=None) -> bool:
+    """True when the bytes after `offset` hold no complete line and the file has stopped growing, so they never will."""
+    if size - offset > 1 << 20:   # more than 1 MiB unread is not a torn tail: read it normally
+        return False
+    if (now or time.time()) - os.path.getmtime(path) < TORN_QUIET_S:
+        return False
+    with open(path, "rb") as fh:
+        fh.seek(offset)
+        return b"\n" not in fh.read(size - offset)
+
+
 class Ingest:
     def __init__(self, cfg, url):
         self.cfg, self.url = cfg, url
@@ -448,8 +462,16 @@ class Ingest:
                 set_state(conn, "ingest:offset", {"file": cur_file, "offset": offset})
                 idx = files.index(cur_file)
                 moved = sum(counts.values())
-                if not moved and idx < len(files) - 1 and offset >= os.path.getsize(cur_file):
-                    cur_file, offset = files[idx + 1], 0   # finished an older day's file
+                if not moved and idx < len(files) - 1:
+                    size = os.path.getsize(cur_file)
+                    if offset < size and torn_tail(cur_file, offset, size):
+                        # an older day's file that ends in an incomplete line (e.g. NUL bytes after an unclean stop) is never
+                        # completed: rsyslog writes to the newer file. Waiting for its newline stalled the ingest for good.
+                        stats["torn_tail_bytes"] = stats.get("torn_tail_bytes", 0) + size - offset
+                        stats["torn_tail_file"] = os.path.basename(cur_file)
+                        offset = size
+                    if offset >= size:
+                        cur_file, offset = files[idx + 1], 0   # finished an older day's file
                 set_state(conn, "ingest", {**stats, "files": len(files), "file": os.path.basename(cur_file)})
                 if not moved:
                     time.sleep(2)

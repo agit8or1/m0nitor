@@ -751,7 +751,7 @@ def fw_where(sc):
 
 def fw_params(sc):
     return {"t0": sc.start, "t1": sc.end, "fsites": [x["id"] for x in sc.sites],
-            "flan": [(x["id"], x["lan_if"]) for x in sc.sites if x.get("lan_if")]}
+            "flan": [(x["id"], n) for x in sc.sites for n in lan_ifs(x)]}
 
 
 @app.get("/netmon/api/firewall")
@@ -838,7 +838,7 @@ def ids_page(req: Request):
 import hashlib
 import os
 
-from .core import DATA_DIR, IFNAME, SITE_ID, VENDORS, apply_sites
+from .core import DATA_DIR, IFNAME, SITE_ID, VENDORS, apply_sites, lan_ifs
 from . import block as blk
 from . import devices, vendors
 
@@ -1014,6 +1014,47 @@ Hostname <code>{mon}</code> · Port <code>5514</code> · RFC 5424 ✓.</li>
 <li><b>Path to the monitor</b> — remote firewalls reach <code>{mon}</code> through a site-to-site VPN; enter the source addresses the monitor sees.</li></ol>"""
 
 
+def lan_lines(x):
+    """The LAN interface list as the form shows it: "name ifindex description" per line."""
+    by_name = {v.get("name"): (k, v) for k, v in (x.get("ifindexes") or {}).items()}
+    out = []
+    for i, n in enumerate(lan_ifs(x)):
+        k, v = by_name.get(n, ("", {}))
+        desc = v.get("description") or ""
+        desc = "" if desc == "LAN" and i == 0 else desc
+        out.append(" ".join(t for t in (n, str(k), desc) if t))
+    return "\n".join(out)
+
+
+def parse_lan_lines(text: str) -> list:
+    """Form text -> [(name, ifindex or None, description)]; raises ValueError naming the bad line."""
+    out, seen = [], set()
+    for no, line in enumerate(str(text or "").splitlines(), 1):
+        t = line.split(None, 2)
+        if not t:
+            continue
+        name = t[0]
+        if not re.match(IFNAME, name):
+            raise ValueError(f"LAN interfaces line {no}: '{name[:20]}' is not an interface name (letters, digits, . _ - up to 15)")
+        idx = None
+        desc = ""
+        if len(t) > 1:
+            if t[1].isdigit():
+                idx = int(t[1])
+                if not 1 <= idx <= 65535:
+                    raise ValueError(f"LAN interfaces line {no}: ifindex must be 1-65535")
+                desc = t[2] if len(t) > 2 else ""
+            else:
+                desc = " ".join(t[1:])
+        if name in seen:
+            raise ValueError(f"LAN interfaces: {name} is listed twice")
+        seen.add(name)
+        out.append((name, idx, re.sub(r"[^\w .:/()+-]", "", desc)[:40].strip()))
+    if len(out) > 64:
+        raise ValueError("LAN interfaces: at most 64")
+    return out
+
+
 def conn_form(req, x=None):
     """Add/edit form for a UI-managed firewall's connection settings."""
     x = x or {"vendor": "opnsense", "block": {}, "snmp": {}, "location": {}}
@@ -1034,8 +1075,11 @@ def conn_form(req, x=None):
 <label>Syslog source IP (blank = same)<input name=syslog_source value="{e(x.get('syslog_source') if x.get('syslog_source') != x.get('exporter_ip') else '')}" placeholder="same as NetFlow source"></label>
 <label>WAN interface name<input name=wan_if value="{v('wan_if')}" pattern="[A-Za-z0-9_.-]{{1,15}}" required placeholder="igb0 / ix0 / vtnet0"></label>
 <label>WAN ifindex<input name=wan_idx type=number min=1 max=65535 value="{e(ifx.get(x.get('wan_if'), ''))}" placeholder="OPNsense: required"></label>
-<label class="fw-routed">LAN interface name<input name=lan_if value="{v('lan_if')}" pattern="[A-Za-z0-9_.-]{{0,15}}" placeholder="bridge0 / igb1"></label>
-<label class="fw-routed">LAN ifindex<input name=lan_idx type=number min=1 max=65535 value="{e(ifx.get(x.get('lan_if'), ''))}"></label>
+<label class="fw-routed full">LAN interfaces — one per line: <code>name ifindex description</code>; every internal interface, VLAN or bridge
+whose hosts should be monitored (the first is the main LAN)<textarea name=lan_ifs rows=4 spellcheck=false class="mono lanifs"
+placeholder="igb1 2 Main LAN&#10;igb1_vlan10 7 IoT&#10;igb2 3 Servers">{e(lan_lines(x))}</textarea>
+<span class="muted small">ifindex = OPNsense <code>netstat -inW</code> Link#N (required for the first; for the others only if their names do not show up in flows).
+{'<span class="lancand" data-site="' + e(x['id']) + '"></span>' if edit else ''}</span></label>
 <label>Internal networks (CIDR, comma-separated)<input name=internal_nets value="{nets('internal_nets')}" placeholder="10.20.0.0/24"></label>
 <label>Public networks / WAN addresses<input name=public_nets value="{nets('public_nets')}" placeholder="203.0.113.8/29"></label>
 <label>Shared outbound NAT address(es)<input name=nat value="{nets('outbound_nat_ips')}" placeholder="203.0.113.9"></label>
@@ -1097,7 +1141,7 @@ def sites_page(req: Request, msg: str = ""):
 <li>Counters: {badge(h.get('snmp') == 'ok', 'SNMP polling', 'not set up' if h.get('snmp') is None else f"SNMP: {h.get('snmp')}")}</li>
 <li>Blocking: {badge(h.get('block'), f"API key set · alias {blk.enforcer(s).alias}", 'not set up')}</li></ul>"""
         exp_ip = f" ({e(s['exporter_ip'])})" if s.get("exporter_ip") else ""
-        lan_txt = f" · LAN {e(s['lan_if'])}" if s.get("lan_if") else ""
+        lan_txt = f" · LAN {e(', '.join(lan_ifs(s)))}" if lan_ifs(s) else ""
         how = "interfaces" if s["flow_mode"] == "routed" else "addresses (WAN capture)"
         tech = (f"{e(VENDORS.get(s['vendor'], {}).get('label', s['vendor']))} · exporter <code>{e(s['exporter'])}</code>{exp_ip}"
                 f" · WAN {e(s['wan_if'])}{lan_txt} · {how} decide direction")
@@ -1290,34 +1334,47 @@ def build_site(form, prev=None):
         if x["id"] != sid and exp_ip in (x.get("exporter_ip"), x.get("syslog_source")):
             raise ValueError(f"{exp_ip} is already used by {x['name']}")
     mode = VENDORS[vendor]["flow_mode"]
-    wan, lan = form.get("wan_if", "").strip(), form.get("lan_if", "").strip()
+    wan = form.get("wan_if", "").strip()
     if not re.match(IFNAME, wan):
         raise ValueError("WAN interface name is required (e.g. igb0)")
-    if lan and not re.match(IFNAME, lan):
-        raise ValueError("LAN interface name: letters, digits, . _ - only")
+    if "lan_ifs" in form:
+        lans = parse_lan_lines(form.get("lan_ifs"))
+    else:   # pre-1.68 form / API clients: one LAN name + ifindex
+        lan1 = form.get("lan_if", "").strip()
+        if lan1 and not re.match(IFNAME, lan1):
+            raise ValueError("LAN interface name: letters, digits, . _ - only")
+        li = _num(form.get("lan_idx"), 1, 65535, "LAN ifindex")
+        lans = [(lan1, int(li) if li else None, "")] if lan1 else []
     vlabel = VENDORS[vendor]["label"]
     if mode == "routed":
-        if not lan:
+        if not lans:
             raise ValueError(f"{vlabel}: enter the LAN interface name (flows are split by interface)")
     else:
-        lan = ""
-    wi, li = _num(form.get("wan_idx"), 1, 65535, "WAN ifindex"), _num(form.get("lan_idx"), 1, 65535, "LAN ifindex")
-    if mode == "routed" and not (wi and li):
+        lans = []
+    if any(n == wan for n, _, _ in lans):
+        raise ValueError(f"{wan} is the WAN interface: it cannot also be a LAN interface")
+    wi = _num(form.get("wan_idx"), 1, 65535, "WAN ifindex")
+    if mode == "routed" and not (wi and lans[0][1]):
         raise ValueError(f"{vlabel}: enter the WAN and LAN ifIndex (SNMP ifIndex; OPNsense: netstat -inW, Link#N)")
     ifx = {}
     if wi:
         ifx[int(wi)] = {"name": wan, "description": "WAN", "speed": 0}
-    if li and lan:
-        ifx[int(li)] = {"name": lan, "description": "LAN", "speed": 0}
+    for i, (n, idx, desc) in enumerate(lans):
+        if idx:
+            if idx in ifx:
+                raise ValueError(f"ifindex {idx} is used twice ({ifx[idx]['name']} and {n})")
+            ifx[idx] = {"name": n, "description": desc or ("LAN" if i == 0 else n), "speed": 0}
+    lan_names = [n for n, _, _ in lans]
     internal, public = _cidrs(form.get("internal_nets"), "internal networks"), _cidrs(form.get("public_nets"), "public networks")
     if mode == "capture" and not (internal or public):
         raise ValueError("pfSense: enter this site's internal and/or public networks — direction is decided by address")
     nat = [str(ipaddress.ip_address(t)) for t in re.split(r"[\s,]+", form.get("nat", "").strip()) if t]
     dn, upv = _num(form.get("down"), 1, 1_000_000, "capacity"), _num(form.get("up"), 1, 1_000_000, "capacity")
-    keep = {k: v for k, v in (prev.get("ifindexes") or {}).items() if v.get("name") not in (wan, lan, prev.get("wan_if"), prev.get("lan_if"))}
+    gone = {wan, prev.get("wan_if"), *lan_names, *lan_ifs(prev)}
+    keep = {k: v for k, v in (prev.get("ifindexes") or {}).items() if v.get("name") not in gone and str(k) not in {str(i) for i in ifx}}
     ifx = {**keep, **{str(k): v for k, v in ifx.items()}}
     site = {"id": sid, "name": name, "vendor": vendor, "flow_mode": mode, "exporter": prev.get("exporter") or f"{vendor}-{sid}",
-            "exporter_ip": exp_ip, "syslog_source": sys_ip, "wan_if": wan, "lan_if": lan, "ifindexes": ifx,
+            "exporter_ip": exp_ip, "syslog_source": sys_ip, "wan_if": wan, "lan_if": lan_names[0] if lan_names else "", "lan_ifs": lan_names, "ifindexes": ifx,
             "internal_nets": internal, "public_nets": public, "outbound_nat_ips": nat, "active_timeout": prev.get("active_timeout", 120),
             "wan_down_mbps": int(dn) if dn else None, "wan_up_mbps": int(upv) if upv else None,
             "location": prev.get("location") or {}}
@@ -1388,8 +1445,34 @@ async def edit_site(req: Request, sid: str):
     except ValueError as ex:
         return RedirectResponse("/netmon/settings/sites?msg=" + quote(f"Not saved: {ex}") + f"#site-{sid}", 303)
     put_sites([site if x["id"] == sid else x for x in sites], u)
-    audit(conn, u, "site_connection_updated", {k: site[k] for k in ("id", "exporter_ip", "syslog_source", "wan_if", "lan_if")})
+    audit(conn, u, "site_connection_updated", {k: site[k] for k in ("id", "exporter_ip", "syslog_source", "wan_if", "lan_ifs")})
     return RedirectResponse("/netmon/settings/sites?msg=" + quote("Saved.") + f"#site-{sid}", 303)
+
+
+def lan_candidates(ch, site, hours=24) -> list:
+    """Interfaces this routed firewall delivered Internet traffic to in the last `hours` (InIfName = WAN), with whether
+    each is a configured LAN interface. Lets the form offer the VLANs/subnets that are missing from the list."""
+    if site.get("flow_mode") != "routed" or not site.get("wan_if"):
+        return []
+    rows = ch.query("""SELECT OutIfName AS name, count() AS flows, uniqExact(DstAddr) AS hosts FROM flows
+                       WHERE ExporterName = {exp:String} AND TimeReceived > now() - {win:UInt32} AND InIfName = {wan:String}
+                         AND OutIfName NOT IN ('', {wan:String}) GROUP BY OutIfName ORDER BY flows DESC LIMIT 64""",
+                    {"exp": site["exporter"], "wan": site["wan_if"], "win": int(hours * 3600)})
+    lans = set(lan_ifs(site))
+    return [{"name": r["name"], "flows": int(r["flows"]), "hosts": int(r["hosts"]), "configured": r["name"] in lans}
+            for r in rows if re.match(IFNAME, r["name"] or "")]
+
+
+@app.get("/netmon/api/sites/{sid}/lan-candidates")
+def api_lan_candidates(req: Request, sid: str):
+    need(req, "admin")
+    site = cfg.site(sid)
+    if not site:
+        raise HTTPException(404)
+    try:
+        return {"ok": True, "interfaces": lan_candidates(dash.ch, site)}
+    except Exception as ex:   # ClickHouse down: the form still works without suggestions
+        return {"ok": False, "error": str(ex)[:200], "interfaces": []}
 
 
 @app.post("/netmon/settings/sites/{sid}/delete")
