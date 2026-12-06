@@ -3,6 +3,16 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.70 — 2026-12-06
+
+### Changed
+- **Log ingest is about 3× faster** (0.75 → 2.3 MB of syslog per second on one core, measured on real firewall
+  logs). It matters when the ingest catches up on a backlog, for example after an outage: v1.69 needed hours to
+  read 3½ days of logs. Most of the time went into converting the same few thousand addresses with Python's general
+  address parser on every line; canonical IPv4 addresses now take a direct path and results are cached. Timestamps
+  reuse the formatted seconds, and log files are read as bytes, with the position counted instead of asked from a
+  text stream. What is stored is unchanged: old and new code send byte-identical inserts to ClickHouse.
+
 ## v1.69 — 2026-12-06
 
 ### Fixed
