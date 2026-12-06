@@ -9,9 +9,11 @@ arrives twice; once a sensor has sent EVE alerts, its classic lines are dropped 
 The rsyslog files are the disk buffer: offsets are persisted, so lines received while this
 process is down are ingested when it restarts.
 """
+import functools
 import glob
 import ipaddress
 import json
+import math
 import os
 import re
 import time
@@ -43,9 +45,18 @@ KIND = {"dpinger": "gateway", "wireguard": "vpn", "openvpn": "vpn", "charon": "v
         "configd.py": "config", "kernel": "system", "firewall": "firewall-service"}
 
 
+_V4 = re.compile(r"(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}")
+
+
+@functools.lru_cache(maxsize=65536)
 def v6(ip):
+    """Address as ClickHouse IPv6 text (IPv4 mapped). Hot path of the ingest: the same addresses repeat on every line, so
+    results are cached, and a canonical dotted IPv4 skips ipaddress (same output: "::ffff:a.b.c.d")."""
+    ip = ip.strip("[]")
+    if _V4.fullmatch(ip):
+        return "::ffff:" + ip
     try:
-        a = ipaddress.ip_address(ip.strip("[]"))
+        a = ipaddress.ip_address(ip)
         return str(a if a.version == 6 else ipaddress.IPv6Address("::ffff:" + str(a)))
     except ValueError:
         return "::"
@@ -285,10 +296,22 @@ def parse_line(line, site_of, device_of=None):
     return "sys_events", {**base, "ts": t, "app": app, "severity": pri & 7, "kind": KIND.get(app, "other"), "message": msg[:2000]}
 
 
+@functools.lru_cache(maxsize=4096)
+def _sec_text(sec):
+    return datetime.fromtimestamp(sec, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
 def _ch_ts(ts):
-    """Epoch seconds -> ClickHouse DateTime64(3) text; text is passed through unchanged."""
+    """Epoch seconds -> ClickHouse DateTime64(3) text; text is passed through unchanged. The seconds part is cached:
+    a batch holds thousands of rows per second, and strftime per row was a visible share of the ingest."""
     if isinstance(ts, (int, float)):
-        return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+        frac, sec = math.modf(ts)        # rounded exactly as datetime.fromtimestamp does, then truncated to milliseconds
+        us = round(frac * 1e6)
+        if us >= 1_000_000:
+            sec, us = sec + 1, us - 1_000_000
+        elif us < 0:
+            sec, us = sec - 1, us + 1_000_000
+        return f"{_sec_text(int(sec))}.{us // 1000:03d}"
     return ts
 
 
@@ -405,13 +428,16 @@ class Ingest:
                 limit = self.__dict__.setdefault("_limit", RateLimit(self.cfg.get("syslog_max_lines_per_second", 5000)))
                 lines_before = stats["lines"]
                 start = end = offset
-                with open(cur_file, "r", errors="replace") as fh:
+                with open(cur_file, "rb") as fh:   # binary: the offset is counted, not asked of a text stream (tell() was slow)
                     fh.seek(offset)
                     for _ in range(PASS_LINES):
-                        line = fh.readline()
-                        if not line or not line.endswith("\n"):
+                        raw = fh.readline()
+                        if not raw or not raw.endswith(b"\n"):
                             break
-                        end = fh.tell()
+                        end += len(raw)
+                        line = raw.decode("utf-8", "replace")
+                        if line.endswith("\r\n"):
+                            line = line[:-2] + "\n"
                         stats["lines"] += 1
                         env = line.split(" ", 2)
                         sender = env[1] if len(env) == 3 else "?"
