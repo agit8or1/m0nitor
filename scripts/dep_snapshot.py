@@ -6,6 +6,10 @@ in indirectly never reached Dependabot alerts. This turns app/requirements.lock 
 (development) into the dependency submission format; .github/workflows/dependency-submission.yml posts it.
 
     python3 scripts/dep_snapshot.py --sha SHA --ref refs/heads/main --run-id N > snapshot.json
+    python3 scripts/dep_snapshot.py --check      # CI: requirements*.txt pins match the lockfiles the image installs
+
+The image installs only the hash-pinned lockfiles. A pin bumped in requirements*.txt alone (for example by a
+Dependabot security update) would change nothing that runs, so --check fails until the lockfile is regenerated.
 """
 import argparse
 import json
@@ -47,6 +51,29 @@ def direct_names() -> set:
     return names
 
 
+PAIRS = {"app/requirements.txt": ["app/requirements.lock", "app/requirements-dev.lock"],
+         "app/requirements-dev.txt": ["app/requirements-dev.lock"]}
+
+
+def check() -> list:
+    """Problems where a direct pin and a lockfile disagree, or the two lockfiles pin a shared package differently."""
+    problems = []
+    for txt, locks in PAIRS.items():
+        if not (ROOT / txt).exists():
+            continue
+        want = pins(ROOT / txt)
+        for lock in locks:
+            have = pins(ROOT / lock)
+            for n, v in sorted(want.items()):
+                if have.get(n) != v:
+                    problems.append(f"{txt} pins {n}=={v} but {lock} has {n}=={have.get(n) or '(missing)'}")
+    run, dev = pins(ROOT / "app/requirements.lock"), pins(ROOT / "app/requirements-dev.lock")
+    for n in sorted(set(run) & set(dev)):
+        if run[n] != dev[n]:
+            problems.append(f"{n}: app/requirements.lock has {run[n]}, app/requirements-dev.lock has {dev[n]}")
+    return problems
+
+
 def snapshot(sha: str, ref: str, run_id: str, correlator: str) -> dict:
     direct = direct_names()
     manifests = {}
@@ -69,11 +96,23 @@ def snapshot(sha: str, ref: str, run_id: str, correlator: str) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--sha", required=True)
-    ap.add_argument("--ref", required=True)
+    ap.add_argument("--check", action="store_true", help="only check that requirements*.txt and the lockfiles agree")
+    ap.add_argument("--sha")
+    ap.add_argument("--ref")
     ap.add_argument("--run-id", default="0")
     ap.add_argument("--correlator", default="lockfiles")
     a = ap.parse_args()
+    if a.check:
+        problems = check()
+        for p in problems:
+            print(f"::error::{p}")
+        if problems:
+            print("Regenerate the lockfiles with hashes from requirements*.txt (pip-compile --generate-hashes) and commit them.")
+            raise SystemExit(1)
+        print("requirements*.txt and the lockfiles agree.")
+        return
+    if not a.sha or not a.ref:
+        ap.error("--sha and --ref are required to build a snapshot")
     if not re.fullmatch(r"[0-9a-f]{40}", a.sha) or not a.ref.startswith("refs/"):
         raise SystemExit("--sha must be a full commit SHA and --ref a full ref (refs/heads/...)")
     json.dump(snapshot(a.sha, a.ref, a.run_id, a.correlator), sys.stdout, indent=1)

@@ -33,6 +33,8 @@ jobs:
           fetch-depth: 0             # roadmap reconciliation reads the pull request's commits
           persist-credentials: false
       - run: pipx run ruff==0.8.4 check app scripts
+      - name: dependency pins match the lockfiles the image installs
+        run: python3 scripts/dep_snapshot.py --check
       - name: development status is current (docs/roadmap.json -> generated files)
         run: python3 scripts/dev_status.py --check
       - name: roadmap reconciliation (feature commits update docs/roadmap.json or name their item)
