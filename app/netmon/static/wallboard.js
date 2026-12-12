@@ -42,7 +42,7 @@ const WB = (() => {
   const R = {
     kpi_in: (b, d) => { const c = cnow(d); kpi(b, fmtBps(c ? c.current.in_bps : d.summary.in_avg_bps), c ? `now (counters) · avg ${fmtBps(d.summary.in_avg_bps)}` : "window avg · flow-estimated"); },
     kpi_out: (b, d) => { const c = cnow(d); kpi(b, fmtBps(c ? c.current.out_bps : d.summary.out_avg_bps), c ? `now (counters) · avg ${fmtBps(d.summary.out_avg_bps)}` : "window avg · flow-estimated"); },
-    kpi_volume: (b, d) => kpi(b, el("span", {}, `↓ ${fmtBytes(d.summary.in_b)}`, el("br"), `↑ ${fmtBytes(d.summary.out_b)}`), `${fmtNum(d.summary.flows)} flow records`),
+    kpi_volume: (b, d) => kpi(b, `↓ ${fmtBytes(d.summary.in_b)}  ↑ ${fmtBytes(d.summary.out_b)}`, `${fmtNum(d.summary.flows)} flow records`),
     kpi_servers: (b, d) => kpi(b, fmtNum(d.summary.servers), `${fmtNum(d.summary.peers)} remote addresses · ${fmtNum(d.summary.countries)} countries`),
     kpi_peers: (b, d) => kpi(b, fmtNum(d.summary.peers), "distinct Internet addresses"),
     kpi_countries: (b, d) => { const top = d.countries.find((c) => c.cc !== "??"); kpi(b, fmtNum(d.summary.countries), top ? `busiest: ${top.name} (${fmtBytes(top.in_b + top.out_b)})` : "with traffic"); },
@@ -135,7 +135,7 @@ const WB = (() => {
     const top = preview || fs ? 0 : y0 + window.scrollY, pad = fs ? 32 : preview ? 0 : 18;
     const ps = preview ? getComputedStyle(node.parentElement) : null;
     const avail = (preview ? node.parentElement.clientHeight - parseFloat(ps.paddingTop) - parseFloat(ps.paddingBottom) : window.innerHeight) - top - pad;
-    const KPI = Math.round(Math.max(72, Math.min(180, avail * 0.11)) * ((layout.scale || 100) / 100)), MIN = 48, PROBE = 100;
+    const KPI = Math.round(Math.max(96, Math.min(180, avail * 0.11)) * ((layout.scale || 100) / 100)), MIN = 48, PROBE = 100;
     const gap = parseFloat(getComputedStyle(node).rowGap) || 12;
     node.style.gridAutoRows = `${PROBE}px`;
     const rows = getComputedStyle(node).gridTemplateRows.split(" ").filter(Boolean).length || 1;
