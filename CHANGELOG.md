@@ -3,6 +3,34 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.71 — 2026-12-12
+
+### Added
+- **Wall-sized world traffic flow map** — a new wallboard tile (and a ready-made **World traffic flows** board, dark by
+  default) built for NOC screens: arcs from the site to every busy country (up to 60) and to regions of the site's own
+  country, animated particles whose number follows each country's volume, country labels with volumes, a totals
+  panel (inbound/outbound now, countries, remote addresses), a top-countries panel, and firewall-blocked sources drawn
+  as grey particles that stop at the site. Each layer can be switched off. Colours follow the overview map (teal
+  inbound, purple outbound, red ◆ only for open findings); the footer states that arcs are communication aggregated
+  over the window, not routes or real-time paths. Animation stops for viewers who prefer reduced motion.
+- **A visual wallboard editor.** Tiles are added from a searchable palette (click or drag onto the board), moved by
+  dragging and resized by dragging their corner, on a scaled preview of the target screen (16:9, 21:9, 16:10, 4:3 or
+  portrait) that shows exactly what the wall will show. Undo/redo, keyboard moves (arrows, Shift+arrows to resize,
+  Delete, Ctrl+D duplicate, Ctrl+S save) and a warning before leaving with unsaved changes.
+- **Per-tile settings:** own title, any width (1–12) and height (1–8 rows), its own time range and firewall, frameless
+  display, and options per tile type (rows shown, map direction and shading, flow-map layers, clock time zone…).
+- **Board settings:** forced dark or light theme, text size (70–200 %) for screens read from across a room, fill gaps,
+  and **rotation** — in kiosk mode a board hands over to another one after a set time, so several boards can cycle on
+  one screen.
+- **Eleven new tile types:** remote addresses, countries, flow records, WAN capacity peak use, firewall decisions over
+  time, top blocked ports, internal hosts blocked, blocked countries, recent IDS alerts, services used, and a free text
+  / note tile. Templates **World traffic flows** and **Firewall activity** were added.
+- **Export and import** of wallboards as JSON files, and a miniature of each board's layout on the Wallboards page.
+
+### Changed
+- Existing boards keep their layout; new settings start at their defaults. The **World traffic flows** board is added
+  to existing installs once (deleting it keeps it deleted).
+
 ## v1.70 — 2026-12-06
 
 ### Changed

@@ -1,25 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="532" viewBox="0 0 880 532" role="img" aria-labelledby="title desc">
 <title id="title">m0nitor development status</title>
-<desc id="desc">m0nitor v1.70, 135 current-release features: development completion 95%, testing and validation 80%, production readiness 65%.</desc>
+<desc id="desc">m0nitor v1.71, 136 current-release features: development completion 95%, testing and validation 79%, production readiness 64%.</desc>
 <style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}.t{fill:#172033}.m{fill:#5B6B82}.k{fill:#EEF2F7}</style>
 <rect x="0.5" y="0.5" width="879" height="531" rx="8" fill="#FFFFFF" stroke="#D8E0EA"/>
 <text class="t" x="24" y="38" font-size="18" font-weight="600">m0nitor development status</text>
-<text class="m" x="856" y="38" font-size="13" text-anchor="end">v1.70 · 135 current-release features · as of 2026-12-06</text>
+<text class="m" x="856" y="38" font-size="13" text-anchor="end">v1.71 · 136 current-release features · as of 2026-12-06</text>
 <text class="m" x="24" y="70" font-size="13">Development completion</text>
 <text class="t" x="24" y="104" font-size="30" font-weight="700">95%</text>
 <rect class="k" x="24" y="116" width="256" height="12" rx="6"/>
 <rect x="24" y="116" width="243.2" height="12" rx="6" fill="#2563EB"><title>Development completion: 95%</title></rect>
-<text class="m" x="24" y="146" font-size="12">125 of 135 fully implemented</text>
+<text class="m" x="24" y="146" font-size="12">126 of 136 fully implemented</text>
 <text class="m" x="312" y="70" font-size="13">Testing &amp; validation</text>
-<text class="t" x="312" y="104" font-size="30" font-weight="700">80%</text>
+<text class="t" x="312" y="104" font-size="30" font-weight="700">79%</text>
 <rect class="k" x="312" y="116" width="256" height="12" rx="6"/>
-<rect x="312" y="116" width="204.8" height="12" rx="6" fill="#7C3AED"><title>Testing &amp; validation: 80%</title></rect>
-<text class="m" x="312" y="146" font-size="12">88 verified · 33 automated only</text>
+<rect x="312" y="116" width="202.2" height="12" rx="6" fill="#7C3AED"><title>Testing &amp; validation: 79%</title></rect>
+<text class="m" x="312" y="146" font-size="12">88 verified · 34 automated only</text>
 <text class="m" x="600" y="70" font-size="13">Production readiness</text>
-<text class="t" x="600" y="104" font-size="30" font-weight="700">65%</text>
+<text class="t" x="600" y="104" font-size="30" font-weight="700">64%</text>
 <rect class="k" x="600" y="116" width="256" height="12" rx="6"/>
-<rect x="600" y="116" width="166.4" height="12" rx="6" fill="#15803D"><title>Production readiness: 65%</title></rect>
-<text class="m" x="600" y="146" font-size="12">88 of 135 ready for production</text>
+<rect x="600" y="116" width="163.8" height="12" rx="6" fill="#15803D"><title>Production readiness: 64%</title></rect>
+<text class="m" x="600" y="146" font-size="12">88 of 136 ready for production</text>
 <text class="t" x="24" y="190" font-size="14" font-weight="600">By category</text>
 <text class="m" x="856" y="190" font-size="12" text-anchor="end">Readiness</text>
 <rect x="782" y="181" width="10" height="10" rx="2" fill="#15803D"/>
@@ -151,10 +151,10 @@
 <rect class="k" x="622" y="285" width="112" height="3"/>
 <rect x="622" y="285" width="112.0" height="3" fill="#2563EB"><title>Wallboards and reporting — Development completion: 100%</title></rect>
 <rect class="k" x="622" y="289" width="112" height="3"/>
-<rect x="622" y="289" width="73.9" height="3" fill="#7C3AED"><title>Wallboards and reporting — Testing &amp; validation: 66%</title></rect>
+<rect x="622" y="289" width="69.4" height="3" fill="#7C3AED"><title>Wallboards and reporting — Testing &amp; validation: 62%</title></rect>
 <rect class="k" x="622" y="293" width="112" height="3"/>
-<rect x="622" y="293" width="73.9" height="3" fill="#15803D"><title>Wallboards and reporting — Production readiness: 66%</title></rect>
-<text class="m" x="856" y="295" font-size="12" text-anchor="end">100 / 66 / 66%</text>
+<rect x="622" y="293" width="56.0" height="3" fill="#15803D"><title>Wallboards and reporting — Production readiness: 50%</title></rect>
+<text class="m" x="856" y="295" font-size="12" text-anchor="end">100 / 62 / 50%</text>
 <text class="t" x="452" y="319" font-size="12">Exposure analysis</text>
 <rect class="k" x="622" y="309" width="112" height="3"/>
 <rect x="622" y="309" width="84.0" height="3" fill="#2563EB"><title>Network exposure analysis — Development completion: 75%</title></rect>

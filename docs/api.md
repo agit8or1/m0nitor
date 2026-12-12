@@ -17,6 +17,7 @@ Scope parameters (most GET endpoints): `site`, `range` (15m…30d) or `from`/`to
 | GET | /netmon/api/search, /api/name | search (partial IPs/CIDRs), name lookup |
 | POST | /netmon/api/geocode | site location lookup |
 | GET/POST | /netmon/api/wallboards/{id} | wallboard layout |
+| GET | /netmon/api/wallboards/{id}/export | wallboard as a JSON file (import it on the Wallboards page) |
 | GET | /netmon/api/changes/top | "Important changes today" for the Overview (computed in the background, cached) |
 | GET | /netmon/api/attention | open incidents, unassigned incidents, ungrouped high-severity findings, health and WAN quality problems |
 | GET | /netmon/api/hunt/{id} | progress and matches of a threat hunt run |

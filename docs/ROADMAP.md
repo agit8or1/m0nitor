@@ -6,10 +6,10 @@ Not commitments; items are ordered roughly by value within each category. m0nito
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="dev-status-dark.svg">
-  <img src="dev-status.svg" alt="Development completion 95%, testing and validation 80%, production readiness 65%" width="880">
+  <img src="dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 64%" width="880">
 </picture>
 
-**Development completion 95%** · **Testing & validation 80%** · **Production readiness 65%** — 135 current-release features (v1.70, roadmap as of 2026-12-06). 21 future-release items and 10 verification tasks are listed but not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 64%** — 136 current-release features (v1.71, roadmap as of 2026-12-06). 21 future-release items and 10 verification tasks are listed but not counted.
 
 Related: [how progress is measured](roadmap-methodology.md) · [vendor compatibility matrix](vendor-compatibility.md) · [field validation](field-validation.md) · [changelog](../CHANGELOG.md) · machine-readable: [roadmap.json](roadmap.json), [dev-status.json](dev-status.json)
 
@@ -19,9 +19,9 @@ Three separate measures over the current-release features; they are never combin
 
 | Measure | Per feature | Shown here |
 |---|---|---|
-| **Development completion** | implemented 100%, substantially implemented 75%, partially implemented 50%, early implementation 25%, not started 0% | 95% (125 of 135 fully implemented) |
-| **Testing & validation** | verified 100%, partly verified 75%, automated tests 50%, not tested 0% | 80% (88 verified on real data) |
-| **Production readiness** | ready = implemented, verified on real data, nothing blocking | 65% (88 of 135 ready) |
+| **Development completion** | implemented 100%, substantially implemented 75%, partially implemented 50%, early implementation 25%, not started 0% | 95% (126 of 136 fully implemented) |
+| **Testing & validation** | verified 100%, partly verified 75%, automated tests 50%, not tested 0% | 79% (88 verified on real data) |
+| **Production readiness** | ready = implemented, verified on real data, nothing blocking | 64% (88 of 136 ready) |
 
 A feature is not incomplete because it is untested: that shows in the second and third measures. Evidence: `production` = in use on the reference deployment (OPNsense); `staging` = checked on a staging copy against the reference deployment's real data; `lab` = measured in an isolated lab or benchmark stack; `ci` = CI only (accepted as verification for test, CI and documentation tooling). *Automated tests* means the listed test files exercise the feature with synthetic data.
 
@@ -44,7 +44,7 @@ A feature is not incomplete because it is untested: that shows in the second and
 | [Baseline learning and anomaly detection](#baseline-learning-and-anomaly-detection) | `██████████` 100% | 100% | 100% | 4 | 1 |
 | [Incident management and investigation](#incident-management-and-investigation) | `█████████░` 95% | 91% | 83% | 6 | 0 |
 | [Alerting and notifications](#alerting-and-notifications) | `██████████` 100% | 71% | 37% | 8 | 0 |
-| [Wallboards and reporting](#wallboards-and-reporting) | `██████████` 100% | 66% | 66% | 3 | 2 |
+| [Wallboards and reporting](#wallboards-and-reporting) | `██████████` 100% | 62% | 50% | 4 | 2 |
 | [Network exposure analysis](#network-exposure-analysis) | `███████░░░` 75% | 75% | 75% | 4 | 1 |
 | [Performance and scalability](#performance-and-scalability) | `█████████░` 95% | 87% | 66% | 6 | 1 |
 | [Privacy and security hardening](#privacy-and-security-hardening) | `██████████` 100% | 90% | 80% | 10 | 1 |
@@ -52,7 +52,7 @@ A feature is not incomplete because it is untested: that shows in the second and
 | [Installation and upgrades](#installation-and-upgrades) | `████████░░` 80% | 80% | 80% | 5 | 1 |
 | [User interface and experience](#user-interface-and-experience) | `█████████░` 96% | 90% | 75% | 8 | 0 |
 | [Testing and production readiness](#testing-and-production-readiness) | `██████████` 100% | 100% | 100% | 4 | 1 |
-| **Overall** | `█████████░` **95%** | **80%** | **65%** | **135** | 21 |
+| **Overall** | `█████████░` **95%** | **79%** | **64%** | **136** | 21 |
 
 ## Not yet fully implemented (current release)
 
@@ -71,7 +71,7 @@ A feature is not incomplete because it is untested: that shows in the second and
 
 ## Implemented, awaiting verification
 
-37 features are implemented and count fully towards development completion, but are not yet verified on real traffic or hardware: NetFlow v5 (`col.netflow-v5`, automated tests), IPFIX on 2055 and 4739 (`col.ipfix`, automated tests), sFlow v5 on 6343 (`col.sflow`, automated tests), Export check: templates, sequence gaps, duplicates, clock drift and sampling (flowdiag --record) (`col.flowdiag`, automated tests), Several firewalls and sites in one installation (`col.multi-site`, automated tests), Several LAN interfaces per firewall (physical, VLAN, bridge) (`col.multi-lan`, automated tests), Vendor parsers for 17 more firewall families, normalized to common categories (`sys.vendor-parsers`, automated tests), Generic syslog stored and categorized by keyword (no firewall decisions) (`sys.generic`, automated tests), Server authentication logs (sshd, sudo, su) (`sys.host-auth`, automated tests), SNMPv3 (auth and privacy) with sealed secrets (`snmp.v3`, automated tests), SNMP polling of other vendors' devices (`snmp.multivendor`, automated tests), IPv6 neighbour table and DHCP leases as identity evidence (`disc.ndp-dhcp`, automated tests), Settings → Devices: additional routers and switches with supported / configured / receiving per protocol (`disc.devices`, automated tests), Approval-gated blocking on pfSense (REST API package) (`ven.pfsense-block`, automated tests), LAN-to-LAN traffic that does not cross the firewall (`tr.lan-lan`, automated tests), IPv6 parity in every traffic view (`tr.ipv6`, automated tests), wan_only tier for capture-mode exporters (no LAN side) (`nat.wan-only`, automated tests), In-app guided NAT validation (`nat.guided`, automated tests), Rules over device events: VPN, interface, routing, HA, configuration, failed logins (`ids.device-events`, partly verified), Answer and TTL correlation from Zeek dns.log (`dns.answers`, automated tests), Zeek dns, conn, ssl, http and notice JSON ingestion (`zeek.ingest`, automated tests), Zeek sensor as a compose profile (pinned zeek 9.0.0, read-only, capture caps) (`zeek.script`, not tested), Proxmox mirror-port helper (host/pve-mirror) (`zeek.mirror`, not tested), IDS findings that cite exploited CVEs are marked (`ti.ids-cve`, automated tests), Server software matched against current CVEs (`ti.software`, automated tests), Optional address and domain reputation feeds for hunts (`ti.feeds`, automated tests), Email, SMS, webhook, Slack, Teams, Discord and ntfy (`al.channels`, automated tests), Routing by severity and category, quiet hours, rate limits and dedup per incident (`al.routing`, partly verified), Maintenance windows mute notifications (`al.maintenance`, automated tests), Auto-response enforcing blocks (`al.autoresp-live`, automated tests), Health notifications (off by default) (`al.health`, automated tests), Daily summary notification (`rep.daily`, not tested), Background loops (detector, ingest, health, SNMP, Zeek) recover from database errors (`perf.loop-recovery`, automated tests), Viewer, analyst and admin roles (`sec.roles`, automated tests), Per-user firewall restrictions on every page and API (`sec.site-restrict`, automated tests), Outbound webhook carrying findings and incidents as JSON (`int.webhook`, automated tests), Per-firewall onboarding test (`ui.onboarding`, automated tests).
+38 features are implemented and count fully towards development completion, but are not yet verified on real traffic or hardware: NetFlow v5 (`col.netflow-v5`, automated tests), IPFIX on 2055 and 4739 (`col.ipfix`, automated tests), sFlow v5 on 6343 (`col.sflow`, automated tests), Export check: templates, sequence gaps, duplicates, clock drift and sampling (flowdiag --record) (`col.flowdiag`, automated tests), Several firewalls and sites in one installation (`col.multi-site`, automated tests), Several LAN interfaces per firewall (physical, VLAN, bridge) (`col.multi-lan`, automated tests), Vendor parsers for 17 more firewall families, normalized to common categories (`sys.vendor-parsers`, automated tests), Generic syslog stored and categorized by keyword (no firewall decisions) (`sys.generic`, automated tests), Server authentication logs (sshd, sudo, su) (`sys.host-auth`, automated tests), SNMPv3 (auth and privacy) with sealed secrets (`snmp.v3`, automated tests), SNMP polling of other vendors' devices (`snmp.multivendor`, automated tests), IPv6 neighbour table and DHCP leases as identity evidence (`disc.ndp-dhcp`, automated tests), Settings → Devices: additional routers and switches with supported / configured / receiving per protocol (`disc.devices`, automated tests), Approval-gated blocking on pfSense (REST API package) (`ven.pfsense-block`, automated tests), LAN-to-LAN traffic that does not cross the firewall (`tr.lan-lan`, automated tests), IPv6 parity in every traffic view (`tr.ipv6`, automated tests), wan_only tier for capture-mode exporters (no LAN side) (`nat.wan-only`, automated tests), In-app guided NAT validation (`nat.guided`, automated tests), Rules over device events: VPN, interface, routing, HA, configuration, failed logins (`ids.device-events`, partly verified), Answer and TTL correlation from Zeek dns.log (`dns.answers`, automated tests), Zeek dns, conn, ssl, http and notice JSON ingestion (`zeek.ingest`, automated tests), Zeek sensor as a compose profile (pinned zeek 9.0.0, read-only, capture caps) (`zeek.script`, not tested), Proxmox mirror-port helper (host/pve-mirror) (`zeek.mirror`, not tested), IDS findings that cite exploited CVEs are marked (`ti.ids-cve`, automated tests), Server software matched against current CVEs (`ti.software`, automated tests), Optional address and domain reputation feeds for hunts (`ti.feeds`, automated tests), Email, SMS, webhook, Slack, Teams, Discord and ntfy (`al.channels`, automated tests), Routing by severity and category, quiet hours, rate limits and dedup per incident (`al.routing`, partly verified), Maintenance windows mute notifications (`al.maintenance`, automated tests), Auto-response enforcing blocks (`al.autoresp-live`, automated tests), Health notifications (off by default) (`al.health`, automated tests), Visual wallboard editor, per-tile settings, rotation, import/export and wall-sized flow map (`rep.wallboard-editor`, automated tests), Daily summary notification (`rep.daily`, not tested), Background loops (detector, ingest, health, SNMP, Zeek) recover from database errors (`perf.loop-recovery`, automated tests), Viewer, analyst and admin roles (`sec.roles`, automated tests), Per-user firewall restrictions on every page and API (`sec.site-restrict`, automated tests), Outbound webhook carrying findings and incidents as JSON (`int.webhook`, automated tests), Per-firewall onboarding test (`ui.onboarding`, automated tests).
 
 ## NetFlow, IPFIX and sFlow collection
 
@@ -294,11 +294,12 @@ Future releases (not counted): Learned baselines for the other rules (they use t
 
 ## Wallboards and reporting
 
-`████████████████████` **100%** developed · 66% testing & validation · 66% production ready · docs: [maps.md](maps.md)
+`████████████████████` **100%** developed · 62% testing & validation · 50% production ready · docs: [maps.md](maps.md)
 
 | Item | Implementation | Testing | Ready | Since | Notes |
 |---|---|---|---|---|---|
 | Wallboards for shared screens <sub>`rep.wallboards`</sub> | Implemented | Verified (production) | Ready | v1.05 |  |
+| Visual wallboard editor, per-tile settings, rotation, import/export and wall-sized flow map <sub>`rep.wallboard-editor`</sub> | Implemented | Automated tests | Not yet | v1.71 | Layout validation, seeding, editor API, import/export and rotation have automated tests; the editor and flow map were exercised in a browser on the synthetic demo only, not yet on real traffic. Tests: `test_wallboards.py`. |
 | One-screen overview that fits any window <sub>`rep.overview`</sub> | Implemented | Verified (production) | Ready | v1.55 |  |
 | Daily summary notification <sub>`rep.daily`</sub> | Implemented | Not tested | Not yet | v1.05 | notify.py summary loop. No automated test exercises the daily summary. |
 

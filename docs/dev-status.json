@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "project": "m0nitor",
-  "version": "1.70",
+  "version": "1.71",
   "asOf": "2026-12-06",
   "source": "docs/roadmap.json",
   "methodology": "docs/roadmap-methodology.md",
@@ -25,19 +25,19 @@
   },
   "indicators": {
     "development": 95,
-    "testing": 80,
-    "readiness": 65
+    "testing": 79,
+    "readiness": 64
   },
   "features": {
-    "current": 135,
+    "current": 136,
     "future": 21,
     "verification_tasks": 10
   },
   "development": {
     "percent": 95,
-    "implemented": 125,
+    "implemented": 126,
     "counts": {
-      "complete": 125,
+      "complete": 126,
       "substantial": 3,
       "partial": 2,
       "early": 0,
@@ -45,17 +45,17 @@
     }
   },
   "testing": {
-    "percent": 80,
+    "percent": 79,
     "verified": 88,
     "counts": {
       "verified": 88,
       "verified_partial": 5,
-      "automated": 33,
+      "automated": 34,
       "none": 9
     }
   },
   "readiness": {
-    "percent": 65,
+    "percent": 64,
     "ready": 88
   },
   "incomplete": [
@@ -172,6 +172,7 @@
     "al.maintenance",
     "al.autoresp-live",
     "al.health",
+    "rep.wallboard-editor",
     "rep.daily",
     "perf.loop-recovery",
     "sec.roles",
@@ -568,12 +569,12 @@
     {
       "id": "reporting",
       "title": "Wallboards and reporting",
-      "features": 3,
+      "features": 4,
       "future": 2,
       "verification_tasks": 0,
       "development": 100,
-      "testing": 66,
-      "readiness": 66
+      "testing": 62,
+      "readiness": 50
     },
     {
       "id": "exposure",
