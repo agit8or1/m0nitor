@@ -10,6 +10,21 @@
   separates sources that sit close together. A finding marker reacts to the pointer only on the diamond itself.
 - **Shading** can show bytes, flows, findings, logged firewall blocks or the configured GeoIP policy.
 
+## Wall-sized flow map and wallboards
+
+- The **World traffic flow map (large)** tile (board *World traffic flows*) is made for NOC screens: arcs to up to 60
+  countries and to regions of the site's own country, animated particles whose number follows each country's volume,
+  country labels with volumes, a totals panel, a top-countries panel and, when firewall logs are connected, blocked
+  sources drawn as grey particles that stop at the site. Every layer can be switched off in the tile's settings.
+  Colours and accuracy are the same as on the world map above; arcs are aggregated communication, not live paths.
+  The animation stops for viewers who ask for reduced motion.
+- **Editing:** Wallboards → Edit opens a visual editor: add tiles from the palette (click or drag), drag tiles to move
+  them, drag a corner to resize, and set each tile's title, size (1–12 columns, 1–8 rows), time range, firewall and
+  options. The preview is the target screen (16:9, 21:9, 16:10, 4:3 or portrait) scaled down.
+- **Board settings:** forced dark/light theme, text size, fill gaps, and rotation: in kiosk mode a board can hand over
+  to another one after a set time, so several boards cycle on one screen.
+- **Export / import:** boards download as JSON (Export) and can be imported on the Wallboards page.
+
 ## Tooltips: source → destination
 
 Hovering an arc, a region dot or an endpoint lists the five busiest **source → destination** address pairs for that

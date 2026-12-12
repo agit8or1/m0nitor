@@ -1412,6 +1412,20 @@
    "since": "v1.05"
   },
   {
+   "id": "rep.wallboard-editor",
+   "category": "reporting",
+   "title": "Visual wallboard editor, per-tile settings, rotation, import/export and wall-sized flow map",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_wallboards.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.71",
+   "note": "Layout validation, seeding, editor API, import/export and rotation have automated tests; the editor and flow map were exercised in a browser on the synthetic demo only, not yet on real traffic."
+  },
+  {
    "id": "rep.overview",
    "category": "reporting",
    "title": "One-screen overview that fits any window",
