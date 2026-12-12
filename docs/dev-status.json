@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "project": "m0nitor",
-  "version": "1.72",
+  "version": "1.73",
   "asOf": "2026-12-06",
   "source": "docs/roadmap.json",
   "methodology": "docs/roadmap-methodology.md",

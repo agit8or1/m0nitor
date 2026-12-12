@@ -3,13 +3,20 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
-## v1.72 — 2026-12-12
+## v1.73 — 2026-12-12
+
+Same content as v1.72, released under a new number: the `v1.72` tag in the repository was created on the v1.71 code by
+mistake and tags cannot be moved. Use v1.73.
 
 ### Fixed
 - **Number tiles on wallboards cut their text off** on screens shorter than about 1080 pixels (and in tall rows of
   small tiles). v1.71 made the number row's height follow the screen height but kept the text at a fixed size. The
   title, value and sub-line of number tiles now size themselves to the tile, values never wrap or spill (a long value
   is shortened with …), the row keeps a minimum height of 96 px, and "Transferred" shows its two volumes on one line.
+
+## v1.72 — 2026-12-12
+
+Not released: the `v1.72` tag points at the v1.71 code by mistake. Its fix ships in v1.73.
 
 ## v1.71 — 2026-12-12
 
