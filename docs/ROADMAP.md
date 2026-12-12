@@ -9,7 +9,7 @@ Not commitments; items are ordered roughly by value within each category. m0nito
   <img src="dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 64%" width="880">
 </picture>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 64%** — 136 current-release features (v1.73, roadmap as of 2026-12-06). 21 future-release items and 10 verification tasks are listed but not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 64%** — 136 current-release features (v1.74, roadmap as of 2026-12-06). 21 future-release items and 10 verification tasks are listed but not counted.
 
 Related: [how progress is measured](roadmap-methodology.md) · [vendor compatibility matrix](vendor-compatibility.md) · [field validation](field-validation.md) · [changelog](../CHANGELOG.md) · machine-readable: [roadmap.json](roadmap.json), [dev-status.json](dev-status.json)
 

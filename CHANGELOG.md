@@ -3,6 +3,14 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.74 — 2026-12-12
+
+### Added
+- **Highest bandwidth observed on wallboards.** The Inbound and Outbound bandwidth tiles show a **MAX** figure next to
+  the current value: the highest rate in the tile's time window, from the WAN interface counters when they are
+  current, otherwise flow-estimated (per chart bucket, the same peak the bandwidth chart shows). The flow map's totals
+  panel shows it too.
+
 ## v1.73 — 2026-12-12
 
 Same content as v1.72, released under a new number: the `v1.72` tag in the repository was created on the v1.71 code by

@@ -26,6 +26,16 @@ const WB = (() => {
 
   function kpi(body, v, s, cls) { body.replaceChildren(el("div", { class: `wbv ${cls || ""}` }, v), s ? el("div", { class: "wbs" }, s) : null); }
   const cnow = (d) => { const c = (d.counters || []).find((x) => x.ok && x.current); return c && Date.now() / 1000 - c.current.t < 60 ? c : null; };
+  // current (counters) or window-average bandwidth, with the highest rate observed in the tile's window beside it
+  function bw(b, d, w, dir) {
+    const c = cnow(d), avg = d.summary[`${dir}_avg_bps`];
+    const sc = c || (d.counters || []).find((x) => x.ok && x[`peak_${dir}_bps`] != null);
+    const peak = sc && c ? sc[`peak_${dir}_bps`] : d.flow_series[`peak_${dir}_bps`];
+    const max = peak != null ? el("span", { class: "wbmax", title: `Highest ${dir === "in" ? "inbound" : "outbound"} rate in the window (${c ? "interface counters" : "flow-estimated, per chart bucket"})` },
+      el("small", { text: "MAX" }), fmtBps(peak)) : null;
+    b.replaceChildren(el("div", { class: "wbvrow" }, el("div", { class: "wbv" }, fmtBps(c ? c.current[`${dir}_bps`] : avg)), max),
+      el("div", { class: "wbs" }, c ? `now (counters) · avg ${fmtBps(avg)} · max in ${rangeOf(w)}` : `window avg · max in ${rangeOf(w)} · flow-estimated`));
+  }
   const fwOff = (d) => !d.sources.fw.last, idsOff = (d) => !d.sources.ids.last;
   const capOf = (w) => ((NM.live() && NM.live().capacity) || []).filter((x) => siteOf(w) === "all" || x.id === siteOf(w));
 
@@ -40,8 +50,8 @@ const WB = (() => {
   }
 
   const R = {
-    kpi_in: (b, d) => { const c = cnow(d); kpi(b, fmtBps(c ? c.current.in_bps : d.summary.in_avg_bps), c ? `now (counters) · avg ${fmtBps(d.summary.in_avg_bps)}` : "window avg · flow-estimated"); },
-    kpi_out: (b, d) => { const c = cnow(d); kpi(b, fmtBps(c ? c.current.out_bps : d.summary.out_avg_bps), c ? `now (counters) · avg ${fmtBps(d.summary.out_avg_bps)}` : "window avg · flow-estimated"); },
+    kpi_in: (b, d, w) => bw(b, d, w, "in"),
+    kpi_out: (b, d, w) => bw(b, d, w, "out"),
     kpi_volume: (b, d) => kpi(b, `↓ ${fmtBytes(d.summary.in_b)}  ↑ ${fmtBytes(d.summary.out_b)}`, `${fmtNum(d.summary.flows)} flow records`),
     kpi_servers: (b, d) => kpi(b, fmtNum(d.summary.servers), `${fmtNum(d.summary.peers)} remote addresses · ${fmtNum(d.summary.countries)} countries`),
     kpi_peers: (b, d) => kpi(b, fmtNum(d.summary.peers), "distinct Internet addresses"),

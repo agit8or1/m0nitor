@@ -190,10 +190,11 @@ const NMFlow = (() => {
       const { d } = last, st = opts, S = d.summary || {};
       const c = (d.counters || []).find((x) => x.ok && x.current && Date.now() / 1000 - x.current.t < 60);
       const big = (cls, k, v, s) => el("div", { class: `fm-kv ${cls}` }, el("div", { class: "k", text: k }), el("div", { class: "v", text: v }), s ? el("div", { class: "s", text: s }) : null);
+      const pk = (dir) => { const v = c ? c[`peak_${dir}_bps`] : (d.flow_series || {})[`peak_${dir}_bps`]; return v != null ? ` · max ${fmtBps(v)}` : ""; };
       stats.hidden = !st.stats; leaders.hidden = !st.leaders; legend.hidden = !st.legend;
       if (st.stats) stats.replaceChildren(
-        big("in", "⬇ Inbound", fmtBps(c ? c.current.in_bps : S.in_avg_bps), c ? "now" : "window average"),
-        big("out", "⬆ Outbound", fmtBps(c ? c.current.out_bps : S.out_avg_bps), c ? "now" : "window average"),
+        big("in", "⬇ Inbound", fmtBps(c ? c.current.in_bps : S.in_avg_bps), `${c ? "now" : "window average"}${pk("in")}`),
+        big("out", "⬆ Outbound", fmtBps(c ? c.current.out_bps : S.out_avg_bps), `${c ? "now" : "window average"}${pk("out")}`),
         el("div", { class: "fm-row" }, big("", "Countries", fmtNum(S.countries)), big("", "Remote addresses", fmtNum(S.peers))),
         last.blocksState === "ok" || bl.length ? big("blk", "⛔ Blocked sources", fmtNum(d3.sum(Object.values(last.blk), (x) => x.in)), "logged inbound block events") : null);
       if (st.leaders) {
