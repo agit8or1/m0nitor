@@ -585,6 +585,18 @@ SCHEMA = [
       detect TEXT NOT NULL DEFAULT 'none', detect_interval_s INTEGER, detect_threshold INTEGER, detect_severity TEXT,
       proposed_by TEXT, proposed_at REAL, reviewed_by TEXT, reviewed_at REAL, review_note TEXT, last_detect REAL);
     """,
+    # v14 (1.80): abuse list: external addresses that repeatedly probed or attacked, and admin overrides (abuse.py)
+    """
+    CREATE TABLE abuse_ips (
+      address TEXT NOT NULL, site TEXT NOT NULL, first_seen REAL NOT NULL, last_seen REAL NOT NULL, reasons TEXT NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0, ports INTEGER NOT NULL DEFAULT 0, sample_ports TEXT NOT NULL DEFAULT '[]',
+      peak_attempts INTEGER NOT NULL DEFAULT 0, findings TEXT NOT NULL DEFAULT '[]', two_way INTEGER NOT NULL DEFAULT 0,
+      added_at REAL NOT NULL, evidence TEXT NOT NULL DEFAULT '[]', updated_at REAL NOT NULL, PRIMARY KEY (address, site));
+    CREATE INDEX abuse_ips_last ON abuse_ips(last_seen);
+    CREATE TABLE abuse_overrides (
+      target TEXT PRIMARY KEY, action TEXT NOT NULL CHECK (action IN ('exclude', 'include')), note TEXT NOT NULL DEFAULT '',
+      created_by TEXT NOT NULL, created_at REAL NOT NULL);
+    """,
 ]
 
 

@@ -18,6 +18,7 @@
 | **Field validation** — which vendor paths are verified on hardware, which are fixture-only, and the procedure to verify a device | [field-validation.md](field-validation.md) |
 | **GeoIP** — country policy vs. enforcement | [geoip.md](geoip.md) |
 | **Threat intelligence** — CVE enrichment for IDS findings and server software | [threat-intel.md](threat-intel.md) |
+| **Abuse list** — addresses that repeatedly probed or attacked you: review, export, firewall feed | [abuse-list.md](abuse-list.md) |
 | **Optional sources** — DNS names, Zeek, host logs | [dns-zeek-hostlogs.md](dns-zeek-hostlogs.md), [zeek-sensor.md](zeek-sensor.md) |
 | **Sizing** — hardware for a site, measured reference points | [hardware-sizing.md](hardware-sizing.md) |
 | **Capacity planning** — current load, what runs out first, planning a new installation | [capacity-planning.md](capacity-planning.md) |

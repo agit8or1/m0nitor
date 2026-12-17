@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "project": "m0nitor",
-  "version": "1.79",
+  "version": "1.80",
   "asOf": "2026-12-16",
   "source": "docs/roadmap.json",
   "methodology": "docs/roadmap-methodology.md",
@@ -26,18 +26,18 @@
   "indicators": {
     "development": 95,
     "testing": 79,
-    "readiness": 64
+    "readiness": 63
   },
   "features": {
-    "current": 139,
+    "current": 140,
     "future": 21,
     "verification_tasks": 10
   },
   "development": {
     "percent": 95,
-    "implemented": 129,
+    "implemented": 130,
     "counts": {
-      "complete": 129,
+      "complete": 130,
       "substantial": 3,
       "partial": 2,
       "early": 0,
@@ -50,12 +50,12 @@
     "counts": {
       "verified": 89,
       "verified_partial": 5,
-      "automated": 36,
+      "automated": 37,
       "none": 9
     }
   },
   "readiness": {
-    "percent": 64,
+    "percent": 63,
     "ready": 89
   },
   "incomplete": [
@@ -178,6 +178,7 @@
     "sec.roles",
     "sec.site-restrict",
     "sec.quality-audit",
+    "sec.abuse-list",
     "int.webhook",
     "ui.onboarding",
     "ui.about"
@@ -601,12 +602,12 @@
     {
       "id": "security",
       "title": "Privacy and security hardening",
-      "features": 12,
+      "features": 13,
       "future": 1,
       "verification_tasks": 1,
       "development": 100,
-      "testing": 87,
-      "readiness": 75
+      "testing": 84,
+      "readiness": 69
     },
     {
       "id": "integrations",
