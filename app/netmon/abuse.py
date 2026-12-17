@@ -342,5 +342,5 @@ def feed_info(conn) -> dict:
 
 
 def feed_ok(conn, token: str) -> bool:
-    h = feed_info(conn).get("hash")
+    h = str(feed_info(conn).get("hash") or "")
     return bool(h and token) and hmac.compare_digest(h, _hash(token))

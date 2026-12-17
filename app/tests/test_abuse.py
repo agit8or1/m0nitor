@@ -272,7 +272,9 @@ def test_analyst_override_is_audited_and_escaped(seeded):
     page = a.get("/netmon/abuse?state=excluded").text
     assert SCANNER in page and EVIL not in page and "&lt;script&gt;" in page
     bad = a.post("/netmon/abuse/override", data={"target": "not an ip", "action": "exclude", "csrf": tok}, follow_redirects=False)
-    assert "Not%20an%20address" in bad.headers["location"]
+    assert bad.headers["location"] == "/netmon/abuse?msg=bad_target"
+    assert "Not an address or range." in a.get(bad.headers["location"]).text
+    assert EVIL not in a.get("/netmon/abuse?msg=" + EVIL).text                 # only fixed messages are shown
 
 
 def test_exports_escape_formulas_and_list_only_listed(seeded):

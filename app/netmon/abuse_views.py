@@ -24,7 +24,7 @@ from .web import ROLES, app, cfg, ch, notifier, check_csrf, conn, csrf_field, e,
 PATH = "/netmon/abuse"
 STATES = {"listed": ("Listed", "s-critical"), "held_back": ("Held back", "s-warning"), "excluded": ("Excluded", "s-muted")}
 PAGE_SIZE = 200
-_feed_cache = {"t": 0.0, "body": ""}
+_feed_cache: dict = {"t": 0.0, "body": ""}
 FEED_PREFIX = "/netmon/feed/abuse/"
 _TOKEN_IN_PATH = re.compile(re.escape(FEED_PREFIX) + r"[^?\s\"]*")
 
@@ -209,11 +209,26 @@ def abuse_page(req: Request, state: str = "listed", q: str = "", offset: int = 0
     need(req, "viewer")
     if state not in (*STATES, "all"):
         state = "listed"
-    return _page(req, state, q.strip()[:64], max(0, offset), msg=msg[:200])
+    return _page(req, state, q.strip()[:64], max(0, offset), msg=MESSAGES.get(msg, ""))
 
 
-def _back(msg):
-    return RedirectResponse(f"{PATH}?msg={quote(msg)}", 303)
+MESSAGES = {
+    "bad_target": "Not an address or range.",
+    "include_single": "'List anyway' takes a single address.",
+    "excluded": "Override saved: the address or range is never listed.",
+    "included": "Override saved: the address is listed even though it has two-way traffic.",
+    "override_deleted": "Override deleted.",
+    "removed": "Record removed; it returns if the address is seen again. Use Exclude to keep it off the list.",
+    "bad_number": "Numbers only.",
+    "saved": "Settings saved; they apply from the next pass.",
+    "ran": "Collection pass finished.",
+    "revoked": "Feed revoked: the old URL no longer works.",
+}
+
+
+def _back(key: str):
+    """Redirect to the list with a fixed message (a key, never user input in the URL)."""
+    return RedirectResponse(f"{PATH}?msg={key if key in MESSAGES else ''}", 303)
 
 
 @app.post(PATH + "/override")
@@ -225,16 +240,16 @@ def abuse_override(req: Request, target: str = Form(...), action: str = Form(...
     try:
         t = A.normalize_target(target)
     except ValueError:
-        return _back("Not an address or range.")
+        return _back("bad_target")
     if action == "include" and "/" in t:
-        return _back("'List anyway' takes a single address.")
+        return _back("include_single")
     conn.execute("INSERT INTO abuse_overrides(target, action, note, created_by, created_at) VALUES (?,?,?,?,?) ON CONFLICT(target) "
                  "DO UPDATE SET action=excluded.action, note=excluded.note, created_by=excluded.created_by, created_at=excluded.created_at",
                  (t, action, note.strip()[:200], u, time.time()))
     conn.commit()
     audit(conn, u, "abuse_override", {"target": t, "action": action, "note": note[:200]})
     _feed_cache["t"] = 0
-    return _back(f"{t}: {'never listed' if action == 'exclude' else 'listed anyway'}.")
+    return _back("excluded" if action == "exclude" else "included")
 
 
 @app.post(PATH + "/override/delete")
@@ -245,7 +260,7 @@ def abuse_override_delete(req: Request, target: str = Form(...), csrf: str = For
     conn.commit()
     audit(conn, u, "abuse_override_deleted", {"target": target})
     _feed_cache["t"] = 0
-    return _back(f"Override for {target} deleted.")
+    return _back("override_deleted")
 
 
 @app.post(PATH + "/remove")
@@ -256,22 +271,22 @@ def abuse_remove(req: Request, address: str = Form(...), csrf: str = Form("")):
     conn.commit()
     audit(conn, u, "abuse_removed", {"address": address, "rows": n})
     _feed_cache["t"] = 0
-    return _back(f"{address} removed; it returns if it is seen again. Use Exclude to keep it off the list.")
+    return _back("removed")
 
 
 @app.post(PATH + "/settings")
 async def abuse_settings(req: Request):
     u = need_all_sites(req, "admin", "The abuse list")
     form = await req.form()
-    check_csrf(req, form.get("csrf", ""))
-    vals = {k: form.get(k) == "1" for k in ("enabled", "scans", "findings")}
-    vals.update({k: form.get(k) for k in A.LIMITS})
+    check_csrf(req, str(form.get("csrf") or ""))
+    vals: dict = {k: form.get(k) == "1" for k in ("enabled", "scans", "findings")}
+    vals.update({k: str(form.get(k) or "") for k in A.LIMITS})
     try:
         s = A.save_settings(conn, vals, u)
     except ValueError:
-        return _back("Numbers only.")
+        return _back("bad_number")
     audit(conn, u, "abuse_settings", s)
-    return _back("Settings saved; they apply from the next pass.")
+    return _back("saved")
 
 
 @app.post(PATH + "/run")
@@ -287,7 +302,7 @@ def abuse_run(req: Request, csrf: str = Form("")):
         set_state(conn, A.STATUS, {"ok": False, "at": t0, "error": str(ex)[:300]})
     audit(conn, u, "abuse_run", {})
     _feed_cache["t"] = 0
-    return _back("Collection pass finished.")
+    return _back("ran")
 
 
 @app.post(PATH + "/feed", response_class=HTMLResponse)
@@ -305,7 +320,7 @@ def abuse_feed_revoke(req: Request, csrf: str = Form("")):
     check_csrf(req, csrf)
     A.revoke_feed(conn, u)
     audit(conn, u, "abuse_feed_token", {"action": "revoked"})
-    return _back("Feed revoked: the old URL no longer works.")
+    return _back("revoked")
 
 
 def _export_rows(req, state):
