@@ -251,7 +251,7 @@ def test_page_requires_login_and_viewer_sees_list_without_controls(seeded):
     r = v.get("/netmon/abuse")
     assert r.status_code == 200 and SCANNER in r.text and TWO_WAY not in r.text       # held back is its own view
     assert "firewall blocked 40 inbound connection attempts" in r.text and "Added" in r.text
-    assert "/netmon/abuse/override" not in r.text and "Feed for firewalls" not in r.text
+    assert "/netmon/abuse/override" not in r.text and "Feeds for firewalls" not in r.text
     assert TWO_WAY in v.get("/netmon/abuse?state=held_back").text
 
 
@@ -297,7 +297,7 @@ def test_feed_token_shown_once_and_required(seeded):
     adm, tok = login("ab_admin")
     r = adm.post("/netmon/abuse/feed", data={"csrf": tok})
     assert r.status_code == 200 and "shown only once" in r.text
-    feed_tok = r.text.split("/netmon/feed/abuse/")[1].split("<")[0]
+    feed_tok = r.text.split("/netmon/feed/abuse/")[1].split("<")[0].split("/")[0]
     assert anon.get("/netmon/feed/abuse/wrong").status_code == 404
     body = anon.get(f"/netmon/feed/abuse/{feed_tok}")
     assert body.status_code == 200 and body.text.splitlines() == [SCANNER] and body.headers["cache-control"] == "no-store"
@@ -324,7 +324,7 @@ def test_security_page_links_the_abuse_list_and_feed_sits_above_the_table(seeded
     sec = adm.get("/netmon/security").text
     assert "href='/netmon/abuse'><div class='k'>Abuse list</div>" in sec and "1,234 listed" in sec and "firewall feed off" in sec
     page = adm.get("/netmon/abuse").text
-    assert page.index("Feed for firewalls") < page.index("Find an address")
+    assert page.index("Feeds for firewalls") < page.index("Find an address")
     web.conn.execute("INSERT OR REPLACE INTO users(username,pw_hash,role,created_at) VALUES (?,?,?,?)", ("ab_lim_v", auth.hash_pw(PW), "viewer", time.time()))
     from netmon import access
     access.store_sites(web.conn, "ab_lim_v", ["site-a"])
@@ -351,3 +351,67 @@ def test_every_entry_says_who_added_it(seeded):
     head = csv_text.splitlines()[0].split(",")
     assert head[3:5] == ["added_at", "added_by"]
     assert f",{web.BRAND} (automatic)," in csv_text and ",ab_analyst (manual)," in csv_text
+
+
+def high_alert(addr, severity="high", rule="ids_alert", initiator=None, when=None):
+    when = when or time.time()
+    ev = [{"peer": addr, "initiator": initiator or addr, "signature": "ET EXPLOIT test"}]
+    cur = web.conn.execute("INSERT INTO alerts(key,rule,severity,confidence,asset,subject,title,first_seen,last_seen,evidence,site) "
+                           "VALUES (?,?,?,?,?,?,?,?,?,?,?)", (f"k{addr}{severity}{when}", rule, severity, "high", "", addr, f"IDS: test {addr}",
+                                                                when, when, json.dumps(ev), "site-a"))
+    web.conn.commit()
+    return cur.lastrowid
+
+
+def test_high_threat_feed_lists_only_high_inbound_attackers_at_once(seeded, monkeypatch):
+    """v1.85: a small fast feed for real-time blocking; read from the findings, not the 15-minute collection pass."""
+    monkeypatch.setattr(A, "eligible", lambda cfg, a, own=None: not a.startswith("10."))
+    web.conn.execute("DELETE FROM alerts")
+    hi, lo, ours, old = "203.0.113.50", "203.0.113.51", "203.0.113.52", "203.0.113.53"
+    high_alert(hi)
+    high_alert(lo, severity="low")
+    high_alert(ours, initiator="10.0.0.5")                              # our host started it: a destination, not an attacker
+    high_alert(old, when=time.time() - 40 * 86400)                      # older than the expiry window
+    assert A.high_threats(web.conn, web.cfg) == [hi]
+    adm, tok = login("ab_admin")
+    r = adm.post("/netmon/abuse/feed", data={"csrf": tok})
+    feed_tok = r.text.split("/netmon/feed/abuse/")[1].split("<")[0].split("/")[0]
+    assert f"/netmon/feed/abuse/{feed_tok}/high" in r.text and "Set up OPNsense" in r.text
+    anon = TestClient(web.app, base_url="https://testserver")
+    V._high_cache["t"] = 0
+    body = anon.get(f"/netmon/feed/abuse/{feed_tok}/high")
+    assert body.status_code == 200 and body.text.splitlines() == [hi] and body.headers["cache-control"] == "no-store"
+    assert anon.get("/netmon/feed/abuse/wrong/high").status_code == 404
+    assert A.get_state(web.conn, "abuse:feed:last:high", {})[0]
+    # never-list override wins; medium threshold widens it
+    adm.post("/netmon/abuse/override", data={"target": hi, "action": "exclude", "csrf": tok})
+    assert A.high_threats(web.conn, web.cfg) == []
+    adm.post("/netmon/abuse/settings", data={"csrf": tok, "enabled": "1", "scans": "1", "findings": "1", "high_min_severity": "medium"})
+    assert A.settings(web.conn)["high_min_severity"] == "medium"
+    adm.post("/netmon/abuse/settings", data={"csrf": tok, "enabled": "1", "scans": "1", "findings": "1", "high_min_severity": "bogus"})
+    assert A.settings(web.conn)["high_min_severity"] == "medium"        # only the fixed choices
+    A.save_settings(web.conn, {"high_min_severity": "high"}, "t")
+    web.conn.execute("DELETE FROM alerts")
+    web.conn.commit()
+
+
+def test_access_log_keeps_high_suffix_but_redacts_token():
+    rec = logging.LogRecord("uvicorn.access", logging.INFO, "", 0, '%s - "%s %s HTTP/%s" %d',
+                            ("1.2.3.4", "GET", "/netmon/feed/abuse/SECRETTOKEN/high", "1.1", 200), None)
+    V._RedactFeedToken().filter(rec)
+    assert "SECRETTOKEN" not in str(rec.args) and "/netmon/feed/abuse/<redacted>/high" in rec.args
+
+
+def test_ca_certificate_shown_only_when_it_is_a_certificate(seeded, tmp_path, monkeypatch):
+    import base64
+    der = b"not really der but fine for a fingerprint"
+    pem = "-----BEGIN CERTIFICATE-----\n" + base64.b64encode(der).decode() + "\n-----END CERTIFICATE-----\n"
+    f = tmp_path / "ca.crt"
+    f.write_text(pem)
+    monkeypatch.setattr(V, "cfg", {"feed_ca_file": str(f)})      # _ca_pem reads only this key
+    got, fp = V._ca_pem()
+    assert got.startswith("-----BEGIN CERTIFICATE-----") and len(fp.split(":")) == 32
+    adm, _ = login("ab_admin")
+    assert adm.get("/netmon/abuse/ca.crt").text.startswith("-----BEGIN CERTIFICATE-----")
+    f.write_text(pem + "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n")   # a key copied by mistake
+    assert V._ca_pem() == ("", "") and adm.get("/netmon/abuse/ca.crt").status_code == 404

@@ -38,7 +38,7 @@ the forwarding path: if it stops, your traffic is unaffected.
   <img src="docs/dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 63%, with progress by category" width="880">
 </picture></a>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v1.84, as of 2026-12-16). 41 implemented features await verification on real traffic; 10 are not yet fully implemented; 21 future-release items are not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v1.85, as of 2026-12-16). 41 implemented features await verification on real traffic; 10 are not yet fully implemented; 21 future-release items are not counted.
 
 Vendors: **1 of 24** verified on real hardware; 20 vendor parsers and 3 generic profiles pass synthetic tests only.
 
