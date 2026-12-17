@@ -3,6 +3,19 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.79 — 2026-12-17
+
+### Fixed
+- **Flow map panels no longer cover the map.** On the wall-sized world traffic flow map, the totals and top-countries
+  panels sat on top of the map (over North America and Russia). They now sit in a column beside the map on wide tiles
+  and in a strip below it on tall or narrow ones, the map is fitted into the remaining space, and the panels are
+  more compact (six top countries; countries, remote addresses and blocked events on one row).
+- **Flow map tile on narrow screens** (under 1100 px wide) no longer overlaps the tiles below it: it had a minimum
+  height of 70 % of the screen that its grid row did not reserve; it now spans four rows.
+
+### Documentation
+- docs/maps.md explains what the "Blocked" count is: logged firewall drops, not a list of attackers.
+
 ## v1.78 — 2026-12-17
 
 ### Added

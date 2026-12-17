@@ -17,7 +17,13 @@
   country labels with volumes, a totals panel, a top-countries panel and, when firewall logs are connected, blocked
   sources drawn as grey particles that stop at the site. Every layer can be switched off in the tile's settings.
   Colours and accuracy are the same as on the world map above; arcs are aggregated communication, not live paths.
-  The animation stops for viewers who ask for reduced motion.
+  The animation stops for viewers who ask for reduced motion. The totals and top-countries panels sit beside the map
+  on wide tiles and below it on tall or narrow ones, and the map is fitted into the rest, so no panel covers a country.
+- **What "blocked" means:** the count of inbound events the firewall logged with action *block* or *reject*
+  (OPNsense filterlog). pf logs the rule that decided a packet's fate, so a logged block is a packet the firewall
+  actually dropped. It is not a list of attackers: an address can be blocked on one port while it reaches a service you
+  publish on another (pass rules are usually not logged), and stray packets from servers you talk to (late replies
+  after a connection closed) are blocked too.
 - **Editing:** Wallboards → Edit opens a visual editor: add tiles from the palette (click or drag), drag tiles to move
   them, drag a corner to resize, and set each tile's title, size (1–12 columns, 1–8 rows), time range, firewall and
   options. The preview is the target screen (16:9, 21:9, 16:10, 4:3 or portrait) scaled down.
