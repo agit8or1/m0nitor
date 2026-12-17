@@ -3,6 +3,12 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.81 — 2026-12-17
+
+### Changed
+- The sign-in page no longer shows "Network monitoring for <firewall name>", so the firewall's name is not shown
+  to anyone who is not signed in.
+
 ## v1.80 — 2026-12-17
 
 ### Added
