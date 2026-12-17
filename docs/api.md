@@ -1,11 +1,13 @@
 # HTTP API and storage
 
-All endpoints need a session (cookie from `/login`); state-changing requests need the CSRF token. Responses are JSON.
+All endpoints except `/netmon/healthz` and the abuse-list feed need a session (cookie from `/login`); state-changing requests need the CSRF token. Responses are JSON.
 Scope parameters (most GET endpoints): `site`, `range` (15m…30d) or `from`/`to`, `cc`, `host`, `asn`, `port`, `rip`.
 
 | Method | Path | Purpose |
 |---|---|---|
 | GET | /netmon/healthz | liveness (no auth) |
+| GET | /netmon/feed/abuse/{token} | abuse list as plain text for firewall aliases; no session, the secret token is the credential (404 when wrong or revoked) — [abuse-list.md](abuse-list.md) |
+| GET | /netmon/abuse/export.csv, /abuse/export.txt | abuse list export (viewer; limited to the user's firewalls) |
 | GET | /auth/verify | session check used by Caddy forward_auth for the Akvorado console |
 | GET | /netmon/api/overview, /api/live | overview tiles, live bandwidth/freshness |
 | GET | /netmon/api/servers, /api/server | per-server bandwidth (incl. NAT attribution) |

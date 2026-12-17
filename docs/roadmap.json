@@ -1752,6 +1752,22 @@
    "note": "Scripts are unit-tested and the baselines were measured locally (coverage 70.5 %, 167 complex functions, 63 mypy errors); the workflows have not yet run in CI."
   },
   {
+   "id": "sec.abuse-list",
+   "category": "security",
+   "title": "Abuse list: repeated blocked scanners and attackers from findings, with dated reasons, review, export and a firewall feed",
+   "kind": "feature",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_abuse.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.80",
+   "docs": "docs/abuse-list.md",
+   "note": "Unit and web tests; a dry run on a production database copy (read-only ClickHouse) listed about 10,600 addresses and held back about 1,200 in under 5 s. The OPNsense URL Table alias has not been tested against the feed yet."
+  },
+  {
    "id": "sec.review",
    "category": "security",
    "title": "Independent security review",

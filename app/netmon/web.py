@@ -1713,6 +1713,8 @@ def start():
         ProbeRunner(cfg, db_connect).start()   # WAN / VPN quality probes an admin added (none by default)
         from .views import warm_loop
         supervise("cache-warm", warm_loop)
+        from .abuse import loop as abuse_loop
+        supervise("abuse-list", abuse_loop, cfg, db_connect, ch)   # collects the abuse list (Security -> Abuse list)
         from .zeek import ZEEK_DIR, ZeekIngest
         if os.path.isdir(ZEEK_DIR):   # optional sensor: only when its log directory is mounted
             ZeekIngest(cfg, cfg["clickhouse_url"]).start()
@@ -1736,6 +1738,7 @@ from . import apps_views  # noqa: E402,F401  (Internal devices -> Applications)
 from . import quality_views  # noqa: E402,F401  (Settings -> Status -> WAN / VPN quality)
 from . import search_views  # noqa: E402,F401  (Investigate -> Search)
 from . import dtest_views  # noqa: E402,F401  (Investigate -> Test detections)
+from . import abuse_views  # noqa: E402,F401  (Security -> Abuse list)
 
 
 @app.get("/netmon/investigate")

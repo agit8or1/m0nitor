@@ -3,6 +3,27 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.80 — 2026-12-17
+
+### Added
+- **Abuse list** (Security → Abuse list): external addresses that repeatedly probed or attacked your networks,
+  collected every 15 minutes from two sources: inbound new-connection attempts the firewall blocked on the WAN
+  (default ≥ 20 attempts or ≥ 3 ports in 24 h) and attackers named in blocked-scanning, inbound IDS and failed-login
+  findings (not when the finding's incident was resolved as false positive or expected). Each entry records when it
+  was added, its first and last bad activity, and a dated list of reasons (one per day of scanning with attempts,
+  ports, window and threshold; one per finding with its id, rule and title). Addresses that also exchange normal
+  traffic with your network are held back instead of listed, unless an IDS or failed-login finding names them.
+  Entries expire 30 days after the last bad activity. Thresholds, sources, expiry and interval are admin settings.
+- Review views (listed, held back, excluded, all) with search; CSV and plain-text export; overrides (*never list* an
+  address or range, *list anyway*) and removal for analysts with access to every firewall, all audit-logged.
+- **Feed for firewalls:** an admin creates a secret URL (shown once; only its SHA-256 hash is stored) that returns the
+  listed addresses as plain text for an OPNsense *URL Table (IPs)* alias. m0nitor itself changes no firewall.
+  docs/abuse-list.md explains the rules and the OPNsense setup.
+
+### Security
+- The feed is the only new endpoint without a session: a wrong or revoked token returns 404, the token is compared in
+  constant time, and it is redacted from the access log. CSV export neutralises spreadsheet formulas.
+
 ## v1.79 — 2026-12-17
 
 ### Fixed

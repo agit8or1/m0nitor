@@ -35,7 +35,8 @@ SETTINGS_TABS = [("Health", "/netmon/settings", "Status", False), ("Coverage", "
                  ("My account", "/netmon/account", "Access", False), ("Users & 2FA", "/netmon/users", "Access", True),
                  ("Audit log", "/netmon/audit", "Access", True)]
 SECURITY_TABS = [("Findings", "/netmon/security"), ("Firewall events", "/netmon/firewall"), ("IDS alerts", "/netmon/ids"),
-                 ("Threat intel", "/netmon/threat-intel"), ("Block requests", "/netmon/blocks"), ("Suppressions", "/netmon/exceptions")]
+                 ("Threat intel", "/netmon/threat-intel"), ("Abuse list", "/netmon/abuse"), ("Block requests", "/netmon/blocks"),
+                 ("Suppressions", "/netmon/exceptions")]
 
 
 # ---- OPNsense setup tips (menu paths verified on 26.7.7 where marked) ----------------------------------

@@ -31,14 +31,14 @@ the forwarding path: if it stops, your traffic is unaffected.
 
 <!-- dev-status:start -->
 <!-- Generated from docs/roadmap.json by scripts/dev_status.py. Do not edit by hand. -->
-<a href="docs/roadmap-methodology.md"><img src="docs/badges/development.svg" alt="Development completion: 95%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/testing.svg" alt="Testing & validation: 79%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/readiness.svg" alt="Production readiness: 64%"></a>
+<a href="docs/roadmap-methodology.md"><img src="docs/badges/development.svg" alt="Development completion: 95%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/testing.svg" alt="Testing & validation: 79%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/readiness.svg" alt="Production readiness: 63%"></a>
 
 <a href="docs/ROADMAP.md"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/dev-status-dark.svg">
-  <img src="docs/dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 64%, with progress by category" width="880">
+  <img src="docs/dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 63%, with progress by category" width="880">
 </picture></a>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 64%** — 139 current-release features (v1.79, as of 2026-12-16). 40 implemented features await verification on real traffic; 10 are not yet fully implemented; 21 future-release items are not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v1.80, as of 2026-12-16). 41 implemented features await verification on real traffic; 10 are not yet fully implemented; 21 future-release items are not counted.
 
 Vendors: **1 of 24** verified on real hardware; 20 vendor parsers and 3 generic profiles pass synthetic tests only.
 
@@ -76,6 +76,10 @@ Vendors: **1 of 24** verified on real hardware; 20 vendor parsers and 3 generic 
   cannot answer yet and the exporter setting to check. → [NAT attribution](docs/nat-attribution.md), [field validation](docs/field-validation.md)
 - **Threat intelligence** — IDS findings citing exploited CVEs (CISA KEV, EPSS) are marked; server software is matched
   against current CVEs. → [Threat intel](docs/threat-intel.md)
+- **Abuse list** — external addresses that repeatedly probed or attacked you (blocked scans above a threshold, IDS and
+  failed-login findings), each with when it was added and dated reasons; addresses that also have normal two-way
+  traffic are held back. Review, CSV export, and a token-protected plain-text feed for firewall aliases.
+  → [Abuse list](docs/abuse-list.md)
 - **Optional, off by default** — approval-gated blocking through netmon's own firewall alias (an admin confirms each block; this is not two-person
   approval), auto-response into a second alias (it can create its own aliases and block rules) with a dry-run
   mode, preview-first AI analysis with pseudonymized evidence, and notifications (email, SMS, webhook, Slack, Teams,
@@ -207,7 +211,7 @@ installation needs. See [hardware sizing](docs/hardware-sizing.md), [capacity pl
 |---|---|
 | [Demo](docs/demo.md) · [Install, upgrade, backup, rollback](docs/install.md) · [Configuration](docs/configuration.md) | getting started |
 | [Devices](docs/devices.md) · [Vendor compatibility](docs/vendor-compatibility.md) · [Protocols per vendor](docs/vendors.md) · [OPNsense / pfSense setup](docs/opnsense-setup.md) · [Blocking](docs/BLOCKING.md) · [Firewall API permissions](docs/opnsense-permissions.md) · [GeoIP](docs/geoip.md) | device side |
-| [Investigation](docs/investigation.md) · [Maps](docs/maps.md) · [Findings and alerting](docs/alerting.md) · [NAT attribution](docs/nat-attribution.md) · [Threat intel](docs/threat-intel.md) | using m0nitor |
+| [Investigation](docs/investigation.md) · [Maps](docs/maps.md) · [Findings and alerting](docs/alerting.md) · [NAT attribution](docs/nat-attribution.md) · [Threat intel](docs/threat-intel.md) · [Abuse list](docs/abuse-list.md) | using m0nitor |
 | [Hardware sizing](docs/hardware-sizing.md) · [Capacity planning](docs/capacity-planning.md) · [Firewall resource requirements](docs/firewall-resource-requirements.md) · [Benchmarks](docs/performance-benchmarks.md) | sizing |
 | [Architecture](docs/architecture.md) · [API and storage](docs/api.md) · [Security and privacy](docs/privacy-hardening.md) | internals |
 | [Engineering standards](docs/ENGINEERING_STANDARDS.md) · [Testing and quality metrics](docs/TESTING.md) · [Automated checks](docs/security-scanning.md) · [Release checklist](docs/RELEASE_CHECKLIST.md) | engineering |

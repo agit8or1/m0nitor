@@ -1,0 +1,357 @@
+"""Security → Abuse list: the addresses netmon/abuse.py collected, with their evidence, overrides, export and the
+token-protected plain-text feed for firewalls. Viewing and export: viewer (limited to the user's firewalls).
+Overrides and removal: analyst with access to every firewall (they change the shared list). Settings and the feed
+token: admin."""
+import csv
+import io
+import json
+import logging
+import re
+import time
+from urllib.parse import quote
+
+from fastapi import Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
+
+from . import abuse as A
+from . import access
+from .admin import SECURITY_TABS, tabs
+from .core import audit, set_state
+from .ux import fmt_local
+from .views import blocks
+from .web import ROLES, app, cfg, ch, notifier, check_csrf, conn, csrf_field, e, need, need_all_sites, page, site_name, user_of
+
+PATH = "/netmon/abuse"
+STATES = {"listed": ("Listed", "s-critical"), "held_back": ("Held back", "s-warning"), "excluded": ("Excluded", "s-muted")}
+PAGE_SIZE = 200
+_feed_cache = {"t": 0.0, "body": ""}
+FEED_PREFIX = "/netmon/feed/abuse/"
+_TOKEN_IN_PATH = re.compile(re.escape(FEED_PREFIX) + r"[^?\s\"]*")
+
+
+class _RedactFeedToken(logging.Filter):
+    """The feed URL carries its token: keep it out of the access log (uvicorn logs every request path)."""
+
+    def filter(self, record):
+        if isinstance(record.args, tuple):
+            record.args = tuple(_TOKEN_IN_PATH.sub(FEED_PREFIX + "<redacted>", a) if isinstance(a, str) else a for a in record.args)
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(_RedactFeedToken())
+
+def _cc(ip):
+    try:
+        return blocks().geo.cc(ip) or ""
+    except Exception:
+        return ""
+
+
+def _rows(req, state="listed", q=""):
+    rows = A.entries(conn, None if access.allowed() is None else sorted(access.allowed()))
+    if state != "all":
+        rows = [r for r in rows if r["state"] == state]
+    if q:
+        rows = [r for r in rows if q in r["address"]]
+    return rows
+
+
+def _utc(ts):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ts))
+
+
+def evidence_lines(r) -> list:
+    """(timestamp, reason) per evidence entry, newest first."""
+    return [(x["ts"], x["why"]) for x in reversed(json.loads(r["evidence"] or "[]")) if x.get("why")]
+
+
+def _why_html(r):
+    lines = evidence_lines(r)
+    links = {int(i) for i in json.loads(r["findings"])}
+    items = "".join(f"<li><span class='mono'>{e(fmt_local(ts))}</span> {e(why)}</li>" for ts, why in lines)
+    finds = " ".join(f"<a href='/netmon/alert/{i}'>#{i}</a>" for i in sorted(links))
+    held = "<div class='warnline'>Held back: also exchanges normal traffic with your network.</div>" if r["state"] == "held_back" else ""
+    if not lines:
+        return held
+    head = e(lines[0][1]) if len(lines[0][1]) < 90 else e(lines[0][1][:88]) + "…"
+    return (f"{held}<details><summary>{head} ({len(lines)})</summary><ul class='plain'>{items}</ul>"
+            + (f"<div>Findings: {finds}</div>" if finds else "") + "</details>")
+
+
+def _row_html(r, can_edit, csrf):
+    label, cls = STATES[r["state"]]
+    acts = ""
+    if can_edit:
+        acts = (f"<form method=post action='{PATH}/override' class='inline'>{csrf}<input type=hidden name=target value='{e(r['address'])}'>"
+                + ("<input type=hidden name=action value='include'><button class='link'>List anyway</button>" if r["state"] == "held_back" else
+                   "<input type=hidden name=action value='exclude'><button class='link'>Exclude</button>" if r["state"] == "listed" else "")
+                + f"</form> <form method=post action='{PATH}/remove' class='inline'>{csrf}<input type=hidden name=address value='{e(r['address'])}'>"
+                  "<button class='link' title='Delete the record; it comes back if the address is seen again'>Remove</button></form>")
+    return (f"<tr><td class='mono'>{e(r['address'])}</td><td>{e(_cc(r['address']))}</td><td><span class='sev {cls}'>{label}</span></td>"
+            f"<td class='small'>{_why_html(r)}</td><td class='num'>{r['attempts']:,}</td><td class='num'>{r['ports']:,}</td>"
+            f"<td class='small'>{e(fmt_local(r['added_at']))}</td><td class='small'>{e(fmt_local(r['first_seen']))}</td><td class='small'>{e(fmt_local(r['last_seen']))}</td>"
+            f"<td class='small'>{e(site_name(r['site']))}</td><td class='small'>{acts}</td></tr>")
+
+
+def _table(rows, can_edit, csrf, offset):
+    shown = rows[offset:offset + PAGE_SIZE]
+    if not shown:
+        return "<p class='muted'>No addresses in this view.</p>"
+    head = ("<tr><th>Address</th><th>Country</th><th>State</th><th>Why</th><th class='num' title='blocked new-connection attempts in the last "
+            "collection window'>Attempts</th><th class='num'>Ports</th><th title='when netmon put the address on the list'>Added</th><th>First activity</th>"
+            "<th>Last activity</th><th>Firewall</th><th></th></tr>")
+    return f"<div class='wrap'><table class='tbl'>{head}{''.join(_row_html(r, can_edit, csrf) for r in shown)}</table></div>"
+
+
+def _status_html():
+    st, s = A.status(conn), A.settings(conn)
+    if not s["enabled"]:
+        return "<p class='muted small'>Collection is switched off (settings below).</p>"
+    if not st:
+        return "<p class='muted small'>The first collection pass has not run yet.</p>"
+    if not st.get("ok"):
+        return f"<p class='warnline small'>Last pass {e(fmt_local(st.get('at')))} failed: {e(st.get('error', ''))}</p>"
+    return (f"<p class='muted small'>Last pass {e(fmt_local(st['at']))} ({st['seconds']} s): {st['scans']:,} scanning sources "
+            f"({st['held_back']:,} held back), {st['findings']:,} from findings, {st['expired']:,} expired.</p>")
+
+
+def _settings_card(req, csrf):
+    s = A.settings(conn)
+    chk = lambda k: "checked" if s[k] else ""  # noqa: E731
+    num = lambda k, label: f"<label>{label}<input type=number name={k} value='{s[k]}' min={A.LIMITS[k][0]} max={A.LIMITS[k][1]}></label>"  # noqa: E731
+    return f"""<section class="card"><div class="card-h"><h2>Collection settings</h2></div>
+<form method=post action="{PATH}/settings" class="stackform">{csrf}
+<label class=check><input type=checkbox name=enabled value=1 {chk('enabled')}> Collect</label>
+<label class=check><input type=checkbox name=scans value=1 {chk('scans')}> Repeated blocked scans</label>
+<label class=check><input type=checkbox name=findings value=1 {chk('findings')}> Security findings (blocked scanning, inbound IDS alerts, failed logins)</label>
+<div class="grid2 even">{num('min_attempts', 'Minimum blocked attempts')}{num('min_ports', 'or minimum distinct ports')}
+{num('window_hours', 'in a window of (hours)')}{num('expiry_days', 'Expire after (days without activity)')}
+{num('interval_minutes', 'Collect every (minutes)')}</div>
+<button>Save</button></form>
+<form method=post action="{PATH}/run" class="inline">{csrf}<button>Run a pass now</button></form></section>"""
+
+
+def _feed_card(req, csrf, token=None):
+    info = A.feed_info(conn)
+    last, _ = A.get_state(conn, "abuse:feed:last", {})
+    base = notifier.base.rstrip("/")   # this monitor's public https address (as in alert links), not the internal one
+    if token:
+        body = (f"<div class='banner'>Copy this feed URL now; it is shown only once. <code class='key'>{e(base)}{FEED_PREFIX}{e(token)}</code></div>"
+                "<p class='small'>OPNsense: Firewall → Aliases → add an alias of type <b>URL Table (IPs)</b> with this URL and a refresh "
+                "interval, then use the alias in a block rule on the WAN interface. The firewall must trust this server's certificate.</p>")
+    elif info.get("hash"):
+        body = (f"<p>Feed active since {e(fmt_local(info.get('created_at')))} (created by {e(info.get('created_by', ''))}). "
+                f"Last pulled: {e(fmt_local(last.get('at')) if last else 'never')}{(' from ' + e(last.get('ip', ''))) if last else ''}.</p>")
+    else:
+        body = "<p class='muted'>No feed. Create one to let firewalls pull the listed addresses as plain text.</p>"
+    acts = f"<form method=post action='{PATH}/feed' class='inline'>{csrf}<button>{'Replace the token' if info.get('hash') else 'Create feed URL'}</button></form>"
+    if info.get("hash"):
+        acts += f" <form method=post action='{PATH}/feed/revoke' class='inline'>{csrf}<button class='danger'>Revoke</button></form>"
+    return f"""<section class="card"><div class="card-h"><h2>Feed for firewalls</h2></div>{body}{acts}
+<p class="note">The feed lists every listed address across all firewalls, one per line, and needs only the URL: anyone who has
+it can read the list. Replace the token if the URL leaks. Nothing is pushed to a firewall by netmon.</p></section>"""
+
+
+def _overrides_card(can_edit, csrf):
+    ov = A.overrides(conn)
+    rows = "".join(f"<tr><td class='mono'>{e(t)}</td><td>{'Never list' if o['action'] == 'exclude' else 'List anyway'}</td><td class='small'>{e(o['note'])}</td>"
+                   f"<td class='small'>{e(o['created_by'])} · {e(fmt_local(o['created_at']))}</td><td>"
+                   + (f"<form method=post action='{PATH}/override/delete' class='inline'>{csrf}<input type=hidden name=target value='{e(t)}'><button class='link'>Delete</button></form>" if can_edit else "")
+                   + "</td></tr>" for t, o in ov.items())
+    add = (f"""<form method=post action="{PATH}/override" class="row">{csrf}<input name=target placeholder="address or range, e.g. 198.51.100.0/24" required>
+<select name=action><option value=exclude>Never list</option><option value=include>List anyway</option></select>
+<input name=note placeholder="reason" maxlength=200><button>Add</button></form>""" if can_edit else "")
+    table = f"<div class='wrap'><table class='tbl'><tr><th>Address or range</th><th>Override</th><th>Reason</th><th>By</th><th></th></tr>{rows}</table></div>" if ov else "<p class='muted small'>No overrides.</p>"
+    return f"<section class='card'><div class='card-h'><h2>Overrides</h2></div>{table}{add}</section>"
+
+
+def _pager(n, state, q, offset):
+    if n <= PAGE_SIZE:
+        return ""
+    nxt = offset + PAGE_SIZE
+    prev = f"<a href='{PATH}?state={state}&q={quote(q)}&offset={max(0, offset - PAGE_SIZE)}'>← Previous</a> " if offset else ""
+    more = f"<a href='{PATH}?state={state}&q={quote(q)}&offset={nxt}'>Next →</a>" if nxt < n else ""
+    return f"<p class='small'>Showing {offset + 1:,}–{min(nxt, n):,} of {n:,}. {prev}{more}</p>"
+
+
+def _toolbar(all_rows, state, q):
+    counts = {k: sum(1 for x in all_rows if x["state"] == k) for k in STATES}
+    seg = "".join(f"<a href='{PATH}?state={k}' class='{'on' if k == state else ''}'>{label} ({counts.get(k, len(all_rows)):,})</a>"
+                  for k, label in (("listed", "Listed"), ("held_back", "Held back"), ("excluded", "Excluded"), ("all", "All")))
+    return (f"<div class='toolbar'><div class='seg links'>{seg}</div><form method=get action='{PATH}' class='row'>"
+            f"<input type=hidden name=state value='{e(state)}'><input name=q value='{e(q)}' placeholder='Find an address'><button>Find</button></form></div>")
+
+
+INTRO = ("<p>External addresses that repeatedly probed or attacked your networks: inbound connection attempts the firewall "
+         "blocked (above the thresholds below) and attackers named in security findings. Addresses that also exchange normal "
+         "traffic with your network are <b>held back</b>, not listed: they are often users of a service you publish or servers "
+         "you talk to. Evidence, not proof: addresses are shared and reassigned, so entries expire.</p>")
+
+
+def _page(req, state="listed", q="", offset=0, token=None, msg=""):
+    _, r = user_of(req)
+    full = not access.restricted()
+    can_edit, is_admin = full and ROLES[r] >= ROLES["analyst"], full and ROLES[r] >= ROLES["admin"]
+    csrf = csrf_field(req)
+    all_rows = _rows(req, "all")
+    rows = [x for x in all_rows if (state == "all" or x["state"] == state) and (not q or q in x["address"])]
+    body = (tabs(SECURITY_TABS, PATH) + (f"<div class='banner'>{e(msg)}</div>" if msg else "")
+            + f"<section class='card'><div class='card-h'><h2>Abuse list</h2><span class='small'><a href='{PATH}/export.csv?state={state}'>CSV</a> · "
+              f"<a href='{PATH}/export.txt'>Plain text (listed)</a></span></div>{INTRO}{_status_html()}"
+            + _toolbar(all_rows, state, q) + _table(rows, can_edit, csrf, offset) + _pager(len(rows), state, q, offset) + "</section>"
+            + _overrides_card(can_edit, csrf)
+            + (_feed_card(req, csrf, token) + _settings_card(req, csrf) if is_admin else ""))
+    return page(req, "Security · Abuse list", body, "/netmon/security", scoped=False)
+
+
+@app.get(PATH, response_class=HTMLResponse)
+def abuse_page(req: Request, state: str = "listed", q: str = "", offset: int = 0, msg: str = ""):
+    need(req, "viewer")
+    if state not in (*STATES, "all"):
+        state = "listed"
+    return _page(req, state, q.strip()[:64], max(0, offset), msg=msg[:200])
+
+
+def _back(msg):
+    return RedirectResponse(f"{PATH}?msg={quote(msg)}", 303)
+
+
+@app.post(PATH + "/override")
+def abuse_override(req: Request, target: str = Form(...), action: str = Form(...), note: str = Form(""), csrf: str = Form("")):
+    u = need_all_sites(req, "analyst", "The abuse list")
+    check_csrf(req, csrf)
+    if action not in ("exclude", "include"):
+        raise HTTPException(400)
+    try:
+        t = A.normalize_target(target)
+    except ValueError:
+        return _back("Not an address or range.")
+    if action == "include" and "/" in t:
+        return _back("'List anyway' takes a single address.")
+    conn.execute("INSERT INTO abuse_overrides(target, action, note, created_by, created_at) VALUES (?,?,?,?,?) ON CONFLICT(target) "
+                 "DO UPDATE SET action=excluded.action, note=excluded.note, created_by=excluded.created_by, created_at=excluded.created_at",
+                 (t, action, note.strip()[:200], u, time.time()))
+    conn.commit()
+    audit(conn, u, "abuse_override", {"target": t, "action": action, "note": note[:200]})
+    _feed_cache["t"] = 0
+    return _back(f"{t}: {'never listed' if action == 'exclude' else 'listed anyway'}.")
+
+
+@app.post(PATH + "/override/delete")
+def abuse_override_delete(req: Request, target: str = Form(...), csrf: str = Form("")):
+    u = need_all_sites(req, "analyst", "The abuse list")
+    check_csrf(req, csrf)
+    conn.execute("DELETE FROM abuse_overrides WHERE target=?", (target,))
+    conn.commit()
+    audit(conn, u, "abuse_override_deleted", {"target": target})
+    _feed_cache["t"] = 0
+    return _back(f"Override for {target} deleted.")
+
+
+@app.post(PATH + "/remove")
+def abuse_remove(req: Request, address: str = Form(...), csrf: str = Form("")):
+    u = need_all_sites(req, "analyst", "The abuse list")
+    check_csrf(req, csrf)
+    n = conn.execute("DELETE FROM abuse_ips WHERE address=?", (address,)).rowcount
+    conn.commit()
+    audit(conn, u, "abuse_removed", {"address": address, "rows": n})
+    _feed_cache["t"] = 0
+    return _back(f"{address} removed; it returns if it is seen again. Use Exclude to keep it off the list.")
+
+
+@app.post(PATH + "/settings")
+async def abuse_settings(req: Request):
+    u = need_all_sites(req, "admin", "The abuse list")
+    form = await req.form()
+    check_csrf(req, form.get("csrf", ""))
+    vals = {k: form.get(k) == "1" for k in ("enabled", "scans", "findings")}
+    vals.update({k: form.get(k) for k in A.LIMITS})
+    try:
+        s = A.save_settings(conn, vals, u)
+    except ValueError:
+        return _back("Numbers only.")
+    audit(conn, u, "abuse_settings", s)
+    return _back("Settings saved; they apply from the next pass.")
+
+
+@app.post(PATH + "/run")
+def abuse_run(req: Request, csrf: str = Form("")):
+    u = need_all_sites(req, "admin", "The abuse list")
+    check_csrf(req, csrf)
+    t0 = time.time()
+    try:
+        res = A.collect(conn, ch, cfg)
+        set_state(conn, A.STATUS, {"ok": True, "at": t0, "seconds": round(time.time() - t0, 1), **res})
+    except Exception as ex:
+        conn.rollback()
+        set_state(conn, A.STATUS, {"ok": False, "at": t0, "error": str(ex)[:300]})
+    audit(conn, u, "abuse_run", {})
+    _feed_cache["t"] = 0
+    return _back("Collection pass finished.")
+
+
+@app.post(PATH + "/feed", response_class=HTMLResponse)
+def abuse_feed_create(req: Request, csrf: str = Form("")):
+    u = need_all_sites(req, "admin", "The abuse feed")
+    check_csrf(req, csrf)
+    token = A.new_feed_token(conn, u)
+    audit(conn, u, "abuse_feed_token", {"action": "created"})
+    return _page(req, token=token)          # shown once, in this response only (never in a URL or redirect)
+
+
+@app.post(PATH + "/feed/revoke")
+def abuse_feed_revoke(req: Request, csrf: str = Form("")):
+    u = need_all_sites(req, "admin", "The abuse feed")
+    check_csrf(req, csrf)
+    A.revoke_feed(conn, u)
+    audit(conn, u, "abuse_feed_token", {"action": "revoked"})
+    return _back("Feed revoked: the old URL no longer works.")
+
+
+def _export_rows(req, state):
+    need(req, "viewer")
+    return _rows(req, state if state in (*STATES, "all") else "listed")
+
+
+def _csv_cell(v):
+    s = str(v)
+    return "'" + s if s[:1] in ("=", "+", "-", "@") else s      # no formula injection in spreadsheet apps
+
+
+@app.get(PATH + "/export.csv")
+def abuse_export_csv(req: Request, state: str = "listed"):
+    rows = _export_rows(req, state)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["address", "country", "state", "added_at", "first_activity", "last_activity", "reasons", "why", "attempts", "ports",
+                "sample_ports", "peak_attempts", "firewall", "findings"])
+    for r in rows:
+        why = " | ".join(f"{_utc(ts)} {text}" for ts, text in evidence_lines(r))
+        w.writerow([_csv_cell(x) for x in (r["address"], _cc(r["address"]), r["state"], _utc(r["added_at"]), _utc(r["first_seen"]),
+                                           _utc(r["last_seen"]), " ".join(json.loads(r["reasons"])), why, r["attempts"], r["ports"],
+                                           " ".join(str(p) for p in json.loads(r["sample_ports"])), r["peak_attempts"], r["site"],
+                                           " ".join(str(i) for i in json.loads(r["findings"])))])
+    return Response(buf.getvalue(), media_type="text/csv", headers={"Content-Disposition": "attachment; filename=abuse-list.csv",
+                                                                     "Cache-Control": "no-store"})
+
+
+@app.get(PATH + "/export.txt")
+def abuse_export_txt(req: Request):
+    need(req, "viewer")
+    addrs = A.listed_addresses(conn, None if access.allowed() is None else sorted(access.allowed()))
+    return PlainTextResponse("\n".join(addrs) + ("\n" if addrs else ""), headers={"Content-Disposition": "attachment; filename=abuse-list.txt",
+                                                                                    "Cache-Control": "no-store"})
+
+
+@app.get(FEED_PREFIX + "{token}")
+def abuse_feed(req: Request, token: str):
+    """Plain-text feed for firewalls (no session; the URL's token is the credential). Every firewall's listed addresses."""
+    if not A.feed_ok(conn, token):
+        raise HTTPException(404)
+    now = time.time()
+    if now - _feed_cache["t"] > 60:
+        addrs = A.listed_addresses(conn)
+        _feed_cache.update(t=now, body="\n".join(addrs) + ("\n" if addrs else ""))
+    set_state(conn, "abuse:feed:last", {"at": now, "ip": req.headers.get("x-forwarded-for", "").split(",")[0].strip()
+                                        or (req.client.host if req.client else "")})
+    return PlainTextResponse(_feed_cache["body"], headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
