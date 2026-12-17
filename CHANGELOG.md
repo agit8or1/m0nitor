@@ -3,6 +3,14 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.84 — 2026-12-17
+
+### Added
+- **Abuse list: who added each address.** The *Added* column (and the CSV's new `added_by` column) says
+  *<product> (automatic)* when this app's own detection put the address on the list (blocked scans, inbound IDS
+  alerts of any severity, failed logins) and *<user> (manual)* when someone listed it with *List anyway*. The feed
+  and plain-text export are unchanged (one address per line).
+
 ## v1.83 — 2026-12-17
 
 ### Added

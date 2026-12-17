@@ -19,7 +19,7 @@ from .admin import SECURITY_TABS, tabs
 from .core import audit, set_state
 from .ux import fmt_local
 from .views import blocks
-from .web import ROLES, app, cfg, ch, notifier, check_csrf, conn, csrf_field, e, need, need_all_sites, page, site_name, user_of
+from .web import BRAND, ROLES, app, cfg, ch, notifier, check_csrf, conn, csrf_field, e, need, need_all_sites, page, site_name, user_of
 
 PATH = "/netmon/abuse"
 STATES = {"listed": ("Listed", "s-critical"), "held_back": ("Held back", "s-warning"), "excluded": ("Excluded", "s-muted")}
@@ -80,6 +80,11 @@ def _why_html(r):
             + (f"<div>Findings: {finds}</div>" if finds else "") + "</details>")
 
 
+def source(r) -> str:
+    """'netmon (automatic)' when this app's own detection added the address, 'alice (manual)' for a user's override."""
+    return f"{r['added_by']} (manual)" if r.get("added_by") else f"{BRAND} (automatic)"
+
+
 def _row_html(r, can_edit, csrf):
     label, cls = STATES[r["state"]]
     acts = ""
@@ -91,7 +96,7 @@ def _row_html(r, can_edit, csrf):
                   "<button class='link' title='Delete the record; it comes back if the address is seen again'>Remove</button></form>")
     return (f"<tr><td class='mono'>{e(r['address'])}</td><td>{e(_cc(r['address']))}</td><td><span class='sev {cls}'>{label}</span></td>"
             f"<td class='small'>{_why_html(r)}</td><td class='num'>{r['attempts']:,}</td><td class='num'>{r['ports']:,}</td>"
-            f"<td class='small'>{e(fmt_local(r['added_at']))}</td><td class='small'>{e(fmt_local(r['first_seen']))}</td><td class='small'>{e(fmt_local(r['last_seen']))}</td>"
+            f"<td class='small'>{e(fmt_local(r['added_at']))}<br><span class='muted'>by {e(source(r))}</span></td><td class='small'>{e(fmt_local(r['first_seen']))}</td><td class='small'>{e(fmt_local(r['last_seen']))}</td>"
             f"<td class='small'>{e(site_name(r['site']))}</td><td class='small'>{acts}</td></tr>")
 
 
@@ -100,7 +105,7 @@ def _table(rows, can_edit, csrf, offset):
     if not shown:
         return "<p class='muted'>No addresses in this view.</p>"
     head = ("<tr><th>Address</th><th>Country</th><th>State</th><th>Why</th><th class='num' title='blocked new-connection attempts in the last "
-            "collection window'>Attempts</th><th class='num'>Ports</th><th title='when netmon put the address on the list'>Added</th><th>First activity</th>"
+            "collection window'>Attempts</th><th class='num'>Ports</th><th title='when and by whom the address was put on the list'>Added</th><th>First activity</th>"
             "<th>Last activity</th><th>Firewall</th><th></th></tr>")
     return f"<div class='wrap'><table class='tbl'>{head}{''.join(_row_html(r, can_edit, csrf) for r in shown)}</table></div>"
 
@@ -198,7 +203,8 @@ def _toolbar(all_rows, state, q):
 INTRO = ("<p>External addresses that repeatedly probed or attacked your networks: inbound connection attempts the firewall "
          "blocked (above the thresholds below) and attackers named in security findings. Addresses that also exchange normal "
          "traffic with your network are <b>held back</b>, not listed: they are often users of a service you publish or servers "
-         "you talk to. Evidence, not proof: addresses are shared and reassigned, so entries expire.</p>")
+         "you talk to. Evidence, not proof: addresses are shared and reassigned, so entries expire. <i>Added</i> says who put each "
+         "address on the list: this app's own detection (automatic) or the user who listed it by hand.</p>")
 
 
 def _page(req, state="listed", q="", offset=0, token=None, msg=""):
@@ -352,11 +358,11 @@ def abuse_export_csv(req: Request, state: str = "listed"):
     rows = _export_rows(req, state)
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["address", "country", "state", "added_at", "first_activity", "last_activity", "reasons", "why", "attempts", "ports",
+    w.writerow(["address", "country", "state", "added_at", "added_by", "first_activity", "last_activity", "reasons", "why", "attempts", "ports",
                 "sample_ports", "peak_attempts", "firewall", "findings"])
     for r in rows:
         why = " | ".join(f"{_utc(ts)} {text}" for ts, text in evidence_lines(r))
-        w.writerow([_csv_cell(x) for x in (r["address"], _cc(r["address"]), r["state"], _utc(r["added_at"]), _utc(r["first_seen"]),
+        w.writerow([_csv_cell(x) for x in (r["address"], _cc(r["address"]), r["state"], _utc(r["added_at"]), source(r), _utc(r["first_seen"]),
                                            _utc(r["last_seen"]), " ".join(json.loads(r["reasons"])), why, r["attempts"], r["ports"],
                                            " ".join(str(p) for p in json.loads(r["sample_ports"])), r["peak_attempts"], r["site"],
                                            " ".join(str(i) for i in json.loads(r["findings"])))])
