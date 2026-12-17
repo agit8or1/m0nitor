@@ -801,6 +801,16 @@ class Detector:
                                         ["Retention too long for ingest rate", "Logs or images accumulating"]))
         return out
 
+    def _close_recovered(self, rule, site_id, now):
+        """Closes the site's open or acknowledged findings of a health rule once the check passes again, so a past
+        outage (a ClickHouse restart) does not stay on the overview as if it were still happening. Audit-logged."""
+        ids = [r[0] for r in self.conn.execute("SELECT id FROM alerts WHERE rule=? AND site=? AND status IN ('open', 'acked')",
+                                               (rule, site_id))]
+        if ids:
+            self.conn.executemany("UPDATE alerts SET status='closed', acked_by='system', acked_at=? WHERE id=?", [(now, i) for i in ids])
+            self.conn.commit()
+            audit(self.conn, "system", "alert_status", {"ids": ids, "status": "closed", "reason": f"{rule}: recovered"})
+
     def _health(self, rule, asset, title, alternatives):
         now = time.time()
         return dict(rule=rule, severity="high", confidence="high", asset=asset, subject=rule, title=title, site=self.site["id"],
@@ -936,6 +946,8 @@ class Detector:
             if err:     # filed under the firewall it is about, so only people who see that firewall see its errors
                 findings.append(self._health("detector_error", "monitor", "Detector errors: " + "; ".join(err)[:300],
                                              ["ClickHouse unavailable or schema changed after upgrade"]))
+            else:       # a clean run: an earlier error finding no longer describes the present (v1.83)
+                self._close_recovered("detector_error", site["id"], now)
             per_site[site["id"]] = round(days, 2)
         self.site = self.cfg.sites[0]
         new = sum(self.record(f, now) for f in findings)

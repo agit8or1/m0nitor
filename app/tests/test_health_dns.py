@@ -110,3 +110,25 @@ def test_label_score():
     assert dnsctx.label_score("www.example.com")[0] == 3
     L, H = dnsctx.label_score("x9q2kz7f0v1m3n8b4c6d5a2s7e1r0t9y.example.com")
     assert L >= 25 and H > 3.8
+
+
+def test_flow_explorer_check_reports_404_and_recovery(conn, monkeypatch):
+    """v1.83: Traefik lost its routes after Docker restarted and /visualize answered 404 for days unnoticed."""
+    class R:
+        def __init__(self, code):
+            self.status_code = code
+    codes = [404, 200]
+    monkeypatch.setattr(health.httpx, "get", lambda url, **kw: R(codes.pop(0)))
+    h = Health(FakeCfg(), None, conn, None)
+    bad = h.c_flow_explorer(health.settings(conn))[0]
+    assert bad["state"] == "fail" and bad["value"] == "HTTP 404" and "restart traefik" in bad["action"]
+    assert h.c_flow_explorer(health.settings(conn))[0]["state"] == "ok"
+    assert Health(FakeCfg(), None, conn, None, metrics_urls={}).c_flow_explorer({})[0]["state"] == "not_configured"   # demo
+
+
+def test_flow_explorer_unreachable_is_a_failure(conn, monkeypatch):
+    def boom(url, **kw):
+        raise OSError("connection refused")
+    monkeypatch.setattr(health.httpx, "get", boom)
+    c = Health(FakeCfg(), None, conn, None).c_flow_explorer({})[0]
+    assert c["state"] == "fail" and "connection refused" in c["evidence"]

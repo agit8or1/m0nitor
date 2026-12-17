@@ -133,6 +133,13 @@ def state_of(row, ov: dict) -> str:
     return "held_back" if row["two_way"] else "listed"
 
 
+def added_by(row, ov: dict) -> str:
+    """Who put the address on the list: '' = this app's own collection (blocked scans, its own findings), else the user
+    whose "list anyway" override keeps it there."""
+    o = ov.get(row["address"]) or {}
+    return o.get("created_by") or "" if o.get("action") == "include" else ""
+
+
 # ---- collection ----------------------------------------------------------------------------------------------------
 def scan_candidates(ch, site: dict, s: dict, ws: int, we: int) -> list:
     if not site.get("wan_if"):
@@ -303,7 +310,7 @@ def entries(conn, sites=None) -> list:
     ov = overrides(conn)
     rows = conn.execute("SELECT * FROM abuse_ips WHERE ? IS NULL OR site IN (SELECT value FROM json_each(?)) ORDER BY last_seen DESC",
                         (None if sites is None else 1, json.dumps(list(sites or []))))
-    return [{**dict(r), "state": state_of(r, ov)} for r in rows if _valid(r["address"])]
+    return [{**dict(r), "state": state_of(r, ov), "added_by": added_by(r, ov)} for r in rows if _valid(r["address"])]
 
 
 def _valid(addr: str) -> bool:

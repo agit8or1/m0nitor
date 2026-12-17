@@ -26,8 +26,11 @@ proof: addresses are shared and reassigned, so entries **expire 30 days** after 
 
 ## What each entry records
 
-- **Added**: when m0nitor put the address on the list. **First / last activity**: the earliest and latest bad
-  activity seen.
+- **Added**: when the address was put on the list and **by whom**: *m0nitor (automatic)* (shown with your configured
+  product name) when this app's own detection added it (blocked scans, inbound IDS alerts, failed logins), or
+  *<user> (manual)* when someone listed it with *List anyway*. The CSV has this as `added_by`. The feed and the
+  plain-text export stay one address per line, since firewalls read them as-is.
+  **First / last activity**: the earliest and latest bad activity seen.
 - **Why**, as a dated list (newest first), for example *"2026-12-17 09:14 firewall blocked 312 inbound connection
   attempts to 41 ports (e.g. 22, 23, 445, 3389) in 24 h; threshold 20 attempts or 3 ports"* or *"security finding
   #812 (ids_alert): IDS: ET SCAN … "*. One scan entry per day (the latest window of that day, with the day's peak

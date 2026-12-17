@@ -132,7 +132,8 @@ class Health:
         s = settings(self.conn)
         out = []
         for fn in (self.c_netflow, self.c_collector, self.c_syslog, self.c_suricata, self.c_clickhouse, self.c_storage,
-                   self.c_geoip, self.c_secrets, self.c_notifications, self.c_detector, self.c_snmp, self.c_clock, self.c_probes, self.c_optional, self.c_duplicates):
+                   self.c_geoip, self.c_secrets, self.c_notifications, self.c_detector, self.c_snmp, self.c_clock, self.c_probes, self.c_optional, self.c_duplicates,
+                   self.c_flow_explorer):
             try:
                 out += fn(s)
             except Exception as ex:
@@ -498,6 +499,26 @@ class Health:
             out.append(check(cid, "Optional", label, st, "awaiting setup" if not last else f"last event {_age(last)} · {int(r['n']):,} in 1 h",
                              last, action=action if st != "ok" else ""))
         return out
+
+    # Akvorado's console behind its Traefik router: Caddy sends /visualize there. Traefik learns its routes from the Docker
+    # socket; when Docker restarts, a running Traefik keeps the old socket, loses every route and answers 404 (v1.83).
+    EXPLORER_URL = "http://traefik:8081/api/v0/console/version"
+
+    def c_flow_explorer(self, s):
+        url = self.cfg.get("flow_explorer_check", None if self.metrics_urls == {} else self.EXPLORER_URL)
+        label = "Advanced flow explorer (/visualize)"
+        if not url:
+            return [check("explorer", "Monitor", label, "not_configured", "no flow explorer to check")]
+        try:
+            code = httpx.get(url, timeout=5, follow_redirects=False).status_code
+        except Exception as ex:
+            return [check("explorer", "Monitor", label, "fail", "unreachable", evidence=str(ex)[:200],
+                          action="Check the Akvorado containers: cd /opt/netmon/akvorado && sudo docker compose ps")]
+        if code == 200:
+            return [check("explorer", "Monitor", label, "ok", "reachable", time.time(), evidence=f"HTTP {code} from the console API")]
+        return [check("explorer", "Monitor", label, "fail", f"HTTP {code}", evidence=f"{url} answered HTTP {code}",
+                      limits="404 for every path usually means Akvorado's Traefik lost its Docker connection after Docker restarted.",
+                      action="cd /opt/netmon/akvorado && sudo docker compose restart traefik")]
 
     # ---------------------------------------------------------------- alerting
     def run_once(self):

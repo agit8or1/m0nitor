@@ -331,3 +331,23 @@ def test_security_page_links_the_abuse_list_and_feed_sits_above_the_table(seeded
     c, _ = login("ab_lim_v")
     sec = c.get("/netmon/security").text
     assert "Abuse list" in sec and "1,234" not in sec                  # the count spans every firewall
+
+
+def test_abuse_list_is_in_the_settings_menu(seeded):
+    """v1.83: the user looked for the list under Settings."""
+    adm, _ = login("ab_admin")
+    assert "<a href='/netmon/abuse' class=''>Abuse list &amp; feed</a>" in adm.get("/netmon/about").text   # any page with the Settings menu
+
+
+def test_every_entry_says_who_added_it(seeded):
+    """v1.84: entries from this app's own detection say so; a hand-listed address names the user who listed it."""
+    a, tok = login("ab_analyst")
+    a.post("/netmon/abuse/override", data={"target": TWO_WAY, "action": "include", "note": "seen attacking", "csrf": tok})
+    page = a.get("/netmon/abuse").text
+    assert f"by {web.BRAND} (automatic)" in page and "by ab_analyst (manual)" in page
+    rows = {r["address"]: r for r in A.entries(web.conn)}
+    assert rows[SCANNER]["added_by"] == "" and rows[TWO_WAY]["added_by"] == "ab_analyst"
+    csv_text = a.get("/netmon/abuse/export.csv").text
+    head = csv_text.splitlines()[0].split(",")
+    assert head[3:5] == ["added_at", "added_by"]
+    assert f",{web.BRAND} (automatic)," in csv_text and ",ab_analyst (manual)," in csv_text
