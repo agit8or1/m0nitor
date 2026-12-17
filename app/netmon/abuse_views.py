@@ -24,6 +24,8 @@ from .web import ROLES, app, cfg, ch, notifier, check_csrf, conn, csrf_field, e,
 PATH = "/netmon/abuse"
 STATES = {"listed": ("Listed", "s-critical"), "held_back": ("Held back", "s-warning"), "excluded": ("Excluded", "s-muted")}
 PAGE_SIZE = 200
+VIEWS = {k: k for k in (*STATES, "all")}
+QCHARS = {c: c for c in "0123456789abcdef:."}
 _feed_cache: dict = {"t": 0.0, "body": ""}
 FEED_PREFIX = "/netmon/feed/abuse/"
 _TOKEN_IN_PATH = re.compile(re.escape(FEED_PREFIX) + r"[^?\s\"]*")
@@ -207,9 +209,10 @@ def _page(req, state="listed", q="", offset=0, token=None, msg=""):
 @app.get(PATH, response_class=HTMLResponse)
 def abuse_page(req: Request, state: str = "listed", q: str = "", offset: int = 0, msg: str = ""):
     need(req, "viewer")
-    if state not in (*STATES, "all"):
-        state = "listed"
-    return _page(req, state, q.strip()[:64], max(0, offset), msg=MESSAGES.get(msg, ""))
+    # every request value shown on the page comes from a fixed table: the view and message by key, the search text
+    # character by character (an address search needs only hex digits, ':' and '.')
+    return _page(req, VIEWS.get(state, "listed"), "".join(QCHARS.get(c, "") for c in q.lower()[:64]), max(0, offset),
+                 msg=MESSAGES.get(msg, ""))
 
 
 MESSAGES = {
@@ -325,7 +328,7 @@ def abuse_feed_revoke(req: Request, csrf: str = Form("")):
 
 def _export_rows(req, state):
     need(req, "viewer")
-    return _rows(req, state if state in (*STATES, "all") else "listed")
+    return _rows(req, VIEWS.get(state, "listed"))
 
 
 def _csv_cell(v):

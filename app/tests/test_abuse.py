@@ -275,6 +275,9 @@ def test_analyst_override_is_audited_and_escaped(seeded):
     assert bad.headers["location"] == "/netmon/abuse?msg=bad_target"
     assert "Not an address or range." in a.get(bad.headers["location"]).text
     assert EVIL not in a.get("/netmon/abuse?msg=" + EVIL).text                 # only fixed messages are shown
+    page = a.get("/netmon/abuse", params={"q": "198.51.100." + EVIL, "state": EVIL}).text
+    kept = "".join(c for c in ("198.51.100." + EVIL).lower() if c in "0123456789abcdef:.")
+    assert "<script>alert" not in page and f"value='{kept}'" in page          # search keeps address characters only
 
 
 def test_exports_escape_formulas_and_list_only_listed(seeded):
