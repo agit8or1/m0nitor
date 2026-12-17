@@ -25,7 +25,7 @@
   },
   "indicators": {
     "development": 95,
-    "testing": 79,
+    "testing": 80,
     "readiness": 64
   },
   "features": {
@@ -45,18 +45,18 @@
     }
   },
   "testing": {
-    "percent": 79,
-    "verified": 88,
+    "percent": 80,
+    "verified": 89,
     "counts": {
-      "verified": 88,
+      "verified": 89,
       "verified_partial": 5,
       "automated": 34,
-      "none": 10
+      "none": 9
     }
   },
   "readiness": {
     "percent": 64,
-    "ready": 88
+    "ready": 89
   },
   "incomplete": [
     {
@@ -177,7 +177,6 @@
     "perf.loop-recovery",
     "sec.roles",
     "sec.site-restrict",
-    "sec.scanning",
     "int.webhook",
     "ui.onboarding"
   ],
@@ -604,8 +603,8 @@
       "future": 1,
       "verification_tasks": 1,
       "development": 100,
-      "testing": 81,
-      "readiness": 72
+      "testing": 90,
+      "readiness": 81
     },
     {
       "id": "integrations",

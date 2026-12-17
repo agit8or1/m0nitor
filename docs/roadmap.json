@@ -1730,10 +1730,11 @@
    "kind": "tooling",
    "release": "current",
    "implementation": "complete",
-   "testing": "none",
-   "readiness": "not_ready",
+   "testing": "verified",
+   "readiness": "ready",
    "since": "v1.75",
-   "note": "All scanners run clean locally with reviewed exceptions (docs/security-scanning.md); CI runs not yet recorded."
+   "note": "First CI run on pull request #27: every scanner executed and passed (Semgrep 239 rules on 204 files, CodeQL 0 alerts, SBOM uploaded); reviewed exceptions in docs/security-scanning.md.",
+   "evidence": "ci"
   },
   {
    "id": "sec.review",
