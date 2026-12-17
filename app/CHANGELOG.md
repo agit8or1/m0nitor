@@ -3,6 +3,15 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.76 — 2026-12-17
+
+### Changed
+- **Dependabot proposes only base-image digest refreshes and patch releases.** v1.75's configuration also proposed
+  minor-version moves (Python 3.12 → 3.13, Go 1.26 → 1.27); those change the runtime or toolchain and are now done by
+  hand after compatibility testing.
+- **The security scanners are required checks** for merging into main (bandit, semgrep, osv-scanner, trivy,
+  shellcheck, workflows and the CodeQL jobs), documented in docs/security-scanning.md.
+
 ## v1.75 — 2026-12-16
 
 ### Security
