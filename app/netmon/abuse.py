@@ -273,7 +273,7 @@ def _collect(conn, ch, cfg, now=None) -> dict:
     with conn:                                     # one short write transaction
         conn.executemany(UPSERT_SQL, [tuple(recs[k][c] for c in cols) for k in changed])
         expired = conn.execute("DELETE FROM abuse_ips WHERE last_seen < ?", (now - s["expiry_days"] * 86400,)).rowcount
-    return {**seen, "expired": expired}
+    return {**seen, "expired": expired, "listed": len(listed_addresses(conn))}   # shown on the Security page
 
 
 def loop(cfg, db_connect, ch):

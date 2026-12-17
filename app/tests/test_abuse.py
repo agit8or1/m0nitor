@@ -66,7 +66,7 @@ def test_collect_lists_scanners_holds_back_two_way_and_skips_internal(conn, cfg,
     ch = FakeCH([scan(SCANNER), scan(TWO_WAY), scan(LOCAL)], two_way=[TWO_WAY])
     res = A.collect(conn, ch, cfg)
     assert states(conn) == {SCANNER: "listed", TWO_WAY: "held_back"}
-    assert res["scans"] == 2 and res["held_back"] == 1
+    assert res["scans"] == 2 and res["held_back"] == 1 and res["listed"] == 1   # listed count feeds the Security tile
     sql, p = ch.sql[0]
     assert "action IN ('block', 'reject')" in sql and "dir = 'in'" in sql and "iface = {wan:String}" in sql
     assert "position(tcpflags, 'A') = 0" in sql                  # SYN without ACK: new connections, not late replies
@@ -313,3 +313,21 @@ def test_restricted_user_cannot_change_shared_list(seeded):
     access.store_sites(web.conn, "ab_limited", ["site-a"])     # limited to some firewalls, even if that is all of them today
     c, tok = login("ab_limited")
     assert c.post("/netmon/abuse/override", data={"target": SCANNER, "action": "exclude", "csrf": tok}).status_code == 403
+
+
+def test_security_page_links_the_abuse_list_and_feed_sits_above_the_table(seeded):
+    """v1.82: the list was only a sub-tab and its feed card sat below thousands of rows."""
+    from netmon import core
+    core.set_state(web.conn, A.STATUS, {"ok": True, "at": time.time(), "seconds": 1.0, "scans": 2, "held_back": 1,
+                                         "findings": 0, "expired": 0, "listed": 1234})
+    adm, _ = login("ab_admin")
+    sec = adm.get("/netmon/security").text
+    assert "href='/netmon/abuse'><div class='k'>Abuse list</div>" in sec and "1,234 listed" in sec and "firewall feed off" in sec
+    page = adm.get("/netmon/abuse").text
+    assert page.index("Feed for firewalls") < page.index("Find an address")
+    web.conn.execute("INSERT OR REPLACE INTO users(username,pw_hash,role,created_at) VALUES (?,?,?,?)", ("ab_lim_v", auth.hash_pw(PW), "viewer", time.time()))
+    from netmon import access
+    access.store_sites(web.conn, "ab_lim_v", ["site-a"])
+    c, _ = login("ab_lim_v")
+    sec = c.get("/netmon/security").text
+    assert "Abuse list" in sec and "1,234" not in sec                  # the count spans every firewall
