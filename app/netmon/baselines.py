@@ -43,8 +43,9 @@ def parse_schedule(days, start, end):
     for v in (start, end):
         try:
             h, m = (int(x) for x in v.split(":"))
-            assert 0 <= h <= 23 and 0 <= m <= 59
-        except (ValueError, AssertionError, AttributeError):
+        except (ValueError, AttributeError):
+            raise ValueError("schedule times must be HH:MM")
+        if not (0 <= h <= 23 and 0 <= m <= 59):     # explicit: assert would vanish under python -O
             raise ValueError("schedule times must be HH:MM")
     if start == end:
         raise ValueError("the schedule needs different start and end times")

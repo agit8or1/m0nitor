@@ -248,7 +248,7 @@ def migrate(conn) -> dict:
     done = {"sealed": 0, "resealed": 0, "unreadable": 0}
     b = box()
     if not b.current:
-        log.error("secrets not sealed: %s", b.error)
+        log.error("secrets not sealed: %s", b.error)  # nosemgrep: python-logger-credential-disclosure -- error is a path + fixed message, never key bytes
         return done
     for _kind, v, purpose, (sql, ref) in list(_rows(conn)):
         st = _value_state(v, purpose)
@@ -265,7 +265,7 @@ def migrate(conn) -> dict:
         elif st == "unreadable":
             done["unreadable"] += 1
     if done["sealed"] or done["resealed"] or done["unreadable"]:
-        log.warning("secrets at rest: %s", done)
+        log.warning("secrets at rest: %s", done)  # nosemgrep: python-logger-credential-disclosure -- logs counts only
     return done
 
 

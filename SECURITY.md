@@ -23,5 +23,10 @@ version, impact and reproduction steps. Do not include real network data, creden
 - The app container runs non-root, read-only root filesystem, no capabilities, bound to loopback behind Caddy.
 - No TLS interception is configured or supported.
 
+## Automated checks
+Every pull request and a weekly schedule run CodeQL, Semgrep, Bandit, OSV-Scanner, pip-audit, Trivy, Gitleaks,
+ShellCheck, zizmor and actionlint; reviewed exceptions are listed with reasons and review dates in
+[docs/security-scanning.md](docs/security-scanning.md). Engineering standards: [AGENTS.md](AGENTS.md).
+
 ## Hardening checklist
 See docs/privacy-hardening.md (ports, firewall ACLs, retention, account security, 2FA).

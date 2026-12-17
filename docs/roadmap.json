@@ -1,7 +1,7 @@
 {
  "$comment": "The authoritative m0nitor roadmap and feature inventory. Each feature records implementation, testing, readiness and release separately; see docs/roadmap-methodology.md. scripts/dev_status.py validates it and generates docs/ROADMAP.md, ROADMAP.md, docs/vendor-compatibility.md, docs/dev-status.json, the status cards, the badges and the README status block. Change an item in the same commit as the work, then run python3 scripts/dev_status.py.",
  "schema": 2,
- "asOf": "2026-12-06",
+ "asOf": "2026-12-16",
  "categories": [
   {
    "id": "collection",
@@ -1722,6 +1722,18 @@
    "evidence": "ci",
    "readiness": "ready",
    "since": "v1.26"
+  },
+  {
+   "id": "sec.scanning",
+   "category": "security",
+   "title": "Static analysis, dependency, container, shell and workflow scanners in CI (CodeQL, Semgrep, Bandit, OSV-Scanner, Trivy, ShellCheck, zizmor, actionlint) with an SBOM",
+   "kind": "tooling",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "none",
+   "readiness": "not_ready",
+   "since": "v1.75",
+   "note": "All scanners run clean locally with reviewed exceptions (docs/security-scanning.md); CI runs not yet recorded."
   },
   {
    "id": "sec.review",

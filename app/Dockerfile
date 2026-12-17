@@ -1,7 +1,8 @@
-FROM python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends snmp && rm -rf /var/lib/apt/lists/*
+# upgrade: Debian security fixes land before the next python base image does (CI fails on fixed HIGH/CRITICAL CVEs)
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends snmp && rm -rf /var/lib/apt/lists/*
 # requirements*.txt are the direct pins; *.lock are the hash-pinned full sets (pip-compile --generate-hashes)
 COPY requirements.lock requirements-dev.lock ./
 ARG DEV=0

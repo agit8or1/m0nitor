@@ -108,3 +108,12 @@ def test_block_rows_are_grouped_per_external_address_in_clickhouse():
     assert v["countries"]["FR"]["in"] == 3
     assert "GROUP BY site, rid, iface, ext" in gb.BLOCK_SQL and "isIPAddressInRange" in gb.BLOCK_SQL
     assert seen[0]["site"] == "site-a" and seen[0]["ours"] == [str(n) for n in OURS] and "10.0.0.0/8" in seen[0]["special"]
+
+
+def test_ip_in_literal_normalizes_and_drops_zone_ids():
+    # regression: ipaddress keeps an IPv6 zone ID verbatim, so a quote in it would have reached the SQL text
+    lit = gb.ip_in_literal(["198.51.100.61", "2001:db8::0001", "fe80::1%a' OR 1=1 --"])
+    assert lit == "('198.51.100.61','2001:db8::1')"
+    assert gb.ip_in_literal([]) == "('')"
+    with pytest.raises(ValueError):
+        gb.ip_in_literal(["198.51.100.61' OR 1=1 --"])

@@ -42,7 +42,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape  # nosec B406 # nosemgrep: use-defused-xml -- escape() writes XML, nothing is parsed
 
 ROOT = Path(__file__).resolve().parent.parent
 ROADMAP_JSON = "docs/roadmap.json"

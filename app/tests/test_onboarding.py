@@ -142,7 +142,8 @@ def test_validation_input_is_checked(conn):
     ok = dict(host_a="10.40.0.21", host_b="10.40.0.22", dest="45.83.64.80", port=443, user="u", confirmed=True)
     bad = [({"confirmed": False}, "Confirm"), ({"host_a": "10.60.0.5"}, "internal networks"), ({"host_b": "10.40.0.21"}, "two different"),
            ({"dest": "192.0.2.10"}, "public address"), ({"dest": "10.40.0.30"}, "public address"), ({"dest": "203.0.113.179"}, "public address"),
-           ({"port": 0}, "1-65535"), ({"host_a": "nope"}, "not an IP")]
+           ({"port": 0}, "1-65535"), ({"port": 65536}, "1-65535"), ({"port": "https"}, "1-65535"), ({"port": None}, "1-65535"),
+           ({"host_a": "nope"}, "not an IP")]
     for change, msg in bad:
         with pytest.raises(ValueError, match=msg):
             O.start_validation(conn, web.cfg, s, **{**ok, **change})

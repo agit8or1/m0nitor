@@ -3,6 +3,30 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.75 — 2026-12-16
+
+### Security
+- **Application image rebuilt on current Debian packages.** The image was built from an outdated base and carried 14
+  high-severity package vulnerabilities that already had fixes (apt, glibc, OpenSSL, zlib, zstd, shadow-utils). The
+  base image digest is updated and the build now applies Debian security updates; the image has no known fixed
+  high or critical vulnerability. Rebuild and restart to pick it up.
+- **Country block drill-down: IP list hardened.** Addresses written into that query are now re-serialized with IPv6
+  zone IDs removed (Python keeps zone text verbatim, so a quote in it could have reached the query). Not exploitable
+  in practice: the addresses come from typed database columns. Regression test added.
+- **Input checks no longer use `assert`.** Baseline schedule times and the NAT validation port were range-checked with
+  `assert`, which Python removes when run with `-O`; they are explicit checks now, with tests.
+
+### Added
+- **Security scanners in CI** on every pull request, push to main and weekly: CodeQL (Python, JavaScript, Actions),
+  Semgrep, Bandit, OSV-Scanner, Trivy (image vulnerabilities, Dockerfile misconfiguration, secrets, CycloneDX SBOM),
+  ShellCheck, zizmor and actionlint, alongside the existing Ruff, Gitleaks, pip-audit and tests. A scanner that fails
+  to run fails the job. Reviewed exceptions and known debt are listed in docs/security-scanning.md.
+- **Engineering and security standards** for contributors and AI coding agents (AGENTS.md, CLAUDE.md).
+- Dependabot version updates for pinned GitHub Actions and container base images (7-day cooldown).
+
+### Fixed
+- Backup script quoting (ShellCheck).
+
 ## v1.74 — 2026-12-12
 
 ### Added
