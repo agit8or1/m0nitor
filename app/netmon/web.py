@@ -352,7 +352,6 @@ LOGIN_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <link rel="stylesheet" href="/netmon/static/app.css?v={ASSET_V}"><script src="/netmon/static/theme.js?v={ASSET_V}"></script></head><body class="login"><select class="themebtn" data-theme-toggle aria-label="Color theme" title="Color theme"><option value="auto">◐ System</option><option value="light">☀ Light</option><option value="dark">☾ Dark</option></select>
 <form method="post" action="/login" class="loginbox">
 <div class="brand big"><span class="logo">◎</span> {brand} <span class="ver">v{version}</span></div>
-<p class="muted">Network monitoring for {exporter}</p>
 {error}
 <label>Username<input name="username" autocomplete="username" required autofocus></label>
 <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
@@ -376,7 +375,7 @@ def safe_next(n: str) -> str:
 @app.get("/login", response_class=HTMLResponse)
 def login_page(next: str = "/", error: str = ""):
     msg = {"bad": "Invalid username or password.", "slow": "Too many attempts. Try again in 15 minutes."}.get(error, "")
-    return HTMLResponse(LOGIN_HTML.format(ASSET_V=ASSET_V, version=VERSION, brand=e(BRAND), exporter=e(cfg["exporter"]), next=e(safe_next(next)),
+    return HTMLResponse(LOGIN_HTML.format(ASSET_V=ASSET_V, version=VERSION, brand=e(BRAND), next=e(safe_next(next)),
                                           error=f'<div class="err">{e(msg)}</div>' if msg else ""),
                         headers=SECURITY_HEADERS)
 

@@ -1,0 +1,6 @@
+<!-- m0nitor: ClickHouse shares the host with Kafka, Akvorado, the m0nitor app and the page cache it reads from.
+     The upstream default (90 % of RAM) let it grow until the kernel's OOM killer stopped it. At 60 % a query that
+     would go over fails on its own (MEMORY_LIMIT_EXCEEDED) and the server keeps running. -->
+<clickhouse>
+  <max_server_memory_usage_to_ram_ratio>0.6</max_server_memory_usage_to_ram_ratio>
+</clickhouse>

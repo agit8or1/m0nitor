@@ -22,6 +22,10 @@ from .devtypes import category_of
 IPS = "replaceOne(IPv6NumToString({c}), '::ffff:', '')"
 REMOTE_IP = IPS.format(c="if(INB, SrcAddr, DstAddr)")
 LOCAL_IP = IPS.format(c="if(INB, DstAddr, SrcAddr)")
+# A remote's busiest local partner: the local side of its largest flow. argMax keeps 16 bytes + a number per group;
+# topKWeighted(1) over the address string kept a whole sketch per group and needed up to 14 GiB for 7 days of one
+# country's remotes, enough to get ClickHouse killed by the kernel (v1.81).
+LOCAL_PEER = IPS.format(c="argMax(if(INB, DstAddr, SrcAddr), Bytes * SamplingRate)")
 PUBS = "(SELECT arrayJoin(arrayMap(x -> toIPv6(concat('::ffff:', x)), {pubs:Array(String)})))"
 
 
@@ -318,7 +322,7 @@ class Dash:
         """The busiest remote endpoints in one country (for placing that country's traffic by region on the map)."""
         rows = self.q(sc, f"""
             SELECT {REMOTE_IP} AS ip, sumIf(Bytes * SamplingRate, INB) AS in_b, sumIf(Bytes * SamplingRate, OUTB) AS out_b, count() AS flows,
-                   topKWeighted(1)({LOCAL_IP}, toUInt64(Bytes * SamplingRate)) AS loc
+                   {LOCAL_PEER} AS loc
             FROM flows WHERE {self.where(sc)} AND if(INB, SrcCountry, DstCountry) = {{cc:String}}
             GROUP BY if(INB, SrcAddr, DstAddr) ORDER BY in_b + out_b DESC LIMIT {{l:UInt32}}""", {"cc": cc, "l": limit}, ttl=60)
         return [{"ip": r["ip"], "cc": cc, "in_b": int(r["in_b"]), "out_b": int(r["out_b"]), "flows": int(r["flows"]),
@@ -328,7 +332,7 @@ class Dash:
         """A remote endpoint's busiest local partner, as source -> destination in its dominant direction."""
         if not loc:
             return None
-        return self.pair(remote, loc[0], in_b + out_b, flows, "in") if in_b >= out_b else self.pair(loc[0], remote, in_b + out_b, flows, "out")
+        return self.pair(remote, loc, in_b + out_b, flows, "in") if in_b >= out_b else self.pair(loc, remote, in_b + out_b, flows, "out")
 
     def finding_traffic(self, sc: Scope, subject: str, peers: list[str]):
         """WAN-boundary traffic behind one finding: flows whose local side is the finding's subject address,
@@ -343,7 +347,7 @@ class Dash:
         remotes = self.q(sc, f"""
             SELECT {REMOTE_IP} AS ip, any(if(INB, SrcCountry, DstCountry)) AS cc, any(if(INB, SrcAS, DstAS)) AS asn,
                    sumIf(Bytes * SamplingRate, INB) AS in_b, sumIf(Bytes * SamplingRate, OUTB) AS out_b, count() AS flows,
-                   topK(8)(DstPort) AS ports, any(Proto) AS proto, topKWeighted(1)({LOCAL_IP}, toUInt64(Bytes * SamplingRate)) AS loc,
+                   topK(8)(DstPort) AS ports, any(Proto) AS proto, {LOCAL_PEER} AS loc,
                    min(toUnixTimestamp(TimeReceived)) AS first, max(toUnixTimestamp(TimeReceived)) AS last
             FROM flows WHERE {w} GROUP BY if(INB, SrcAddr, DstAddr) ORDER BY has({{peers:Array(String)}}, ip) DESC, in_b + out_b DESC LIMIT 40""", x, ttl=60)   # named peers first, never cut off
         ports = self.q(sc, f"""

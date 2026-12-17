@@ -3,6 +3,24 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.81 — 2026-12-17
+
+### Fixed
+- **Pages slow or failing after ClickHouse was killed.** The query that places a country's remote addresses on the
+  map kept a top-K sketch for every remote address and needed up to 14 GiB for 7 days of one country; two at once
+  pushed ClickHouse past the machine's memory and the kernel killed it (Dec 10, 14 and 17). After each restart, pages
+  were slow until its caches refilled. The busiest local partner is now taken from the largest flow (`argMax`):
+  the same 500 addresses, totals and partners on production data, with 0.55 GiB instead of 11.2 GiB and 8.5 s
+  instead of 40 s.
+- Every app query is bounded: a large grouping spills to disk past 3 GiB and no single query may use more than 8 GiB.
+- ClickHouse may use at most 60 % of RAM (`akvorado/clickhouse/netmon-memory.xml`, mounted by
+  `akvorado/docker-compose-local.yml`) instead of 90 %, leaving room for Kafka, Akvorado, the app and the page cache:
+  a query that would go over fails on its own and the server keeps running.
+
+### Changed
+- The sign-in page no longer shows "Network monitoring for <firewall name>", so the firewall's name is not shown
+  to anyone who is not signed in.
+
 ## v1.80 — 2026-12-17
 
 ### Added

@@ -551,3 +551,9 @@ def test_about_page_security_section_and_links():
     for claim in ("certified", "SOC 2", "ISO 27001", "penetration test", "vulnerability-free", "score", "passing", "✓"):
         assert claim.lower() not in sec.lower()         # no unverifiable claims or static pass indicators
     assert "ExploitHound" not in sec                      # stated only once the integration is verified (docs/ENGINEERING_STANDARDS.md)
+
+
+def test_login_page_does_not_name_the_firewall():
+    r = client().get("/login")
+    assert r.status_code == 200 and "Sign in" in r.text
+    assert "Network monitoring for" not in r.text and web.e(web.cfg["exporter"]) not in r.text
