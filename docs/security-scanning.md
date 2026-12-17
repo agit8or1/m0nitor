@@ -71,5 +71,10 @@ the same line. Owner for all entries: the maintainers.
 - **Reverse proxy as root:** see the exceptions table.
 - **Trivy image findings without a fix** (Debian packages with no fixed version yet) are visible in the report-only
   step and are picked up by the build's `apt-get upgrade` once Debian ships fixes.
+- **Reverse proxy, no fix available (2026-12-17):** the Caddy 2.11.9 binary includes `github.com/go-jose/go-jose/v3`
+  v3.0.5 through a dependency, with one high (CVE-2026-116587, denial of service via a crafted RSA parameter) and two
+  medium denial-of-service advisories and no fixed v3 release. Caddy's own JOSE handling uses the patched v4 line.
+  Add a replace in `caddy/image/Dockerfile` as soon as a fixed v3 release exists; the weekly scheduled run shows the
+  fix becoming available (the CI gate then fails until it is applied). Review by 2027-01-16.
 - **ExploitHound:** results are correlated with these checks when available (AGENTS.md section 6); there is no CI
   integration.
