@@ -21,7 +21,11 @@ behind it are in [AGENTS.md](../AGENTS.md).
 | ShellCheck 0.12.0 | `security` / shellcheck | every tracked file with a sh/bash shebang | any warning; also fails when no script is found |
 | zizmor 1.33.1 | `security` / workflows | workflows and Dependabot configuration | any finding at its default persona |
 | actionlint 1.7.9 | `security` / workflows | workflow syntax, expressions and embedded shell | any error |
-| Dependabot | repository settings + `.github/dependabot.yml` | Python security updates; Actions and base-image version updates (7-day cooldown) | — |
+| Dependabot | repository settings + `.github/dependabot.yml` | Python security updates; Actions updates; base-image digest and patch updates only, minor/major moves by hand (7-day cooldown) | — |
+
+Required to merge into `main` (branch protection): `lint`, `test`, `secrets`, `bandit`, `semgrep`, `osv-scanner`,
+`trivy`, `shellcheck`, `workflows` and the three CodeQL `analyze` jobs. `pip-audit` is not required because it runs
+only when the lockfiles change.
 
 `security` and `codeql` run on every pull request and push to main, every Monday (new advisories and rules against
 unchanged code) and on demand. Tools are pinned by version plus image digest or checksum. The registry rulesets

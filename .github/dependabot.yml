@@ -1,5 +1,5 @@
-# Version updates for the pinned GitHub Actions (commit SHAs) and container base images (digests), so the pins do not
-# go stale. Python packages get security updates only (repository setting): their hash-pinned lockfiles must be
+# Version updates for the pinned GitHub Actions (commit SHAs) and container base images (digests and patch releases
+# only), so the pins do not go stale. Python packages get security updates only (repository setting): their hash-pinned lockfiles must be
 # regenerated on the update branch (CONTRIBUTING.md), so routine version bumps stay manual.
 version: 2
 updates:
@@ -20,3 +20,9 @@ updates:
       day: monday
     cooldown:
       default-days: 7
+    # Digest refreshes and patch releases only (python 3.12-slim keeps its digest current, caddy 2.11.x, golang
+    # 1.26.x). A minor or major move (Python 3.12 -> 3.13, Go 1.26 -> 1.27) changes the runtime or toolchain and
+    # needs compatibility testing, so it is done by hand (AGENTS.md section 2).
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
