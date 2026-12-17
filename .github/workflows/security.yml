@@ -81,10 +81,18 @@ jobs:
           mkdir -p "$RUNNER_TEMP/trivy"
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$RUNNER_TEMP/trivy:/root/.cache" "$TRIVY" \
             image --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 netmon-app:scan
+      - name: build the reverse proxy image (caddy/image, patched rebuild)
+        run: docker build -t netmon-caddy:scan caddy/image
+      - name: reverse proxy image vulnerabilities (fails on HIGH/CRITICAL with a fix available)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$RUNNER_TEMP/trivy:/root/.cache" "$TRIVY" \
+            image --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 --skip-db-update netmon-caddy:scan
       - name: image vulnerabilities, all severities (report only)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$RUNNER_TEMP/trivy:/root/.cache" "$TRIVY" \
             image --scanners vuln --skip-db-update netmon-app:scan
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$RUNNER_TEMP/trivy:/root/.cache" "$TRIVY" \
+            image --scanners vuln --skip-db-update netmon-caddy:scan
       - name: repository misconfiguration and secrets (Dockerfiles, compose; fails on HIGH/CRITICAL)
         run: |
           docker run --rm -v "$PWD:/src:ro" -v "$RUNNER_TEMP/trivy:/root/.cache" "$TRIVY" \

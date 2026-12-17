@@ -15,7 +15,7 @@ behind it are in [AGENTS.md](../AGENTS.md).
 | Semgrep 1.189.0 | `security` / semgrep | rulesets `p/python`, `p/security-audit`, `p/dockerfile`, `p/github-actions` | any finding, rule timeout or parse error |
 | Bandit 1.9.4 | `security` / bandit | `app/netmon`, `scripts`, `bench`, host Python scripts | medium or high severity not in the reviewed baseline |
 | OSV-Scanner 2.7.1 | `security` / osv-scanner | hash-pinned lockfiles the image installs | any vulnerability |
-| Trivy 0.77.0 (image) | `security` / trivy | the production image as built | high or critical vulnerability with a fix available |
+| Trivy 0.77.0 (images) | `security` / trivy | the production app image and the reverse proxy image (`caddy/image`), as built | high or critical vulnerability with a fix available |
 | Trivy 0.77.0 (repository) | `security` / trivy | Dockerfiles, compose files, secrets | high or critical misconfiguration or any secret |
 | SBOM | `security` / trivy | production image, CycloneDX, kept 90 days as the `sbom-cyclonedx` artifact | — |
 | ShellCheck 0.12.0 | `security` / shellcheck | every tracked file with a sh/bash shebang | any warning; also fails when no script is found |
@@ -71,5 +71,10 @@ the same line. Owner for all entries: the maintainers.
 - **Reverse proxy as root:** see the exceptions table.
 - **Trivy image findings without a fix** (Debian packages with no fixed version yet) are visible in the report-only
   step and are picked up by the build's `apt-get upgrade` once Debian ships fixes.
+- **Reverse proxy, no fix available (2026-12-17):** the Caddy 2.11.9 binary includes `github.com/go-jose/go-jose/v3`
+  v3.0.5 through a dependency, with one high (CVE-2026-116587, denial of service via a crafted RSA parameter) and two
+  medium denial-of-service advisories and no fixed v3 release. Caddy's own JOSE handling uses the patched v4 line.
+  Add a replace in `caddy/image/Dockerfile` as soon as a fixed v3 release exists; the weekly scheduled run shows the
+  fix becoming available (the CI gate then fails until it is applied). Review by 2027-01-16.
 - **ExploitHound:** results are correlated with these checks when available (AGENTS.md section 6); there is no CI
   integration.

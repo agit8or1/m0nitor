@@ -3,6 +3,17 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.77 — 2026-12-17
+
+### Security
+- **Reverse proxy upgraded to Caddy 2.11.9 and rebuilt on patched dependencies.** The proxy image ran Caddy 2.11.7
+  built with Go 1.26.10 and carried fixed high-severity vulnerabilities in the Go standard library, golang.org/x/net
+  and klauspost/compress, plus Alpine busybox and OpenSSL updates. It is now Caddy 2.11.9 built with Go 1.26.12, with
+  x/net, x/crypto, klauspost/compress and OpenTelemetry pinned to fixed versions, on an updated Alpine base: no known
+  vulnerability with an available fix. The official caddy:2.11.9 image is not used directly because its binary still
+  carries those fixed vulnerabilities. Rebuild with `docker compose build --pull caddy && docker compose up -d caddy`.
+- **CI now scans the reverse proxy image too** (Trivy, fails on high or critical vulnerabilities with a fix).
+
 ## v1.76 — 2026-12-17
 
 ### Changed
