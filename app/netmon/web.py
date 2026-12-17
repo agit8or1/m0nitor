@@ -707,6 +707,7 @@ def security_page(req: Request, status: str = "open"):
     status_tabs = "".join(f"<a class='{'on' if s == status else ''}' href='/netmon/security?status={s}'>{s}</a>"
                    for s in ("open", "acked", "closed", "all"))
     from .admin import sources as _src
+    from .abuse_views import security_card
     S = _src()
     fwcard = (f"<div class='v'>{S['fw']['blocks24']:,}</div><div class='s'>firewall events → · last {e(fmt_ts(S['fw']['last']))}</div>"
               if S["fw"]["last"] else "<div class='v na'>Firewall logs not connected</div><div class='s'>blocked counts unavailable — not zero · set up →</div>")
@@ -717,6 +718,7 @@ def security_page(req: Request, status: str = "open"):
 <a class="kpi link" href="/netmon/firewall"><div class="k">Firewall blocks (24 h)</div>{fwcard}</a>
 <a class="kpi link" href="/netmon/ids"><div class="k">Suricata IDS (24 h)</div>{idscard}</a>
 <a class="kpi link" href="/netmon/settings/integrations"><div class="k">Threat intelligence</div><div class="v na">No feeds configured</div><div class="s">add licensed feeds in config</div></a>
+{security_card()}
 <a class="kpi link" href="/netmon/blocks"><div class="k">Enforcement</div><div class="v {'ok' if enforcement()[0] else 'na'}">{f"{enforcement()[0]} of {enforcement()[1]} firewalls" if enforcement()[0] else 'Not set up'}</div><div class="s">block requests →</div></a>
 </section>"""
     can_ack, back = ROLES[r] >= ROLES["analyst"], f"/netmon/security?status={status}"

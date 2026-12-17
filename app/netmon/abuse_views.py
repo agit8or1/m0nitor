@@ -154,6 +154,17 @@ def _feed_card(req, csrf, token=None):
 it can read the list. Replace the token if the URL leaks. Nothing is pushed to a firewall by netmon.</p></section>"""
 
 
+def security_card() -> str:
+    """The Abuse list tile on the Security page: how many addresses are listed and whether the feed is on. The count
+    covers every firewall, so a user limited to some firewalls sees only the link."""
+    st, feed = A.status(conn), "on" if A.feed_info(conn).get("hash") else "off"
+    if access.restricted() or "listed" not in st:
+        v = "<div class='v'>Open list</div>"
+    else:
+        v = f"<div class='v'>{int(st['listed']):,} listed</div>"
+    return f"<a class='kpi link' href='{PATH}'><div class='k'>Abuse list</div>{v}<div class='s'>firewall feed {feed} · search, export →</div></a>"
+
+
 def _overrides_card(can_edit, csrf):
     ov = A.overrides(conn)
     rows = "".join(f"<tr><td class='mono'>{e(t)}</td><td>{'Never list' if o['action'] == 'exclude' else 'List anyway'}</td><td class='small'>{e(o['note'])}</td>"
@@ -200,9 +211,9 @@ def _page(req, state="listed", q="", offset=0, token=None, msg=""):
     body = (tabs(SECURITY_TABS, PATH) + (f"<div class='banner'>{e(msg)}</div>" if msg else "")
             + f"<section class='card'><div class='card-h'><h2>Abuse list</h2><span class='small'><a href='{PATH}/export.csv?state={state}'>CSV</a> · "
               f"<a href='{PATH}/export.txt'>Plain text (listed)</a></span></div>{INTRO}{_status_html()}"
-            + _toolbar(all_rows, state, q) + _table(rows, can_edit, csrf, offset) + _pager(len(rows), state, q, offset) + "</section>"
-            + _overrides_card(can_edit, csrf)
-            + (_feed_card(req, csrf, token) + _settings_card(req, csrf) if is_admin else ""))
+            + "</section>" + (_feed_card(req, csrf, token) if is_admin else "")   # the feed first: not below thousands of rows
+            + "<section class='card'>" + _toolbar(all_rows, state, q) + _table(rows, can_edit, csrf, offset) + _pager(len(rows), state, q, offset) + "</section>"
+            + _overrides_card(can_edit, csrf) + (_settings_card(req, csrf) if is_admin else ""))
     return page(req, "Security · Abuse list", body, "/netmon/security", scoped=False)
 
 

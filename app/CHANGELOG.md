@@ -3,6 +3,13 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.82 — 2026-12-17
+
+### Changed
+- **Abuse list easier to find:** the Security page has an *Abuse list* tile with the number of listed addresses and
+  whether the firewall feed is on (users limited to some firewalls see only the link, since the count spans every
+  firewall). On the Abuse list page the *Feed for firewalls* card now comes before the table instead of below it.
+
 ## v1.81 — 2026-12-17
 
 ### Fixed
