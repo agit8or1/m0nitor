@@ -267,7 +267,7 @@ def metrics(url):
     """Prometheus text -> {name: summed value} (labels folded). None when unreachable."""
     import urllib.request
     try:
-        text = urllib.request.urlopen(url, timeout=5).read().decode()
+        text = urllib.request.urlopen(url, timeout=5).read().decode()  # nosec B310 # nosemgrep: dynamic-urllib-use-detected -- operator-run benchmark, URL is a local container metrics endpoint
     except OSError:
         return None
     out = {}

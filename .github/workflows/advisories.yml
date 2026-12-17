@@ -33,6 +33,9 @@ jobs:
           python3 -m venv /tmp/pa
           /tmp/pa/bin/pip install --quiet pip-audit==2.9.0
       - name: audit ${{ matrix.lockfile }} (${{ matrix.service }})
+        env:
+          LOCKFILE: ${{ matrix.lockfile }}
+          SERVICE: ${{ matrix.service }}
         run: |
-          /tmp/pa/bin/pip-audit -r "${{ matrix.lockfile }}" --require-hashes --disable-pip \
-            --vulnerability-service "${{ matrix.service }}" --progress-spinner off --desc on
+          /tmp/pa/bin/pip-audit -r "$LOCKFILE" --require-hashes --disable-pip \
+            --vulnerability-service "$SERVICE" --progress-spinner off --desc on

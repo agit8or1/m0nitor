@@ -87,7 +87,8 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REPO: ${{ github.repository }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      # persisted credentials on purpose: this job pushes a branch with GITHUB_TOKEN and uploads no artifacts
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # zizmor: ignore[artipacked] (v7.0.1)
         with:
           ref: main
       - name: Regenerate on a new branch and propose it

@@ -1,8 +1,8 @@
 {
   "schema": 2,
   "project": "m0nitor",
-  "version": "1.74",
-  "asOf": "2026-12-06",
+  "version": "1.75",
+  "asOf": "2026-12-16",
   "source": "docs/roadmap.json",
   "methodology": "docs/roadmap-methodology.md",
   "method": {
@@ -25,19 +25,19 @@
   },
   "indicators": {
     "development": 95,
-    "testing": 79,
+    "testing": 80,
     "readiness": 64
   },
   "features": {
-    "current": 136,
+    "current": 137,
     "future": 21,
     "verification_tasks": 10
   },
   "development": {
     "percent": 95,
-    "implemented": 126,
+    "implemented": 127,
     "counts": {
-      "complete": 126,
+      "complete": 127,
       "substantial": 3,
       "partial": 2,
       "early": 0,
@@ -45,10 +45,10 @@
     }
   },
   "testing": {
-    "percent": 79,
-    "verified": 88,
+    "percent": 80,
+    "verified": 89,
     "counts": {
-      "verified": 88,
+      "verified": 89,
       "verified_partial": 5,
       "automated": 34,
       "none": 9
@@ -56,7 +56,7 @@
   },
   "readiness": {
     "percent": 64,
-    "ready": 88
+    "ready": 89
   },
   "incomplete": [
     {
@@ -599,12 +599,12 @@
     {
       "id": "security",
       "title": "Privacy and security hardening",
-      "features": 10,
+      "features": 11,
       "future": 1,
       "verification_tasks": 1,
       "development": 100,
       "testing": 90,
-      "readiness": 80
+      "readiness": 81
     },
     {
       "id": "integrations",

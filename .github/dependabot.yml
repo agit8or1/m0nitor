@@ -1,0 +1,22 @@
+# Version updates for the pinned GitHub Actions (commit SHAs) and container base images (digests), so the pins do not
+# go stale. Python packages get security updates only (repository setting): their hash-pinned lockfiles must be
+# regenerated on the update branch (CONTRIBUTING.md), so routine version bumps stay manual.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7          # let a compromised release be caught and pulled before it is proposed
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directories: ["/app", "/caddy/image"]
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7

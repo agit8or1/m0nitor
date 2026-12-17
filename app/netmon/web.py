@@ -105,7 +105,7 @@ async def firewall_restriction(request: Request, call_next):
             return JSONResponse({"error": msg}, status_code=403)
         tokv = html.escape(csrf_token(auth._th(request.cookies.get(auth.SESSION_COOKIE))), quote=True)
         return HTMLResponse(f"<!doctype html><meta charset=utf-8><title>No firewalls</title><p>{msg}</p>"
-                            f"<form method=post action='/logout'><input type=hidden name=csrf value='{tokv}'><button>Sign out</button></form>",
+                            f"<form method=post action='/logout'><input type=hidden name=csrf value='{tokv}'><button>Sign out</button></form>",  # nosemgrep: raw-html-format -- msg is a constant, tokv is html.escape()d
                             status_code=403, headers=SECURITY_HEADERS)
     tok = access.set_allowed(allowed)
     ptok = CH_PRIORITY.set(INTERACTIVE)     # a viewer is waiting: ahead of background scans (netmon.core)

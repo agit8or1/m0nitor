@@ -222,3 +222,10 @@ def test_normal_preview_then_save_and_review(cfg):
     bad = dict(form, scope="dest", peer="", service="")
     assert a.post(f"/netmon/alert/{ids[2]}/normal", data=bad).status_code == 400
     assert a.post(f"/netmon/alert/{ids[2]}/normal", data=dict(form, days="1", start="9", end="")).status_code == 400
+
+
+@pytest.mark.parametrize("start", ["24:00", "12:60", "-1:30", "noon", "12", None])
+def test_schedule_rejects_bad_times(start):
+    # regression: the range check was an assert, which python -O removes
+    with pytest.raises(ValueError, match="HH:MM"):
+        bl.parse_schedule(["1"], start, "04:00")

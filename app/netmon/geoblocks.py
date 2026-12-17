@@ -28,6 +28,19 @@ _SPECIAL = [ipaddress.ip_network(n) for n in (
     "192.168.0.0/16", "198.18.0.0/15", "224.0.0.0/3", "::/128", "::1/128", "fc00::/7", "fe80::/10", "ff00::/8")]
 
 
+def ip_in_literal(ips) -> str:
+    """ClickHouse IN-list of IP address strings for embedding in SQL text. Every entry is parsed by ipaddress and
+    re-serialized; IPv6 zone IDs ("fe80::1%eth0") are dropped, because ipaddress keeps the zone text verbatim and it
+    could carry quotes. An empty result matches nothing instead of being a syntax error."""
+    out = []
+    for x in sorted(ips):
+        a = ipaddress.ip_address(x)
+        if getattr(a, "scope_id", None) is not None:
+            continue
+        out.append(f"'{a}'")
+    return "(" + (",".join(out) or "''") + ")"
+
+
 class CsvGeo:
     """`network,country` CSV with the mmdb reader's interface (offline tests and demo mode; no real GeoIP data)."""
 
@@ -329,8 +342,7 @@ class Blocks:
                     key=lambda r: -r["events"])
         p = {"sites": [s["id"] for s in sites], "t0": int(t0), "t1": int(t1), "lim": limit * 2}
         # a large country has thousands of addresses: too many for URL query parameters, so they go into the SQL body
-        # (every entry is an ipaddress-normalized string, so the literal is safe)
-        lit = "(" + ",".join(f"'{ipaddress.ip_address(x)}'" for x in sorted(c["ips"])) + ")"
+        lit = ip_in_literal(c["ips"])
         rows = []
         for side in ("src", "dst"):   # newest records with the country's addresses as source (inbound) and as destination (outbound)
             rows += self.ch.query(f"""SELECT toUnixTimestamp64Milli(ts) / 1000 AS ts, site, rid, rulenr, iface, dir, action, proto,

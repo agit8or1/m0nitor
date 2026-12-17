@@ -1,0 +1,11 @@
+# Reviewed Trivy exceptions (docs/security-scanning.md). Each entry is scoped to one path, says why, and expires: after
+# expired_at the finding fails CI again and must be re-reviewed.
+misconfigurations:
+  - id: DS-0002
+    paths:
+      - "caddy/image/Dockerfile"
+    expired_at: 2027-03-16
+    statement: >-
+      The reverse proxy image runs as root like the upstream caddy image it extends: it binds ports 80/443 and owns
+      its certificate volume. Running it unprivileged needs CAP_NET_BIND_SERVICE plus a volume ownership migration on
+      existing installs; tracked in docs/security-scanning.md. The application image runs as uid 10001.

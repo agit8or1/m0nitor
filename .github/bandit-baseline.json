@@ -1,0 +1,3420 @@
+{
+  "errors": [],
+  "generated_at": "2026-12-16T23:48:52Z",
+  "metrics": {
+    "./host/netmon-apply-sites": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 345,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./host/netmon-hostinfo": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 93,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "_totals": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 80,
+      "CONFIDENCE.MEDIUM": 21,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 101,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 25310,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/__init__.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 1,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/access.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 120,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/admin.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 8,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 8,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 1318,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/ai.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 205,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/apps.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 1,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 273,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/apps_views.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 253,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/auth.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 249,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/autoresp.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 229,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/baselines.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 293,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/block.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 370,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/capacity.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 3,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 3,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 1077,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/capacity_views.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 492,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/changes.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 5,
+      "CONFIDENCE.MEDIUM": 1,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 6,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 412,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/changes_views.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 162,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/core.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 629,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/counters.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 142,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/coverage.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 170,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/dash.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 23,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 23,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 603,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/detect.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 15,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 15,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 980,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/devices.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 1,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 518,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/devtypes.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 96,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/discovery.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 1,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 239,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/dnsctx.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 1,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 111,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/dnsresolve.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 1,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 218,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/dtest.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 2,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 2,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 483,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/dtest_views.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 236,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/flowdiag.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 219,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/fwperms.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 145,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/fwres.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 1,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 465,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/geoblocks.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 2,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 2,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 317,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/geocity.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 160,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/health.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 2,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 2,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 510,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/hunt.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 1,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 436,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/hunt_views.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 1,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 322,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/identity.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 346,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/identity_views.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 1,
+      "CONFIDENCE.MEDIUM": 1,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 2,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 201,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/incident_views.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 6,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 6,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 370,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/incidents.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 3,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 3,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 326,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/intel.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 1,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 117,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/inventory.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 442,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/logingest.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 459,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/nlsearch.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 3,
+      "CONFIDENCE.MEDIUM": 1,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 4,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 757,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/notify.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 292,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/onboarding.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 454,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/onboarding_views.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 217,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/parsers/__init__.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 108,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/parsers/cisco.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 169,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/parsers/fortigate.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 70,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/parsers/generic.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 32,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/parsers/huawei.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 37,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/parsers/junos.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 63,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/parsers/kvfw.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 123,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/parsers/meraki.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 47,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/parsers/mikrotik.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 44,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/parsers/netfilter.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 31,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/parsers/panos.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 75,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/parsers/watchguard.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 18,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/profile.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 2,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 2,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 80,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/quality.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 1,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 543,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/quality_views.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 155,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/rdns.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 76,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/respond.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 3,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 3,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 366,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/schema.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 116,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/search_views.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 340,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/secretbox.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 265,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/segments.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 260,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/segments_views.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 1,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 197,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/threatradar.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 122,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/ux.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 117,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/vendors.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 279,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/views.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 2,
+      "CONFIDENCE.MEDIUM": 3,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 5,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 1188,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/wallboards.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 330,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/web.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 1,
+      "CONFIDENCE.MEDIUM": 2,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 3,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 1502,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "app/netmon/zeek.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 154,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "bench/bench.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 1,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 394,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "bench/flowgen.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 172,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "scripts/dep_snapshot.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 102,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "scripts/dev_status.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 670,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "scripts/test_dev_status.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 193,
+      "nosec": 0,
+      "skipped_tests": 0
+    }
+  },
+  "results": [
+    {
+      "code": "765         q = dash.ch.query\n766         tot = q(f\"SELECT action, dir, iface, count() AS n FROM netmon.fw_events WHERE {fw_where(sc)} GROUP BY action, dir, iface ORDER BY n DESC\", p)\n767         ts = q(f\"\"\"SELECT toUInt32(toStartOfInterval(ts, INTERVAL {{b:UInt32}} SECOND)) AS t, countIf(action = 'block') AS blocked,\n",
+      "col_offset": 18,
+      "end_col_offset": 86,
+      "filename": "app/netmon/admin.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 766,
+      "line_range": [
+        766
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "766         tot = q(f\"SELECT action, dir, iface, count() AS n FROM netmon.fw_events WHERE {fw_where(sc)} GROUP BY action, dir, iface ORDER BY n DESC\", p)\n767         ts = q(f\"\"\"SELECT toUInt32(toStartOfInterval(ts, INTERVAL {{b:UInt32}} SECOND)) AS t, countIf(action = 'block') AS blocked,\n768                    countIf(action = 'pass') AS passed FROM netmon.fw_events WHERE {fw_where(sc)} GROUP BY t ORDER BY t\"\"\", p)\n769         act = \"\" if action == \"all\" else \"AND action = {a:String}\"\n",
+      "col_offset": 19,
+      "end_col_offset": 82,
+      "filename": "app/netmon/admin.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 767,
+      "line_range": [
+        767,
+        768
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "769         act = \"\" if action == \"all\" else \"AND action = {a:String}\"\n770         srcs = q(f\"\"\"SELECT replaceOne(IPv6NumToString(src), '::ffff:', '') AS ip, count() AS n, uniq(dport) AS ports, uniq(dst) AS targets\n771                     FROM netmon.fw_events WHERE {fw_where(sc)} {act} GROUP BY src ORDER BY n DESC LIMIT 15\"\"\", p)\n772         ports = q(f\"\"\"SELECT proto, dport, count() AS n, uniq(src) AS sources FROM netmon.fw_events WHERE {fw_where(sc)} {act}\n",
+      "col_offset": 21,
+      "end_col_offset": 48,
+      "filename": "app/netmon/admin.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 770,
+      "line_range": [
+        770,
+        771
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "771                     FROM netmon.fw_events WHERE {fw_where(sc)} {act} GROUP BY src ORDER BY n DESC LIMIT 15\"\"\", p)\n772         ports = q(f\"\"\"SELECT proto, dport, count() AS n, uniq(src) AS sources FROM netmon.fw_events WHERE {fw_where(sc)} {act}\n773                      GROUP BY proto, dport ORDER BY n DESC LIMIT 15\"\"\", p)\n774         lanblk = q(f\"\"\"SELECT replaceOne(IPv6NumToString(src), '::ffff:', '') AS ip, count() AS n, uniq(dst) AS dsts, groupUniqArray(5)(dport) AS ports\n",
+      "col_offset": 22,
+      "end_col_offset": 106,
+      "filename": "app/netmon/admin.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 772,
+      "line_range": [
+        772,
+        773
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "773                      GROUP BY proto, dport ORDER BY n DESC LIMIT 15\"\"\", p)\n774         lanblk = q(f\"\"\"SELECT replaceOne(IPv6NumToString(src), '::ffff:', '') AS ip, count() AS n, uniq(dst) AS dsts, groupUniqArray(5)(dport) AS ports\n775                       FROM netmon.fw_events WHERE {fw_where(sc)} AND action = 'block' AND has({{flan:Array(Tuple(String, String))}}, (site, iface)) AND dir = 'in'\n776                       GROUP BY src ORDER BY n DESC LIMIT 15\"\"\", p)\n777         per = 50\n",
+      "col_offset": 23,
+      "end_col_offset": 50,
+      "filename": "app/netmon/admin.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 774,
+      "line_range": [
+        774,
+        775,
+        776
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "777         per = 50\n778         recent = q(f\"\"\"SELECT toUnixTimestamp64Milli(ts) AS ms, action, dir, iface, proto, replaceOne(IPv6NumToString(src), '::ffff:', '') AS src,\n779                        sport, replaceOne(IPv6NumToString(dst), '::ffff:', '') AS dst, dport, rulenr, rid, reason, tcpflags, length\n780                        FROM netmon.fw_events WHERE {fw_where(sc)} {act} ORDER BY ts DESC LIMIT {per} OFFSET {(max(1, page_) - 1) * per}\"\"\", p)\n781         for row in srcs + lanblk:\n",
+      "col_offset": 23,
+      "end_col_offset": 51,
+      "filename": "app/netmon/admin.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 778,
+      "line_range": [
+        778,
+        779,
+        780
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "797         q = dash.ch.query\n798         sigs = q(f\"\"\"SELECT sig_id, any(signature) AS signature, any(category) AS category, min(severity) AS severity, count() AS hits,\n799                     uniq(src) AS sources, groupUniqArray(3)(action) AS actions, toUInt32(max(ts)) AS last\n800                     FROM netmon.ids_events WHERE {fw_where(sc)} GROUP BY sig_id ORDER BY severity, hits DESC LIMIT 50\"\"\", p)\n801         recent = q(f\"\"\"SELECT toUnixTimestamp64Milli(ts) AS ms, sig_id, signature, category, severity, action, proto,\n",
+      "col_offset": 21,
+      "end_col_offset": 49,
+      "filename": "app/netmon/admin.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 798,
+      "line_range": [
+        798,
+        799,
+        800
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "800                     FROM netmon.ids_events WHERE {fw_where(sc)} GROUP BY sig_id ORDER BY severity, hits DESC LIMIT 50\"\"\", p)\n801         recent = q(f\"\"\"SELECT toUnixTimestamp64Milli(ts) AS ms, sig_id, signature, category, severity, action, proto,\n802                       replaceOne(IPv6NumToString(src), '::ffff:', '') AS src, sport, replaceOne(IPv6NumToString(dst), '::ffff:', '') AS dst,\n803                       dport, iface FROM netmon.ids_events WHERE {fw_where(sc)} ORDER BY ts DESC LIMIT 100\"\"\", p)\n804         for x in recent:\n",
+      "col_offset": 23,
+      "end_col_offset": 64,
+      "filename": "app/netmon/admin.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 801,
+      "line_range": [
+        801,
+        802,
+        803
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "64     for t in (\"app_members\", \"app_deps\"):\n65         conn.execute(f\"DELETE FROM {t} WHERE app_id=?\", (aid,))\n66     conn.execute(\"DELETE FROM apps WHERE id=?\", (aid,))\n",
+      "col_offset": 23,
+      "end_col_offset": 35,
+      "filename": "app/netmon/apps.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 65,
+      "line_range": [
+        65
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "401     for t in log_tables(ch):\n402         for r in ch.query(f\"SELECT toUInt32(toStartOfInterval(received, toIntervalSecond({{step:UInt32}}))) AS b, count() AS n \"\n403                           f\"FROM netmon.{t} WHERE received >= {{t0:DateTime}} AND received < {{t1:DateTime}} GROUP BY b\", p):\n404             x = out.setdefault(int(r[\"b\"]), {})\n",
+      "col_offset": 28,
+      "end_col_offset": 40,
+      "filename": "app/netmon/capacity.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 402,
+      "line_range": [
+        402,
+        403
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "699             try:\n700                 r = ch.query(f\"SELECT toUInt32(min({tcol})) AS f, countIf({tcol} > now() - INTERVAL 1 DAY) AS d1 FROM {p['d']}.`{p['t']}`\", {})[0]\n701                 if r[\"f\"]:\n",
+      "col_offset": 31,
+      "end_col_offset": 51,
+      "filename": "app/netmon/capacity.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 700,
+      "line_range": [
+        700
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "1090 def calibration_history(conn, metric=None, limit=60):\n1091     q = \"SELECT * FROM capacity_calib\" + (\" WHERE metric=?\" if metric else \"\") + \" ORDER BY ts DESC LIMIT ?\"\n1092     return [dict(r) for r in conn.execute(q, ((metric, limit) if metric else (limit,))).fetchall()]\n",
+      "col_offset": 8,
+      "end_col_offset": 38,
+      "filename": "app/netmon/capacity.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 1091,
+      "line_range": [
+        1091
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "126     def volume(self, sites, t0, t1):\n127         return self.q(sites, f\"\"\"SELECT {LOCAL_IP} AS l, sumIf(Bytes * SamplingRate, INB) AS in_b, sumIf(Bytes * SamplingRate, OUTB) AS out_b,\n128                    count() AS n FROM flows WHERE {self.W % ('v', 'v')} AND (INB OR OUTB) AND NOT FWORIG\n129             GROUP BY l HAVING in_b + out_b >= {{minb:UInt64}} ORDER BY in_b + out_b DESC LIMIT 2000\"\"\",\n130                       {\"v0\": t0, \"v1\": t1, \"minb\": MIN_BYTES // 10})\n",
+      "col_offset": 33,
+      "end_col_offset": 40,
+      "filename": "app/netmon/changes.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 127,
+      "line_range": [
+        127,
+        128,
+        129
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "140         out = \"toString(v)\" if what != \"ip\" else IPS.format(c=\"v\")\n141         return self.q(sites, f\"\"\"WITH a AS (\n142                 SELECT SrcAddr AS lr, {col} AS v, any(DstAS) AS asn, any(DstCountry) AS cc, any(DstPort) AS port,\n143                        sum(Bytes * SamplingRate) AS b, count() AS n, uniqExact(DstAddr) AS peers, toUInt32(min(TimeReceived)) AS first\n144                 FROM flows WHERE {self.W % ('a', 'a')} AND {self.INIT} AND NOT FWORIG AND {cond} GROUP BY lr, v HAVING n >= 2)\n145             SELECT {IPS.format(c='lr')} AS l, {out} AS v, asn, cc, port, b, n, peers, first FROM a\n146             WHERE (lr, v) NOT IN (SELECT DISTINCT SrcAddr, {col} FROM flows WHERE {self.W % ('l', 'l')} AND {self.INIT} AND NOT FWORIG\n147                                   AND SrcAddr IN (SELECT lr FROM a))\n148             ORDER BY b DESC LIMIT 300\"\"\", {\"a0\": a0, \"a1\": a1, \"l0\": l0, \"l1\": a0})\n149 \n",
+      "col_offset": 33,
+      "end_col_offset": 38,
+      "filename": "app/netmon/changes.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 141,
+      "line_range": [
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "154         \"\"\"(device, service port) pairs that answered outside clients in A but never in [l0, a0): newly observed exposure.\"\"\"\n155         return self.q(sites, f\"\"\"WITH a AS (\n156                 SELECT SrcAddr AS lr, SrcPort AS port, any(Proto) AS proto, uniqExact(DstAddr) AS clients, sum(Bytes * SamplingRate) AS b,\n157                        count() AS n, toUInt32(min(TimeReceived)) AS first FROM flows WHERE {self.W % ('a', 'a')} AND {self.ANS}\n158                 GROUP BY lr, port HAVING clients >= 2 AND n >= 4)\n159             SELECT {IPS.format(c='lr')} AS l, port, proto, clients, b, n, first FROM a\n160             WHERE (lr, port) NOT IN (SELECT DISTINCT SrcAddr, SrcPort FROM flows WHERE {self.W % ('l', 'l')} AND OUTB AND NOT FWORIG\n161                                      AND SrcAddr IN (SELECT lr FROM a))\n162             ORDER BY clients DESC LIMIT 200\"\"\", {\"a0\": a0, \"a1\": a1, \"l0\": l0, \"l1\": a0})\n163 \n",
+      "col_offset": 33,
+      "end_col_offset": 91,
+      "filename": "app/netmon/changes.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 155,
+      "line_range": [
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "165         \"\"\"Internal addresses receiving internet traffic in A but not in [l0, a0).\"\"\"\n166         return self.q(sites, f\"\"\"WITH a AS (SELECT DstAddr AS lr, count() AS n, sum(Bytes * SamplingRate) AS b, toUInt32(min(TimeReceived)) AS first\n167                 FROM flows WHERE {self.W % ('a', 'a')} AND INB AND TOLAN GROUP BY lr)\n168             SELECT {IPS.format(c='lr')} AS l, n, b, first FROM a\n169             WHERE lr NOT IN (SELECT DISTINCT DstAddr FROM flows WHERE {self.W % ('l', 'l')} AND INB AND TOLAN AND DstAddr IN (SELECT lr FROM a))\n170             ORDER BY n DESC LIMIT 200\"\"\", {\"a0\": a0, \"a1\": a1, \"l0\": l0, \"l1\": a0})\n171 \n",
+      "col_offset": 33,
+      "end_col_offset": 33,
+      "filename": "app/netmon/changes.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 166,
+      "line_range": [
+        166,
+        167,
+        168,
+        169,
+        170
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "182         for name, table in ((\"firewall log\", \"netmon.fw_events\"), (\"DNS query log\", \"netmon.dns_events\"), (\"system log\", \"netmon.sys_events\")):\n183             for r in self.ch.query(f\"\"\"SELECT site, uniqExact(toStartOfHour(ts)) AS h FROM {table}\n184                     WHERE site IN {{sites:Array(String)}} AND ts >= toDateTime({{t0:UInt32}}) AND ts < toDateTime({{t1:UInt32}}) GROUP BY site\"\"\", p):\n185                 out[(r[\"site\"], name)] = r[\"h\"]\n",
+      "col_offset": 39,
+      "end_col_offset": 91,
+      "filename": "app/netmon/changes.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 183,
+      "line_range": [
+        183,
+        184
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "402             ids = \",\".join(\"?\" * len(sites))\n403             for r in self.conn.execute(f\"SELECT id, site FROM identities WHERE status='active' AND basis IN ('mac','random-mac') \"\n404                                        f\"AND created_at>=? AND created_at<? AND site IN ({ids}) LIMIT 100\", (a0, a1, *[s[\"id\"] for s in sites])).fetchall():\n405                 ip = idn.current_ip(self.conn, r[\"id\"])\n",
+      "col_offset": 41,
+      "end_col_offset": 89,
+      "filename": "app/netmon/changes.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 403,
+      "line_range": [
+        403,
+        404
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "30     addresses are skipped). Formatting every row's address to a string for has() was 5-6x slower.\"\"\"\n31     return (f\"{col} IN (SELECT toIPv6(x) FROM (SELECT arrayJoin({{{param}:Array(String)}}) AS x) \"\n32             f\"WHERE isIPv4String(x) OR isIPv6String(x))\")\n33 PRESETS = {\"15m\": 900, \"1h\": 3600, \"6h\": 21600, \"24h\": 86400, \"7d\": 604800}\n",
+      "col_offset": 19,
+      "end_col_offset": 66,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 31,
+      "line_range": [
+        31,
+        32
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "233         t = self.table_for(sc) if not (sc.ip_level) else \"flows\"\n234         r = self.q(sc, f\"\"\"\n235             SELECT sumIf(Bytes * SamplingRate, INB) AS in_b, sumIf(Bytes * SamplingRate, OUTB) AS out_b\n236             FROM {t} WHERE {self.where(sc, t)}\"\"\")[0]\n237         r2 = self.q(sc, f\"\"\"\n",
+      "col_offset": 27,
+      "end_col_offset": 17,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 234,
+      "line_range": [
+        234,
+        235,
+        236
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "236             FROM {t} WHERE {self.where(sc, t)}\"\"\")[0]\n237         r2 = self.q(sc, f\"\"\"\n238             SELECT count() AS flows,\n239                    uniqExactIf(DstAddr, INB AND TOLAN) AS servers,\n240                    uniq(if(INB, SrcAddr, DstAddr)) AS peers,\n241                    uniqIf(if(INB, SrcCountry, DstCountry), if(INB, SrcCountry, DstCountry) != '') AS countries\n242             FROM flows WHERE {self.where(sc)}\"\"\")[0]\n243         out = {\"in_b\": int(r[\"in_b\"]), \"out_b\": int(r[\"out_b\"]), **{k: int(v) for k, v in r2.items()}}\n",
+      "col_offset": 28,
+      "end_col_offset": 29,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 237,
+      "line_range": [
+        237,
+        238,
+        239,
+        240,
+        241,
+        242
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "248         t, b = self.table_for(sc), sc.bucket\n249         rows = self.q(sc, f\"\"\"\n250             SELECT toUInt32(toStartOfInterval(TimeReceived, INTERVAL {{b:UInt32}} SECOND)) AS ts,\n251                    sumIf(Bytes * SamplingRate, INB) AS in_b, sumIf(Bytes * SamplingRate, OUTB) AS out_b, count() AS n\n252             FROM {t} WHERE {self.where(sc, t)} GROUP BY ts ORDER BY ts\"\"\", {\"b\": b})\n253         by = {r[\"ts\"]: r for r in rows}\n",
+      "col_offset": 30,
+      "end_col_offset": 17,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 249,
+      "line_range": [
+        249,
+        250,
+        251,
+        252
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "271         t = self.table_for(sc)\n272         rows = self.q(sc, f\"\"\"\n273             SELECT if(INB, SrcCountry, DstCountry) AS cc,\n274                    sumIf(Bytes * SamplingRate, INB) AS in_b, sumIf(Bytes * SamplingRate, OUTB) AS out_b,\n275                    sum(Packets) AS packets, topK(1)(if(INB, SrcAS, DstAS)) AS top_as\n276             FROM {t} WHERE {self.where(sc, t)} GROUP BY cc ORDER BY in_b + out_b DESC LIMIT {{l:UInt32}}\"\"\", {\"l\": limit})\n277         extra = {(r[\"cc\"] or \"\").strip(\"\\x00\"): r for r in self.q(sc, f\"\"\"\n",
+      "col_offset": 30,
+      "end_col_offset": 17,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 272,
+      "line_range": [
+        272,
+        273,
+        274,
+        275,
+        276
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "276             FROM {t} WHERE {self.where(sc, t)} GROUP BY cc ORDER BY in_b + out_b DESC LIMIT {{l:UInt32}}\"\"\", {\"l\": limit})\n277         extra = {(r[\"cc\"] or \"\").strip(\"\\x00\"): r for r in self.q(sc, f\"\"\"\n278             SELECT if(INB, SrcCountry, DstCountry) AS cc, count() AS flows,\n279                    uniqExactIf(DstAddr, INB AND TOLAN) AS servers, uniq(if(INB, SrcAddr, DstAddr)) AS peers\n280             FROM flows WHERE {self.where(sc)} GROUP BY cc\"\"\")}\n281         out = []\n",
+      "col_offset": 74,
+      "end_col_offset": 29,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 277,
+      "line_range": [
+        277,
+        278,
+        279,
+        280
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "291         pairs = {}\n292         for r in self.q(sc, f\"\"\"\n293             SELECT if(INB, SrcCountry, DstCountry) AS cc, toUInt8(INB) AS inb, {IPS.format(c='SrcAddr')} AS src, {IPS.format(c='DstAddr')} AS dst,\n294                    sum(Bytes * SamplingRate) AS b, count() AS flows\n295             FROM flows WHERE {self.where(sc)} GROUP BY cc, inb, src, dst ORDER BY b DESC LIMIT 25 BY cc, inb\"\"\", ttl=30):\n296             pairs.setdefault((r[\"cc\"] or \"\").strip(\"\\x00\") or \"??\", []).append(self.pair(r[\"src\"], r[\"dst\"], r[\"b\"], r[\"flows\"], \"in\" if r[\"inb\"] else \"out\"))\n",
+      "col_offset": 32,
+      "end_col_offset": 79,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 292,
+      "line_range": [
+        292,
+        293,
+        294,
+        295
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "318         \"\"\"The busiest remote endpoints in one country (for placing that country's traffic by region on the map).\"\"\"\n319         rows = self.q(sc, f\"\"\"\n320             SELECT {REMOTE_IP} AS ip, sumIf(Bytes * SamplingRate, INB) AS in_b, sumIf(Bytes * SamplingRate, OUTB) AS out_b, count() AS flows,\n321                    topKWeighted(1)({LOCAL_IP}, toUInt64(Bytes * SamplingRate)) AS loc\n322             FROM flows WHERE {self.where(sc)} AND if(INB, SrcCountry, DstCountry) = {{cc:String}}\n323             GROUP BY if(INB, SrcAddr, DstAddr) ORDER BY in_b + out_b DESC LIMIT {{l:UInt32}}\"\"\", {\"cc\": cc, \"l\": limit}, ttl=60)\n324         return [{\"ip\": r[\"ip\"], \"cc\": cc, \"in_b\": int(r[\"in_b\"]), \"out_b\": int(r[\"out_b\"]), \"flows\": int(r[\"flows\"]),\n",
+      "col_offset": 30,
+      "end_col_offset": 19,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 319,
+      "line_range": [
+        319,
+        320,
+        321,
+        322,
+        323
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "342         x = {\"subj\": subject or \"\", \"peers\": peers}\n343         remotes = self.q(sc, f\"\"\"\n344             SELECT {REMOTE_IP} AS ip, any(if(INB, SrcCountry, DstCountry)) AS cc, any(if(INB, SrcAS, DstAS)) AS asn,\n345                    sumIf(Bytes * SamplingRate, INB) AS in_b, sumIf(Bytes * SamplingRate, OUTB) AS out_b, count() AS flows,\n346                    topK(8)(DstPort) AS ports, any(Proto) AS proto, topKWeighted(1)({LOCAL_IP}, toUInt64(Bytes * SamplingRate)) AS loc,\n347                    min(toUnixTimestamp(TimeReceived)) AS first, max(toUnixTimestamp(TimeReceived)) AS last\n348             FROM flows WHERE {w} GROUP BY if(INB, SrcAddr, DstAddr) ORDER BY has({{peers:Array(String)}}, ip) DESC, in_b + out_b DESC LIMIT 40\"\"\", x, ttl=60)   # named peers first, never cut off\n349         ports = self.q(sc, f\"\"\"\n",
+      "col_offset": 33,
+      "end_col_offset": 19,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 343,
+      "line_range": [
+        343,
+        344,
+        345,
+        346,
+        347,
+        348
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "348             FROM flows WHERE {w} GROUP BY if(INB, SrcAddr, DstAddr) ORDER BY has({{peers:Array(String)}}, ip) DESC, in_b + out_b DESC LIMIT 40\"\"\", x, ttl=60)   # named peers first, never cut off\n349         ports = self.q(sc, f\"\"\"\n350             SELECT DstPort AS port, Proto AS proto, count() AS flows, uniqExact(if(INB, SrcAddr, DstAddr)) AS remotes,\n351                    sum(Bytes * SamplingRate) AS b, countIf(INB) AS in_flows, countIf(OUTB) AS out_flows,\n352                    if(Proto = 6, dictGetOrDefault('tcp', 'name', toUInt64(DstPort), ''),\n353                       if(Proto = 17, dictGetOrDefault('udp', 'name', toUInt64(DstPort), ''), '')) AS svc\n354             FROM flows WHERE {w} GROUP BY port, proto ORDER BY flows DESC LIMIT 30\"\"\", x, ttl=60)\n355         cc = self.q(sc, f\"\"\"\n",
+      "col_offset": 31,
+      "end_col_offset": 29,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 349,
+      "line_range": [
+        349,
+        350,
+        351,
+        352,
+        353,
+        354
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "354             FROM flows WHERE {w} GROUP BY port, proto ORDER BY flows DESC LIMIT 30\"\"\", x, ttl=60)\n355         cc = self.q(sc, f\"\"\"\n356             SELECT if(INB, SrcCountry, DstCountry) AS cc, sumIf(Bytes * SamplingRate, INB) AS in_b, sumIf(Bytes * SamplingRate, OUTB) AS out_b,\n357                    count() AS flows, uniq(if(INB, SrcAddr, DstAddr)) AS peers, topK(1)(if(INB, SrcAS, DstAS)) AS top_as\n358             FROM flows WHERE {w} GROUP BY cc ORDER BY in_b + out_b DESC LIMIT 250\"\"\", x, ttl=60)\n359         out_r = [{\"ip\": r[\"ip\"], \"cc\": (r[\"cc\"] or \"\").strip(\"\\x00\") or \"??\", \"asn\": int(r[\"asn\"] or 0), \"in_b\": int(r[\"in_b\"]), \"out_b\": int(r[\"out_b\"]),\n",
+      "col_offset": 28,
+      "end_col_offset": 29,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 355,
+      "line_range": [
+        355,
+        356,
+        357,
+        358
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "389     def servers(self, sc: Scope, limit=500):\n390         rx = self.q(sc, f\"\"\"\n391             SELECT {IPS.format(c='DstAddr')} AS ip, sum(Bytes * SamplingRate) AS rx, count() AS flows,\n392                    uniq(SrcAddr) AS peers, uniqIf(SrcCountry, SrcCountry != '') AS countries,\n393                    toUInt32(max(TimeReceived)) AS last, topK(1)({IPS.format(c='SrcAddr')}) AS top_remote\n394             FROM flows WHERE {self.where(sc)} AND INB AND TOLAN GROUP BY DstAddr ORDER BY rx DESC LIMIT {{l:UInt32}}\"\"\",\n395                     {\"l\": limit})\n",
+      "col_offset": 28,
+      "end_col_offset": 19,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 390,
+      "line_range": [
+        390,
+        391,
+        392,
+        393,
+        394
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "397         exp = tuples(sorted({(e.public_ip, p) for e in self.cfg.exposures for p in range(e.lo, e.hi + 1) if e.public_ip not in bins}))\n398         btx = self.q(sc, f\"\"\"\n399             SELECT {IPS.format(c='SrcAddr')} AS src, sum(Bytes * SamplingRate) AS tx, toUInt32(max(TimeReceived)) AS last\n400             FROM flows WHERE {self.where(sc)} AND OUTB AND {ip_set('SrcAddr', 'bins')}\n401             GROUP BY SrcAddr\"\"\", {\"bins\": sorted(bins)}) if bins else []\n402         tx = self.q(sc, f\"\"\"\n",
+      "col_offset": 29,
+      "end_col_offset": 19,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 398,
+      "line_range": [
+        398,
+        399,
+        400,
+        401
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "401             GROUP BY SrcAddr\"\"\", {\"bins\": sorted(bins)}) if bins else []\n402         tx = self.q(sc, f\"\"\"\n403             SELECT {IPS.format(c='SrcAddr')} AS src, SrcPort AS sport, Proto AS proto, sum(Bytes * SamplingRate) AS tx,\n404                    toUInt32(max(TimeReceived)) AS last\n405             FROM flows WHERE {self.where(sc)} AND OUTB AND SrcAddr IN {PUBS}\n406               AND has({{exp:Array(Tuple(String, UInt16))}}, ({IPS.format(c='SrcAddr')}, SrcPort))\n407             GROUP BY SrcAddr, sport, proto\"\"\", {\"exp\": exp, \"pubs\": self.public_ips()})\n408         hosts = {}\n",
+      "col_offset": 28,
+      "end_col_offset": 19,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 402,
+      "line_range": [
+        402,
+        403,
+        404,
+        405,
+        406,
+        407
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "476                f\"AND NOT {ip_set('DstAddr', 'nat')} AND ExporterName NOT IN {{capx:Array(String)}}\")\n477         ret = lambda bucket: f\"\"\"SELECT {bucket} AS b, ExporterName AS ex, SrcAddr AS x, SrcPort AS p, Proto AS pr,\n478                   groupUniqArray(3)({IPS.format(c='DstAddr')}) AS hosts\n479                   FROM flows WHERE {self.where(sc)} AND INB AND TOLAN AND {lan} GROUP BY b, ex, x, p, pr\"\"\"\n480         SYN = \"Proto = 6 AND bitAnd(TCPFlags, 2) != 0 AND bitAnd(TCPFlags, 16) = 0\"   # SYN seen, never ACK: unanswered attempt\n",
+      "col_offset": 33,
+      "end_col_offset": 40,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 477,
+      "line_range": [
+        477,
+        478,
+        479
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "480         SYN = \"Proto = 6 AND bitAnd(TCPFlags, 2) != 0 AND bitAnd(TCPFlags, 16) = 0\"   # SYN seen, never ACK: unanswered attempt\n481         rows = self.q(sc, f\"\"\"\n482             WITH e AS (\n483                 SELECT toStartOfMinute(TimeReceived) AS m, toStartOfFiveMinutes(TimeReceived) AS b5, ExporterName AS ex,\n484                        DstAddr AS x, DstPort AS p, Proto AS pr,\n485                        sumIf(Bytes * SamplingRate, NOT ({SYN})) AS bytes, sumIf(Bytes * SamplingRate, {SYN}) AS syn_bytes,\n486                        countIf({SYN}) AS syn_only\n487                 FROM flows WHERE {self.where(sc)} AND OUTB AND {ip_set('SrcAddr', 'nat')}\n488                 GROUP BY m, b5, ex, x, p, pr),\n489             r1 AS ({ret(\"toStartOfMinute(TimeReceived)\")}),\n490             r5 AS ({ret(\"toStartOfFiveMinutes(TimeReceived)\")}),\n491             w AS ({ret(\"toDateTime(0)\")}),\n492             j AS (\n493                 SELECT e.ex AS ex, e.bytes AS bytes, e.syn_bytes AS syn_bytes, e.syn_only AS syn_only,\n494                        multiIf(has({{capx:Array(String)}}, e.ex), 'wan_only', length(r1.hosts) = 1, 'high',\n495                                length(r1.hosts) = 0 AND length(r5.hosts) = 1, 'medium',\n496                                length(r1.hosts) = 0 AND length(r5.hosts) = 0 AND length(w.hosts) = 1, 'low',\n497                                length(r1.hosts) > 1 OR length(r5.hosts) > 1 OR length(w.hosts) > 1, 'ambiguous', 'no_return') AS c0,\n498                        multiIf(c0 = 'high', r1.hosts[1], c0 = 'medium', r5.hosts[1], c0 = 'low', w.hosts[1], '') AS h0\n499                 FROM e LEFT JOIN r1 ON e.m = r1.b AND e.ex = r1.ex AND e.x = r1.x AND e.p = r1.p AND e.pr = r1.pr\n500                        LEFT JOIN r5 ON e.b5 = r5.b AND e.ex = r5.ex AND e.x = r5.x AND e.p = r5.p AND e.pr = r5.pr\n501                        LEFT JOIN w ON e.ex = w.ex AND e.x = w.x AND e.p = w.p AND e.pr = w.pr)\n502             SELECT t.1 AS conf, t.2 AS host, ex, sum(t.3) AS nbytes, sum(if(t.1 = 'unanswered', syn_only, 0)) AS syn_n, count() AS groups\n503             FROM j ARRAY JOIN [(c0, h0, bytes), ('unanswered', '', syn_bytes)] AS t\n504             WHERE t.3 > 0 OR (t.1 = 'unanswered' AND syn_only > 0)\n505             GROUP BY conf, host, ex\"\"\", {\"nat\": nat, \"inets\": inets, \"capx\": cap_exps}, ttl=30)\n506         out = {**empty, \"hosts\": [], \"capped\": {\"bytes\": 0, \"reasons\": []}, \"limits\": []}\n",
+      "col_offset": 30,
+      "end_col_offset": 56,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 481,
+      "line_range": [
+        481,
+        482,
+        483,
+        484,
+        485,
+        486,
+        487,
+        488,
+        489,
+        490,
+        491,
+        492,
+        493,
+        494,
+        495,
+        496,
+        497,
+        498,
+        499,
+        500,
+        501,
+        502,
+        503,
+        504,
+        505
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "531         t = self.table_for(sc)\n532         rows = self.q(sc, f\"\"\"\n533             SELECT if(INB, SrcAS, DstAS) AS asn, sumIf(Bytes * SamplingRate, INB) AS in_b,\n534                    sumIf(Bytes * SamplingRate, OUTB) AS out_b, topK(1)(if(INB, SrcCountry, DstCountry)) AS cc\n535             FROM {t} WHERE {self.where(sc, t)} GROUP BY asn ORDER BY in_b + out_b DESC LIMIT {{l:UInt32}}\"\"\", {\"l\": limit})\n536         out = [{\"asn\": int(r[\"asn\"]), \"in_b\": int(r[\"in_b\"]), \"out_b\": int(r[\"out_b\"]),\n",
+      "col_offset": 30,
+      "end_col_offset": 17,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 532,
+      "line_range": [
+        532,
+        533,
+        534,
+        535
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "540     def remotes(self, sc: Scope, limit=15):\n541         rows = self.q(sc, f\"\"\"\n542             SELECT {REMOTE_IP} AS ip, any(if(INB, SrcCountry, DstCountry)) AS cc, any(if(INB, SrcAS, DstAS)) AS asn,\n543                    sumIf(Bytes * SamplingRate, INB) AS in_b, sumIf(Bytes * SamplingRate, OUTB) AS out_b, count() AS flows\n544             FROM flows WHERE {self.where(sc)} GROUP BY if(INB, SrcAddr, DstAddr) ORDER BY in_b + out_b DESC LIMIT {{l:UInt32}}\"\"\", {\"l\": limit})\n545         for r in rows:\n",
+      "col_offset": 30,
+      "end_col_offset": 19,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 541,
+      "line_range": [
+        541,
+        542,
+        543,
+        544
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "550     def services(self, sc: Scope, limit=15):\n551         exposed = self.q(sc, f\"\"\"\n552             SELECT {IPS.format(c='DstAddr')} AS ip, Proto AS proto, DstPort AS port, sum(Bytes * SamplingRate) AS b,\n553                    uniq(SrcAddr) AS clients, count() AS flows\n554             FROM flows WHERE {self.where(sc)} AND INB AND TOLAN AND DstPort < 32768\n555             GROUP BY DstAddr, proto, port ORDER BY b DESC LIMIT 400\"\"\")\n556         ex = []\n",
+      "col_offset": 33,
+      "end_col_offset": 19,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 551,
+      "line_range": [
+        551,
+        552,
+        553,
+        554,
+        555
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "562                            \"evidence\": \"Exposed service (port forward)\"})\n563         used = self.q(sc, f\"\"\"\n564             SELECT Proto AS proto, SrcPort AS port, sum(Bytes * SamplingRate) AS b, uniq(DstAddr) AS servers,\n565                    if(Proto = 6, dictGetOrDefault('tcp', 'name', toUInt64(SrcPort), ''),\n566                       if(Proto = 17, dictGetOrDefault('udp', 'name', toUInt64(SrcPort), ''), '')) AS svc\n567             FROM flows WHERE {self.where(sc)} AND INB AND TOLAN AND (SrcPort < 1024 OR has({{svc:Array(UInt16)}}, SrcPort))\n568               AND DstPort >= 1024\n569             GROUP BY proto, port ORDER BY b DESC LIMIT {{l:UInt32}}\"\"\", {\"l\": limit})\n570         for u in used:\n",
+      "col_offset": 30,
+      "end_col_offset": 29,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 563,
+      "line_range": [
+        563,
+        564,
+        565,
+        566,
+        567,
+        568,
+        569
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "600         pnum = {\"tcp\": \"Proto = 6\", \"udp\": \"Proto = 17\", \"icmp\": \"Proto IN (1, 58)\", \"other\": \"Proto NOT IN (1, 6, 17, 58)\"}.get(proto)\n601         base = f\"\"\"\n602             SELECT {IPS.format(c='DstAddr')} AS server, {IPS.format(c='SrcAddr')} AS remote, Proto AS proto,\n603                    multiIf(SrcPort < 1024 OR has({{svc:Array(UInt16)}}, SrcPort), SrcPort,\n604                            DstPort < 32768, DstPort, 0) AS svc_port,\n605                    multiIf(SrcPort < 1024 OR has({{svc:Array(UInt16)}}, SrcPort), 'remote',\n606                            DstPort < 32768, 'server', 'unknown') AS svc_side,\n607                    sum(Bytes * SamplingRate) AS rx, sum(Packets) AS pkts, count() AS flows,\n608                    toUInt32(min(TimeReceived)) AS first, toUInt32(max(TimeReceived)) AS last,\n609                    any(SrcCountry) AS cc, any(SrcAS) AS asn, groupUniqArray(4)(DstPort) AS server_ports,\n610                    groupUniqArray(4)(SrcPort) AS remote_ports\n611             FROM flows WHERE {self.where(sc)} AND INB AND TOLAN{\" AND \" + pnum if pnum else \"\"}\n612             GROUP BY DstAddr, SrcAddr, proto, svc_port, svc_side {having}\"\"\"\n613         total = self.q(sc, f\"SELECT count() AS n FROM ({base})\")[0][\"n\"]\n",
+      "col_offset": 19,
+      "end_col_offset": 19,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 601,
+      "line_range": [
+        601,
+        602,
+        603,
+        604,
+        605,
+        606,
+        607,
+        608,
+        609,
+        610,
+        611,
+        612
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "612             GROUP BY DstAddr, SrcAddr, proto, svc_port, svc_side {having}\"\"\"\n613         total = self.q(sc, f\"SELECT count() AS n FROM ({base})\")[0][\"n\"]\n614         rows = self.q(sc, f\"{base} ORDER BY {order} LIMIT {{per:UInt32}} OFFSET {{off:UInt32}}\",\n",
+      "col_offset": 29,
+      "end_col_offset": 55,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 613,
+      "line_range": [
+        613
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "657         p = {\"b0\": max(0, sc.start - days * 86400)}\n658         rows = self.q(sc, f\"\"\"\n659             SELECT 'country' AS kind, SrcCountry AS v FROM flows\n660             WHERE {self.where(sc)} AND INB AND TOLAN AND SrcCountry != ''\n661               AND SrcCountry NOT IN (SELECT SrcCountry FROM flows WHERE ExporterName IN {{exps:Array(String)}}\n662                     AND TimeReceived >= toDateTime({{b0:UInt32}}) AND TimeReceived < toDateTime({{t0:UInt32}})\n663                     AND INB AND TOLAN AND {IPS.format(c='DstAddr')} = {{host:String}})\n664             GROUP BY v\n665             UNION ALL\n666             SELECT 'asn' AS kind, toString(SrcAS) AS v FROM flows\n667             WHERE {self.where(sc)} AND INB AND TOLAN AND SrcAS != 0\n668               AND SrcAS NOT IN (SELECT SrcAS FROM flows WHERE ExporterName IN {{exps:Array(String)}}\n669                     AND TimeReceived >= toDateTime({{b0:UInt32}}) AND TimeReceived < toDateTime({{t0:UInt32}})\n670                     AND INB AND TOLAN AND {IPS.format(c='DstAddr')} = {{host:String}})\n671             GROUP BY v LIMIT 100\"\"\", p)\n672         return rows\n",
+      "col_offset": 30,
+      "end_col_offset": 18,
+      "filename": "app/netmon/dash.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 658,
+      "line_range": [
+        658,
+        659,
+        660,
+        661,
+        662,
+        663,
+        664,
+        665,
+        666,
+        667,
+        668,
+        669,
+        670,
+        671
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "21 # Capture exporters (pfSense softflowd on WAN): DstAddr is the address as seen on the WAN.\n22 INBOUND = f\"\"\"\n23 SELECT TimeReceived AS t, {IP.format(col='DstAddr')} AS local, {IP.format(col='SrcAddr')} AS peer,\n24        DstPort AS local_port, SrcPort AS peer_port, Proto AS proto, Bytes AS bytes,\n25        Packets AS packets, SrcCountry AS cc, SrcAS AS asn,\n26        ((has({{svc:Array(UInt16)}}, peer_port) OR peer_port < 1024) AND local_port >= 1024) AS local_initiated\n27 FROM flows\n28 WHERE ExporterName = {{exporter:String}} AND INB AND TOLAN\n29 \"\"\"\n30 \n",
+      "col_offset": 14,
+      "end_col_offset": 26,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 22,
+      "line_range": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "31 # Outbound across WAN: SrcAddr is post-NAT. FWORIG = firewall-originated (routed exporters only).\n32 OUTBOUND = f\"\"\"\n33 SELECT TimeReceived AS t, {IP.format(col='SrcAddr')} AS src, SrcPort AS sport,\n34        {IP.format(col='DstAddr')} AS dst, DstPort AS dport, Proto AS proto, Bytes AS bytes,\n35        Packets AS packets, DstCountry AS cc, DstAS AS asn, FWORIG AS fw_origin\n36 FROM flows\n37 WHERE ExporterName = {{exporter:String}} AND OUTB\n38 \"\"\"\n39 \n",
+      "col_offset": 15,
+      "end_col_offset": 26,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 32,
+      "line_range": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "142         # one pass over baseline + window (a NOT IN over the baseline re-expanded the CTE and ran 14-45 s, v1.63)\n143         sql = f\"\"\"\n144         WITH conv AS ({INBOUND})\n145         SELECT local, {col} AS v, countIf(cur) AS flows, sumIf(bytes, cur) AS bytes,\n146                groupUniqArrayIf(5)(peer, cur) AS peers, groupUniqArrayIf(5)(peer_port, cur) AS ports,\n147                any(dictGetOrDefault('asns', 'name', asn, '')) AS asname\n148         FROM (SELECT *, t >= toDateTime({{ws:UInt32}}) AND local_initiated AS cur FROM conv\n149               WHERE t >= toDateTime({{bs:UInt32}}) AND t < toDateTime({{we:UInt32}}) AND {notempty})\n150         GROUP BY local, v\n151         HAVING flows >= {{min:UInt32}} AND countIf(t < toDateTime({{ws:UInt32}})) = 0\n152         ORDER BY bytes DESC LIMIT 200\"\"\"\n153         params = {\"ws\": ws, \"we\": we, \"bs\": bs, \"min\": rc[\"min_flows\"]}\n",
+      "col_offset": 18,
+      "end_col_offset": 22,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 143,
+      "line_range": [
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "217         ws, we, _ = self.windows(now)\n218         sql = f\"\"\"\n219         WITH conv AS ({INBOUND})\n220         SELECT local, proto, local_port, count() AS flows, sum(bytes) AS bytes,\n221                uniqExact(peer) AS peers, groupUniqArray(5)(peer) AS sample_peers,\n222                groupUniqArray(5)(cc) AS countries\n223         FROM conv\n224         WHERE t >= toDateTime({{ws:UInt32}}) AND t < toDateTime({{we:UInt32}})\n225           AND proto IN (6, 17) AND local_port < {{floor:UInt16}} AND peer_port >= 1024\n226           AND NOT has({{svc:Array(UInt16)}}, peer_port)\n227         GROUP BY local, proto, local_port ORDER BY flows DESC LIMIT 500\"\"\"\n228         params = {\"ws\": ws, \"we\": we, \"floor\": rc[\"ephemeral_floor\"]}\n",
+      "col_offset": 18,
+      "end_col_offset": 22,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 218,
+      "line_range": [
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "262         ws, we, bs = self.windows(now)\n263         sql = f\"\"\"\n264         WITH o AS ({OUTBOUND})\n265         SELECT src, toUInt32(toStartOfHour(t)) AS h, sum(bytes) AS bytes\n266         FROM o WHERE t >= toDateTime({{bs:UInt32}}) AND t < toDateTime({{ws:UInt32}}) AND NOT fw_origin\n267         GROUP BY src, h\"\"\"\n268         cur_sql = f\"\"\"\n",
+      "col_offset": 18,
+      "end_col_offset": 19,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 263,
+      "line_range": [
+        263,
+        264,
+        265,
+        266,
+        267
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "267         GROUP BY src, h\"\"\"\n268         cur_sql = f\"\"\"\n269         WITH o AS ({OUTBOUND})\n270         SELECT src, sum(bytes) AS bytes, uniqExact(dst) AS dsts,\n271                topK(5)(dst) AS top_dsts, topK(5)(sport) AS top_sports, topK(3)(proto) AS protos\n272         FROM o WHERE t >= toDateTime({{ws:UInt32}}) AND t < toDateTime({{we:UInt32}}) AND NOT fw_origin\n273         GROUP BY src HAVING bytes >= {{min:UInt64}}\"\"\"\n274         cur = self.q(cur_sql, {\"ws\": ws, \"we\": we, \"min\": rc[\"min_bytes\"]})\n",
+      "col_offset": 22,
+      "end_col_offset": 19,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 268,
+      "line_range": [
+        268,
+        269,
+        270,
+        271,
+        272,
+        273
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "288             for xid, peer, svc in bl.volume_exceptions(self.conn, \"outbound_volume\", r[\"src\"], r[\"src\"], now, self.site):\n289                 rows = self.q(f\"\"\"WITH o AS ({OUTBOUND}) SELECT dst, dport, proto, sum(bytes) AS b FROM o\n290                     WHERE t >= toDateTime({{ws:UInt32}}) AND t < toDateTime({{we:UInt32}}) AND NOT fw_origin AND src = {{src:String}}\n291                     GROUP BY dst, dport, proto ORDER BY b DESC LIMIT 500\"\"\", {\"ws\": ws, \"we\": we, \"src\": r[\"src\"]})\n292                 part = sum(x[\"b\"] for x in rows if bl._in(peer, x[\"dst\"]) and\n",
+      "col_offset": 34,
+      "end_col_offset": 45,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 289,
+      "line_range": [
+        289,
+        290,
+        291
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "375         ws = we - rc[\"window_minutes\"] * 60\n376         sql = f\"\"\"\n377         WITH o AS ({OUTBOUND})\n378         SELECT src, uniqExact(dst) AS dsts, max(ports_per_dst) AS max_ports, count() AS flows,\n379                argMax(dst, ports_per_dst) AS top_dst, uniqExact(dport) AS distinct_ports, groupUniqArray(10)(dport) AS sample_ports\n380         -- UDP 33434-33534 are traceroute/mtr probe ports: one path trace uses dozens of them, so they never count as a port scan\n381         FROM (SELECT src, dst, dport, uniqExactIf(dport, NOT (proto = 17 AND dport BETWEEN 33434 AND 33534))\n382                      OVER (PARTITION BY src, dst) AS ports_per_dst\n383               FROM o WHERE t >= toDateTime({{ws:UInt32}}) AND t < toDateTime({{we:UInt32}}) AND NOT fw_origin\n384                 -- keep host-initiated traffic only: drop replies from port forwards and server ports\n385                 AND sport >= 1024 AND NOT has({{svc:Array(UInt16)}}, sport)\n386                 AND NOT has({{exp:Array(Tuple(String, UInt16))}}, (src, sport))\n387                 AND NOT (sport >= 32768 AND dport >= 32768))\n388         GROUP BY src HAVING dsts >= {{p:UInt32}} OR max_ports >= {{pp:UInt32}}\"\"\"\n389         params = {\"ws\": ws, \"we\": we, \"p\": rc[\"min_peers\"], \"pp\": rc[\"min_ports_per_peer\"],\n",
+      "col_offset": 18,
+      "end_col_offset": 19,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 376,
+      "line_range": [
+        376,
+        377,
+        378,
+        379,
+        380,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386,
+        387,
+        388
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "394             # every port actually seen on the top destination, so the evidence is complete rather than a sample\n395             tp = self.q(f\"\"\"WITH o AS ({OUTBOUND}) SELECT dport, proto, count() AS n FROM o\n396                 WHERE t >= toDateTime({{ws:UInt32}}) AND t < toDateTime({{we:UInt32}}) AND NOT fw_origin\n397                   AND src = {{s:String}} AND dst = {{d:String}} GROUP BY dport, proto ORDER BY dport\"\"\",\n398                         {\"ws\": ws, \"we\": we, \"s\": r[\"src\"], \"d\": r[\"top_dst\"]})\n",
+      "col_offset": 28,
+      "end_col_offset": 39,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 395,
+      "line_range": [
+        395,
+        396,
+        397
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "431             return {\"\"}\n432         rows = self.q(f\"\"\"SELECT DISTINCT {IP.format(col='DstAddr')} AS h FROM flows WHERE ExporterName = {{exporter:String}} AND INB AND TOLAN\n433                           AND TimeReceived >= toDateTime({{ws:UInt32}}) AND TimeReceived < toDateTime({{we:UInt32}}) + 120\n434                           AND has({{p:Array(String)}}, {IP.format(col='SrcAddr')}) LIMIT 50\"\"\",\n435                       {\"ws\": int(ws), \"we\": int(we), \"p\": [str(x) for x in peers][:200]})\n",
+      "col_offset": 26,
+      "end_col_offset": 42,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 432,
+      "line_range": [
+        432,
+        433,
+        434
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "462         own = sorted({x[\"internal\"].removesuffix(\"/32\") for x in self.cfg.raw.get(\"binat\", []) if x[\"external\"].removesuffix(\"/32\") != src})\n463         rows = self.q(f\"\"\"\n464             WITH e AS (SELECT DISTINCT dst FROM ({OUTBOUND}) WHERE t >= toDateTime({{ws:UInt32}}) AND t < toDateTime({{we:UInt32}})\n465                          AND src = {{s:String}} AND NOT fw_origin AND sport >= 1024 AND NOT has({{svc:Array(UInt16)}}, sport)\n466                          AND NOT has({{exp:Array(Tuple(String, UInt16))}}, (src, sport)) AND NOT (sport >= 32768 AND dport >= 32768)),\n467                  r AS (SELECT {IP.format(col='SrcAddr')} AS dst, groupUniqArrayIf(21)({IP.format(col='DstAddr')}, NOT has({{own:Array(String)}}, {IP.format(col='DstAddr')})) AS hosts FROM flows\n468                        WHERE ExporterName = {{exporter:String}} AND INB AND TOLAN\n469                          AND TimeReceived >= toDateTime({{ws:UInt32}}) AND TimeReceived < toDateTime({{we:UInt32}}) + 120\n470                          AND {IP.format(col='SrcAddr')} IN (SELECT dst FROM e) GROUP BY dst)\n471             SELECT multiIf(length(r.hosts) = 1, 'one', length(r.hosts) > 1, 'many', 'none') AS k, if(k = 'one', r.hosts[1], '') AS host,\n472                    if(k = 'many', arraySort(r.hosts), []) AS several, count() AS dsts\n473             FROM e LEFT JOIN r ON e.dst = r.dst GROUP BY k, host, several ORDER BY dsts DESC\"\"\",\n474                       {\"ws\": ws, \"we\": we, \"s\": src, \"exp\": self.exposed_public_ports(), \"own\": own})\n",
+      "col_offset": 26,
+      "end_col_offset": 49,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 463,
+      "line_range": [
+        463,
+        464,
+        465,
+        466,
+        467,
+        468,
+        469,
+        470,
+        471,
+        472,
+        473
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "496         ws = we - rc[\"hours\"] * 3600\n497         sql = f\"\"\"\n498         WITH conv AS ({INBOUND})\n499         SELECT local, peer, peer_port, proto, count() AS n, sum(bytes) AS bytes,\n500                arraySort(groupArray(toUInt32(t))) AS ts, any(cc) AS cc\n501         FROM conv WHERE t >= toDateTime({{ws:UInt32}}) AND t < toDateTime({{we:UInt32}})\n502           AND local_initiated AND NOT has({{ign:Array(UInt16)}}, peer_port)\n503         GROUP BY local, peer, peer_port, proto HAVING n BETWEEN {{mn:UInt32}} AND 2000\"\"\"\n504         params = {\"ws\": ws, \"we\": we, \"mn\": rc[\"min_events\"], \"ign\": rc[\"ignore_ports\"]}\n",
+      "col_offset": 18,
+      "end_col_offset": 22,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 497,
+      "line_range": [
+        497,
+        498,
+        499,
+        500,
+        501,
+        502,
+        503
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "673             ws = we - int(rc.get(\"window_minutes\", 10)) * 60\n674             sql = f\"\"\"\n675             SELECT device, object, count() AS events, any(user) AS by_user, any(outcome) AS state, groupUniqArray(3)(subtype) AS kinds,\n676                    groupUniqArray(3)(substring(message, 1, 200)) AS messages, toUInt32(max(ts)) AS last,\n677                    groupUniqArray(3)(substring(raw, 1, 300)) AS original\n678             FROM netmon.events WHERE site = {{site:String}} AND category = '{cat}' {\"AND outcome = '\" + outcome + \"'\" if outcome else ''}\n679               AND ts >= toDateTime({{ws:UInt32}}) AND ts < toDateTime({{we:UInt32}})\n680             GROUP BY device, object ORDER BY events DESC LIMIT 50\"\"\"\n681             params = {\"site\": sid, \"ws\": ws, \"we\": we}\n",
+      "col_offset": 22,
+      "end_col_offset": 76,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 674,
+      "line_range": [
+        674,
+        675,
+        676,
+        677,
+        678,
+        679,
+        680
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "739         out = []\n740         sql = f\"\"\"SELECT {IP.format(col='DstAddr')} AS host, groupUniqArray(10)({IP.format(col='SrcAddr')}) AS resolvers,\n741                          groupUniqArray(4)(SrcPort) AS ports, count() AS flows\n742                   FROM flows WHERE ExporterName = {{exporter:String}} AND INB AND TOLAN AND SrcPort IN (53, 853)\n743                     AND TimeReceived >= toDateTime({{ws:UInt32}}) AND TimeReceived < toDateTime({{we:UInt32}})\n744                   GROUP BY host\"\"\"\n745         params = {\"ws\": ws, \"we\": we}\n",
+      "col_offset": 18,
+      "end_col_offset": 25,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 740,
+      "line_range": [
+        740,
+        741,
+        742,
+        743,
+        744
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "819         state, so each line is one connection and its src is the side that opened it.\"\"\"\n820         sql = f\"\"\"SELECT iface, count() AS n, uniqExact(dst) AS dsts FROM netmon.fw_events\n821                   WHERE ts >= toDateTime({{ws:UInt32}}) AND ts < toDateTime({{we:UInt32}})\n822                     AND action = 'pass' AND dir = 'out' AND site = {{site:String}} AND ({where}) GROUP BY iface\"\"\"\n823         return {r[\"iface\"]: r for r in self.ch.query(sql, {\"ws\": int(ws), \"we\": int(we), \"site\": self.site[\"id\"], **params})}\n",
+      "col_offset": 18,
+      "end_col_offset": 88,
+      "filename": "app/netmon/detect.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 820,
+      "line_range": [
+        820,
+        821,
+        822
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "141     try:\n142         rows = ch.query(f\"\"\"SELECT dv AS d, toUInt32(max(m)) AS t FROM (\n143             SELECT {dev} AS dv, max(received) AS m FROM netmon.fw_events WHERE received > now() - INTERVAL 7 DAY GROUP BY dv\n144             UNION ALL SELECT {dev} AS dv, max(received) FROM netmon.sys_events WHERE received > now() - INTERVAL 7 DAY GROUP BY dv\n145             UNION ALL SELECT {dev} AS dv, max(received) FROM netmon.ids_events WHERE received > now() - INTERVAL 7 DAY GROUP BY dv\n146             UNION ALL SELECT {dev} AS dv, max(received) FROM netmon.auth_events WHERE received > now() - INTERVAL 7 DAY GROUP BY dv\n147             UNION ALL SELECT {dev} AS dv, max(received) FROM netmon.events WHERE received > now() - INTERVAL 7 DAY GROUP BY dv)\n148             WHERE d != '' GROUP BY d\"\"\", {})\n149     except Exception:\n",
+      "col_offset": 28,
+      "end_col_offset": 19,
+      "filename": "app/netmon/devices.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 142,
+      "line_range": [
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "49     sc = dash.scope(range_key=\"24h\")\n50     rows = dash.q(sc, f\"\"\"SELECT ExporterName AS exp, replaceOne(IPv6NumToString(DstAddr), '::ffff:', '') AS ip,\n51         toUnixTimestamp(max(TimeReceived)) AS last\n52         FROM flows WHERE {dash.where(sc)} AND INB AND TOLAN GROUP BY exp, ip ORDER BY ip LIMIT 10000\"\"\", ttl=600)\n53     site_of = {s[\"exporter\"]: s for s in cfg.sites}\n",
+      "col_offset": 26,
+      "end_col_offset": 25,
+      "filename": "app/netmon/discovery.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 50,
+      "line_range": [
+        50,
+        51,
+        52
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "47         w += f\" AND {IPS.format(c='DstAddr')} = {{h:String}}\"\n48     rows = dash.q(sc, f\"\"\"\n49         SELECT {IPS.format(c='DstAddr')} AS host, {IPS.format(c='SrcAddr')} AS resolver, SrcPort AS port, Proto AS proto,\n50                count() AS flows, sum(Bytes * SamplingRate) AS bytes, toUInt32(max(TimeReceived)) AS last\n51         FROM flows WHERE {w} AND ((SrcPort IN (53, 853)) OR (SrcPort = 443 AND has({{doh:Array(String)}}, {IPS.format(c='SrcAddr')})))\n52         GROUP BY host, resolver, port, proto ORDER BY flows DESC LIMIT 500\"\"\", {\"doh\": sorted(DOH), \"h\": host or \"\"})\n53     for r in rows:\n",
+      "col_offset": 26,
+      "end_col_offset": 15,
+      "filename": "app/netmon/dnsctx.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 48,
+      "line_range": [
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "219         return {}\n220     rows = ch.query(f\"\"\"\n221         SELECT {IPS.format(c='addr')} AS ip, query, toUInt32(max(ts)) AS t,\n222                arrayDistinct(arrayMap(x -> {IPS.format(c='x')}, groupArrayArray(clients))) AS clients\n223         FROM netmon.dns_resolved WHERE has({{sites:Array(String)}}, site)\n224           AND addr IN (SELECT arrayJoin(arrayMap(x -> toIPv6(x), {{ips:Array(String)}})))\n225           AND ts >= toDateTime64({{t0:UInt32}}, 3) AND ts <= toDateTime64({{t1:UInt32}}, 3)\n226         GROUP BY ip, query ORDER BY t DESC LIMIT 5000\"\"\",\n227                     {\"sites\": site_ids, \"ips\": [_v6(r) for r in remotes], \"t0\": int(t0 - lookback), \"t1\": int(t1)})\n",
+      "col_offset": 24,
+      "end_col_offset": 15,
+      "filename": "app/netmon/dnsresolve.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 220,
+      "line_range": [
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "77         body = \", \".join(\"(\" + \", \".join(_lit(r.get(c), t) for c, t in cols) + \")\" for r in rows)\n78         return f\"__syn_{name} AS (SELECT * FROM values('{struct}', {body}))\"\n79     dummy = \"(\" + \", \".join(_lit(None, t) for _, t in cols) + \")\"\n",
+      "col_offset": 17,
+      "end_col_offset": 23,
+      "filename": "app/netmon/dtest.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 78,
+      "line_range": [
+        78
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "79     dummy = \"(\" + \", \".join(_lit(None, t) for _, t in cols) + \")\"\n80     return f\"__syn_{name} AS (SELECT * FROM values('{struct}', {dummy}) WHERE 0)\"\n81 \n",
+      "col_offset": 13,
+      "end_col_offset": 19,
+      "filename": "app/netmon/dtest.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 80,
+      "line_range": [
+        80
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "302         for t in tabs:\n303             for r in ch.query(f\"SELECT toUInt32(toStartOfMinute(received)) AS b, count() AS n FROM netmon.{t} WHERE received >= {{t0:DateTime}} \"\n304                               f\"AND received < {{t1:DateTime}} AND if(device = '', site, device) = {{d:String}} GROUP BY b\", p):\n305                 ev[int(r[\"b\"])] = ev.get(int(r[\"b\"]), 0) + r[\"n\"] / 60\n",
+      "col_offset": 32,
+      "end_col_offset": 106,
+      "filename": "app/netmon/fwres.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 303,
+      "line_range": [
+        303,
+        304
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "179          \"arrayExists(n -> isIPAddressInRange({a}, n), {{special:Array(String)}}), 2, 0)\")\n180 BLOCK_SQL = f\"\"\"\n181 SELECT site, rid, iface, any(s) AS src, any(d) AS dst,\n182        sum(ev) AS events, sum(by) AS bytes, sum(nl) AS nolen, toUInt32(max(lt)) AS last\n183 FROM (SELECT site, rid, iface, s, d, ev, by, nl, lt, {_KIND.format(a='s')} AS sk, {_KIND.format(a='d')} AS dk,\n184              multiIf(sk = 0 AND dk = 1, s, sk = 1 AND dk = 0, d, concat(s, '>', d)) AS ext\n185       FROM (SELECT site, rid, iface, replaceOne(IPv6NumToString(src), '::ffff:', '') AS s,\n186                    replaceOne(IPv6NumToString(dst), '::ffff:', '') AS d,\n187                    count() AS ev, sum(length) AS by, countIf(length = 0) AS nl, max(ts) AS lt\n188             FROM (SELECT DISTINCT site, ts, rid, iface, dir, src, dst, sport, dport, proto, length, tcpflags FROM netmon.fw_events\n189                   WHERE site = {{site:String}} AND action IN ('block', 'reject')\n190                     AND ts >= toDateTime64({{t0:UInt32}}, 3) AND ts < toDateTime64({{t1:UInt32}}, 3))\n191             GROUP BY site, rid, iface, src, dst))\n192 GROUP BY site, rid, iface, ext\"\"\"\n193 SPECIAL_NETS = [str(n) for n in _SPECIAL]\n",
+      "col_offset": 16,
+      "end_col_offset": 53,
+      "filename": "app/netmon/geoblocks.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 180,
+      "line_range": [
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "347         for side in (\"src\", \"dst\"):   # newest records with the country's addresses as source (inbound) and as destination (outbound)\n348             rows += self.ch.query(f\"\"\"SELECT toUnixTimestamp64Milli(ts) / 1000 AS ts, site, rid, rulenr, iface, dir, action, proto,\n349                 replaceOne(IPv6NumToString(src), '::ffff:', '') AS src, replaceOne(IPv6NumToString(dst), '::ffff:', '') AS dst, sport, dport, length\n350                 FROM (SELECT DISTINCT site, ts, rid, rulenr, iface, dir, action, src, dst, sport, dport, proto, length, tcpflags FROM netmon.fw_events\n351                       WHERE has({{sites:Array(String)}}, site) AND action IN ('block', 'reject')\n352                         AND ts >= toDateTime64({{t0:UInt32}}, 3) AND ts < toDateTime64({{t1:UInt32}}, 3)\n353                         AND replaceOne(IPv6NumToString({side}), '::ffff:', '') IN {lit})\n354                 ORDER BY ts DESC LIMIT {{lim:UInt32}}\"\"\", p)\n355         rows.sort(key=lambda r: -r[\"ts\"])\n",
+      "col_offset": 38,
+      "end_col_offset": 55,
+      "filename": "app/netmon/geoblocks.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 348,
+      "line_range": [
+        348,
+        349,
+        350,
+        351,
+        352,
+        353,
+        354
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "313         for tbl, col, days in ret:\n314             r = self.ch.query(f\"SELECT toUInt32(min({col})) AS m FROM {tbl}\", {})[0][\"m\"]\n315             if r and time.time() - r > (days + 2) * 86400:\n",
+      "col_offset": 32,
+      "end_col_offset": 52,
+      "filename": "app/netmon/health.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 314,
+      "line_range": [
+        314
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "492             try:\n493                 r = self.ch.query(f\"SELECT toUInt32(max(received)) AS last, countIf(received > now() - 3600) AS n FROM {table}\", {})[0]\n494             except Exception:\n",
+      "col_offset": 36,
+      "end_col_offset": 119,
+      "filename": "app/netmon/health.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 493,
+      "line_range": [
+        493
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "196         q = \",\".join(\"?\" * len(list_ids))\n197         for r in conn.execute(f\"SELECT i.*, l.name AS list_name, l.source AS list_source FROM indicators i JOIN indicator_lists l ON l.id = i.list_id \"\n198                               f\"WHERE i.active=1 AND l.enabled=1 AND l.id IN ({q})\", list(list_ids)).fetchall():\n199             d = out.setdefault((r[\"type\"], r[\"value\"]), {\"lists\": [], \"confidence\": \"low\", \"published\": None, \"known_since\": r[\"known_since\"],\n",
+      "col_offset": 32,
+      "end_col_offset": 78,
+      "filename": "app/netmon/hunt.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 197,
+      "line_range": [
+        197,
+        198
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "33 def _run(rid, cols=\"*\"):\n34     x = conn.execute(f\"SELECT {cols}, spec FROM hunt_runs WHERE id=?\", (rid,)).fetchone()\n35     if not x or not _run_ok(x):\n",
+      "col_offset": 23,
+      "end_col_offset": 30,
+      "filename": "app/netmon/hunt_views.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 34,
+      "line_range": [
+        34
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "83 def _suggestions(site=None, status=\"open\", limit=100):\n84     q = \"SELECT * FROM identity_suggestions WHERE status=? AND site_ok(site)\" + (\" AND site=?\" if site else \"\") + \" ORDER BY created_at DESC LIMIT ?\"\n85     return conn.execute(q, (status, site, limit) if site else (status, limit)).fetchall()\n",
+      "col_offset": 8,
+      "end_col_offset": 77,
+      "filename": "app/netmon/identity_views.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 84,
+      "line_range": [
+        84
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "110         args = [f\"%{q.strip()}%\", f\"%{q.strip().lower()}%\"]\n111     rows = conn.execute(f\"\"\"SELECT i.*, (SELECT count(DISTINCT value) FROM identity_evidence WHERE identity_id=i.id AND kind='ip') AS ips,\n112         (SELECT count(DISTINCT value) FROM identity_evidence WHERE identity_id=i.id AND kind='mac') AS macs\n113         FROM identities i {where} ORDER BY i.updated_at DESC LIMIT 200\"\"\", args).fetchall()\n114     trs = \"\".join(\n",
+      "col_offset": 28,
+      "end_col_offset": 26,
+      "filename": "app/netmon/identity_views.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 111,
+      "line_range": [
+        111,
+        112,
+        113
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "24     \"\"\"The incident if the signed-in user may see its firewall (netmon.access), else 404.\"\"\"\n25     i = conn.execute(f\"SELECT * FROM incidents i WHERE i.id=? AND {inc.VISIBLE}\", (iid,)).fetchone()\n26     if not i:\n",
+      "col_offset": 23,
+      "end_col_offset": 66,
+      "filename": "app/netmon/incident_views.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 25,
+      "line_range": [
+        25
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "39     cur = inc.incident_of(conn, aid)\n40     if cur and not conn.execute(f\"SELECT 1 FROM incidents i WHERE i.id=? AND {inc.VISIBLE}\", (cur,)).fetchone():\n41         raise HTTPException(409, \"this finding is part of an incident that also covers another firewall; ask a user who can see every firewall\")\n",
+      "col_offset": 34,
+      "end_col_offset": 77,
+      "filename": "app/netmon/incident_views.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 40,
+      "line_range": [
+        40
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "95         where, p = where + \" AND assignee = ?\", (*p, u)\n96     rows = conn.execute(f\"SELECT i.*, (SELECT count(*) FROM incident_alerts ia WHERE ia.incident_id=i.id AND ia.removed=0) AS n \"\n97                         f\"FROM incidents i WHERE {where} ORDER BY CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 \"\n98                         f\"WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END, last_seen DESC LIMIT 200\", p).fetchall()\n99     seg = \"\".join(f\"<a class='{'on' if k == status else ''}' href='/netmon/incidents?status={k}{'&mine=1' if mine else ''}'>{e(v)}</a>\"\n",
+      "col_offset": 26,
+      "end_col_offset": 49,
+      "filename": "app/netmon/incident_views.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 96,
+      "line_range": [
+        96,
+        97,
+        98
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "391     if iid:\n392         i = conn.execute(f\"SELECT id, title, status FROM incidents i WHERE i.id=? AND {inc.VISIBLE}\", (iid,)).fetchone()\n393         if not i:\n",
+      "col_offset": 27,
+      "end_col_offset": 86,
+      "filename": "app/netmon/incident_views.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 392,
+      "line_range": [
+        392
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "406     \"\"\"Overview strip: open incidents, ungrouped serious findings, monitoring health. Never 'all fine' while a source is down.\"\"\"\n407     n_inc = conn.execute(f\"SELECT count(*) FROM incidents i WHERE status != 'resolved' AND {inc.VISIBLE}\").fetchone()[0]\n408     n_unassigned = conn.execute(f\"SELECT count(*) FROM incidents i WHERE status = 'open' AND assignee IS NULL AND {inc.VISIBLE}\").fetchone()[0]\n",
+      "col_offset": 27,
+      "end_col_offset": 91,
+      "filename": "app/netmon/incident_views.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 407,
+      "line_range": [
+        407
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "407     n_inc = conn.execute(f\"SELECT count(*) FROM incidents i WHERE status != 'resolved' AND {inc.VISIBLE}\").fetchone()[0]\n408     n_unassigned = conn.execute(f\"SELECT count(*) FROM incidents i WHERE status = 'open' AND assignee IS NULL AND {inc.VISIBLE}\").fetchone()[0]\n409     ungrouped = conn.execute(\"SELECT count(*) FROM alerts WHERE status='open' AND test=0 AND severity IN ('high','critical') AND site_ok(site) AND id NOT IN \"\n",
+      "col_offset": 34,
+      "end_col_offset": 114,
+      "filename": "app/netmon/incident_views.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 408,
+      "line_range": [
+        408
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "139     if dev_sql:\n140         pair = conn.execute(f\"SELECT * FROM alerts WHERE id != ? AND test=0 AND status != 'closed' AND last_seen >= ? AND first_seen <= ? \"\n141                             f\"AND {dev_sql} AND id NOT IN (SELECT alert_id FROM incident_alerts WHERE removed=0) ORDER BY last_seen DESC LIMIT 20\",\n142                             (alert_id, t0, t1, *dev_p)).fetchall()\n",
+      "col_offset": 30,
+      "end_col_offset": 34,
+      "filename": "app/netmon/incidents.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 140,
+      "line_range": [
+        140,
+        141
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "321         ids = [d[k] for k in (\"finding\",) if isinstance(d.get(k), int)] + [x for x in d.get(\"findings\", []) if isinstance(x, int)]\n322         if ids and conn.execute(f\"SELECT count(*) FROM alerts WHERE id IN ({','.join('?' * len(ids))}) AND NOT site_ok(site)\", ids).fetchone()[0]:\n323             continue\n",
+      "col_offset": 34,
+      "end_col_offset": 75,
+      "filename": "app/netmon/incidents.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 322,
+      "line_range": [
+        322
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "324         other = d.get(\"incident\") or d.get(\"to\")\n325         if isinstance(other, int) and not conn.execute(f\"SELECT 1 FROM incidents i WHERE i.id=? AND {VISIBLE}\", (other,)).fetchone():\n326             continue\n",
+      "col_offset": 57,
+      "end_col_offset": 100,
+      "filename": "app/netmon/incidents.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 325,
+      "line_range": [
+        325
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "26 <td>{badge(h['section'])}</td><td class=\"num\">{'' if h['cvss'] is None else f\"{h['cvss']:.1f}\"}</td>\n27 <td class=\"num\">{'' if h['epss'] is None else f\"{100 * h['epss']:.1f}%\"}</td>{extra(h)}<td class=\"small\">{e(h['desc'])}</td>\n28 <td class=\"small muted\">{e(h['date'])}</td></tr>\"\"\" for h in hits)\n",
+      "col_offset": 78,
+      "end_col_offset": 86,
+      "filename": "app/netmon/intel.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Use of extra potential SQL attack vector.",
+      "line_number": 27,
+      "line_range": [
+        27
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b610_django_extra_used.html",
+      "test_id": "B610",
+      "test_name": "django_extra_used"
+    },
+    {
+      "code": "494         p[\"minb\"] = spec[\"min_bytes\"]\n495     sql = (f\"SELECT {', '.join(f'{x} AS {n}' for n, x in dims)}, count() AS records, sum(Bytes * SamplingRate) AS bytes, \"\n496            f\"toUInt32(min(TimeReceived)) AS first, toUInt32(max(TimeReceived)) AS last{extra} FROM flows WHERE {' AND '.join(w)} \"\n497            f\"GROUP BY {', '.join(n for n, _ in dims)}{having} ORDER BY bytes DESC LIMIT {{lim:UInt32}}\")\n498     return expand_flow_sql(sql, macros), p, note\n",
+      "col_offset": 13,
+      "end_col_offset": 20,
+      "filename": "app/netmon/nlsearch.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 495,
+      "line_range": [
+        495,
+        496,
+        497
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "510             \"device\": [(\"device\", IP.format(c=\"client\"))], \"domain\": [(\"domain\", \"lower(query)\")]}[spec[\"group\"]]\n511     sql = (f\"SELECT {', '.join(f'{x} AS {n}' for n, x in dims)}, count() AS records, toUInt32(min(ts)) AS first, toUInt32(max(ts)) AS last \"\n512            f\"FROM netmon.dns_events WHERE {' AND '.join(w)} GROUP BY {', '.join(n for n, _ in dims)} ORDER BY records DESC LIMIT {{lim:UInt32}}\")\n513     return sql, p, \"From the DNS query log; devices that use another resolver are not in it.\"\n",
+      "col_offset": 13,
+      "end_col_offset": 20,
+      "filename": "app/netmon/nlsearch.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 511,
+      "line_range": [
+        511,
+        512
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "537             \"port\": [(\"proto\", \"lower(proto)\"), (\"port\", \"dport\")]}[spec[\"group\"]]\n538     sql = (f\"SELECT {', '.join(f'{x} AS {n}' for n, x in dims)}, count() AS records, toUInt32(min(ts)) AS first, toUInt32(max(ts)) AS last \"\n539            f\"FROM netmon.fw_events WHERE {' AND '.join(w)} GROUP BY {', '.join(n for n, _ in dims)} ORDER BY records DESC LIMIT {{lim:UInt32}}\")\n540     return sql, p, \"From the firewall log: only rules with logging enabled are recorded.\"\n",
+      "col_offset": 13,
+      "end_col_offset": 20,
+      "filename": "app/netmon/nlsearch.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 538,
+      "line_range": [
+        538,
+        539
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "562     rows = [dict(r) for r in conn.execute(\n563         \"SELECT id, rule, severity, asset, subject, title, status, first_seen, last_seen, count FROM alerts WHERE \"\n564         f\"{' AND '.join(w)} ORDER BY last_seen DESC LIMIT {MAX_LIMIT * 5}\", p)]\n565     for k in (\"device\", \"remote\"):\n",
+      "col_offset": 8,
+      "end_col_offset": 115,
+      "filename": "app/netmon/nlsearch.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 563,
+      "line_range": [
+        563,
+        564
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "56     sc = dash.scope(site=site, range_key=\"7d\", host=ip)\n57     served = dash.q(sc, f\"\"\"\n58         SELECT Proto AS proto, DstPort AS port, uniq(SrcAddr) AS peers, count() AS flows\n59         FROM flows WHERE {dash.where(sc)} AND INB AND TOLAN AND Proto IN (6, 17) AND DstPort < 32768\n60           AND (Proto != 6 OR bitAnd(TCPFlags, 16) != 0)\n61         GROUP BY proto, port ORDER BY peers DESC LIMIT 25\"\"\", ttl=600)\n62     used = dash.q(sc, f\"\"\"\n",
+      "col_offset": 28,
+      "end_col_offset": 25,
+      "filename": "app/netmon/profile.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 57,
+      "line_range": [
+        57,
+        58,
+        59,
+        60,
+        61
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "61         GROUP BY proto, port ORDER BY peers DESC LIMIT 25\"\"\", ttl=600)\n62     used = dash.q(sc, f\"\"\"\n63         SELECT Proto AS proto, SrcPort AS port, uniq(SrcAddr) AS peers, count() AS flows\n64         FROM flows WHERE {dash.where(sc)} AND INB AND TOLAN AND Proto IN (6, 17) AND DstPort >= 1024\n65           AND (SrcPort < 1024 OR has({{svc:Array(UInt16)}}, SrcPort))\n66         GROUP BY proto, port ORDER BY peers DESC LIMIT 25\"\"\", ttl=600)\n67     norm = lambda rows: [{\"proto\": PROTO.get(r[\"proto\"], str(r[\"proto\"])), \"port\": int(r[\"port\"]), \"peers\": int(r[\"peers\"]),\n",
+      "col_offset": 26,
+      "end_col_offset": 25,
+      "filename": "app/netmon/profile.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 62,
+      "line_range": [
+        62,
+        63,
+        64,
+        65,
+        66
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "120 def probes(conn, site=None):\n121     q = \"SELECT * FROM probes WHERE site_ok(site)\" + (\" AND site=?\" if site else \"\") + \" ORDER BY site, CASE role WHEN 'gateway' THEN 0 WHEN 'upstream' THEN 1 ELSE 2 END, id\"\n122     return [dict(r) for r in conn.execute(q, (site,) if site else ())]\n",
+      "col_offset": 8,
+      "end_col_offset": 50,
+      "filename": "app/netmon/quality.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 121,
+      "line_range": [
+        121
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "112         ws = we - t[\"window_minutes\"] * 60\n113         sql = f\"\"\"\n114         SELECT {IP.format(c='SrcAddr')} AS s, count() AS attempts, round(avg(Bytes)) AS avg_bytes,\n115                groupUniqArray(5)(DstPort) AS ports, groupUniqArray(5)({IP.format(c='DstAddr')}) AS targets,\n116                toUInt32(min(TimeReceived)) AS first, toUInt32(max(TimeReceived)) AS last\n117         FROM flows WHERE INB AND TOLAN AND Proto = 6 AND TimeReceived >= toDateTime({{ws:UInt32}}) AND TimeReceived < toDateTime({{we:UInt32}})\n118           AND has({{ports:Array(UInt16)}}, DstPort)\n119         GROUP BY s HAVING attempts >= {{m:UInt32}} AND avg_bytes <= {{b:UInt32}} ORDER BY attempts DESC LIMIT 50\"\"\"\n120         p = {\"ws\": ws, \"we\": we, \"ports\": [int(x) for x in t[\"ports\"]], \"m\": int(t[\"min_attempts\"]), \"b\": int(t[\"max_avg_bytes\"])}\n",
+      "col_offset": 18,
+      "end_col_offset": 15,
+      "filename": "app/netmon/respond.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 113,
+      "line_range": [
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "128         ws = we - t[\"window_minutes\"] * 60\n129         sql = f\"\"\"\n130         SELECT {IP.format(c='SrcAddr')} AS s, count() AS flows, uniq(DstPort) AS ports, groupUniqArray(5)(DstPort) AS sample_ports,\n131                uniq(DstAddr) AS targets, sum(Bytes) AS bytes, sum(Packets) AS packets\n132         FROM flows WHERE INB AND TOLAN AND TimeReceived >= toDateTime({{ws:UInt32}}) AND TimeReceived < toDateTime({{we:UInt32}})\n133         GROUP BY s HAVING flows >= {{m:UInt32}} AND ports <= {{mp:UInt32}} ORDER BY flows DESC LIMIT 20\"\"\"\n134         p = {\"ws\": ws, \"we\": we, \"m\": int(t[\"min_flows\"]), \"mp\": int(t[\"max_ports\"])}\n",
+      "col_offset": 18,
+      "end_col_offset": 15,
+      "filename": "app/netmon/respond.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 129,
+      "line_range": [
+        129,
+        130,
+        131,
+        132,
+        133
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "142         scan = \"AND NOT (signature ILIKE '%SCAN%' OR category ILIKE '%scan%')\" if t.get(\"exclude_scan\", True) else \"\"\n143         sql = f\"\"\"\n144         SELECT JSONExtractString(raw, 'flow', 'src_ip') AS initiator, sig_id, any(signature) AS sig, any(category) AS cat,\n145                min(severity) AS priority, count() AS hits, groupUniqArray(3)({IP.format(c='dst')}) AS dsts,\n146                groupUniqArray(3)({IP.format(c='src')}) AS srcs, groupUniqArray(3)(action) AS actions, toUInt32(max(ts)) AS last\n147         FROM netmon.ids_events WHERE site = {{site:String}} AND ts >= toDateTime({{ws:UInt32}}) AND ts < toDateTime({{we:UInt32}})\n148           AND severity <= {{mp:UInt8}} {scan}\n149         GROUP BY initiator, sig_id ORDER BY hits DESC LIMIT 50\"\"\"\n150         p = {\"ws\": ws, \"we\": we, \"mp\": int(t[\"max_priority\"]), \"site\": site[\"id\"]}\n",
+      "col_offset": 18,
+      "end_col_offset": 77,
+      "filename": "app/netmon/respond.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 143,
+      "line_range": [
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "69         f\"<input type=hidden name=key value={k}><button class='sm'>Use</button></form>\" if admin else \"\") + \"</li>\" for k, t in S.TEMPLATES.items())\n70     manage = (f\"\"\"<details class=\"tech\"><summary>Add a group</summary><form method=post action=\"/netmon/segments/groups\" class=\"stackform\">{csrf_field(req)}\n71 <input type=hidden name=site value=\"{e(s['id'])}\"><div class=\"row\"><label>Name<input name=name required maxlength=60 placeholder=\"Guest Wi-Fi\"></label>\n72 <label>Address ranges<input name=cidrs required class=\"mono\" placeholder=\"10.20.0.0/24 10.20.1.0/24\"></label>\n73 <label>Sensitivity<select name=sensitivity><option>normal</option><option>high</option></select></label></div><button>Add group</button></form></details>\n74 <details class=\"tech\"><summary>Add a rule</summary><form method=post action=\"/netmon/segments/rules\" class=\"stackform\">{csrf_field(req)}\n75 <input type=hidden name=site value=\"{e(s['id'])}\"><div class=\"row\"><label>From<select name=src>{opts}</select></label><label>To<select name=dst>{opts}</select></label>\n76 <label>Expect<select name=expect><option value=none>no communication</option><option value=allow>communication</option></select></label>\n77 <label>Services<input name=services placeholder=\"any, or tcp/443,udp/53\" class=\"mono\"></label></div>\n78 <fieldset><legend>Only during a schedule (optional)</legend><div class=\"chkgrid\">{days}</div>\n79 <div class=\"row\"><label>From<input type=time name=start></label><label>To<input type=time name=end></label></div></fieldset>\n80 <label>Note<input name=note maxlength=200></label><button>Add rule</button></form></details>\n81 <details class=\"tech\"><summary>Start from a template</summary><ul class=\"small\">{tmpl}</ul>\n82 <p class=\"muted small\">Templates create the groups they need (without addresses: add yours) and their rules.</p></details>\"\"\" if admin else\n83               \"<p class='muted small'>Admins define groups and rules.</p>\")\n",
+      "col_offset": 18,
+      "end_col_offset": 139,
+      "filename": "app/netmon/segments_views.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 70,
+      "line_range": [
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "156     if todo:\n157         rows = dash.q(sc, f\"\"\"SELECT {IPS.format(c='SrcAddr')} AS ip, any(SrcCountry) AS cc FROM flows\n158                               WHERE ExporterName IN {{exps:Array(String)}} AND TimeReceived > now() - INTERVAL 7 DAY\n159                                 AND {ip_set('SrcAddr', 'ips')} GROUP BY SrcAddr\"\"\", {\"ips\": sorted(todo)}, ttl=60)\n160         got = {r[\"ip\"]: (r[\"cc\"] or \"\").strip(\"\\x00\") for r in rows}\n",
+      "col_offset": 30,
+      "end_col_offset": 37,
+      "filename": "app/netmon/views.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 157,
+      "line_range": [
+        157,
+        158,
+        159
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "742         findings = [alert_brief(a) for a in conn.execute(\n743             f\"SELECT * FROM alerts WHERE id IN ({','.join('?' * len(ids))}) AND site_ok(site) ORDER BY last_seen DESC\", ids)] if ids else []\n744         pol = geo_policy()\n",
+      "col_offset": 14,
+      "end_col_offset": 48,
+      "filename": "app/netmon/views.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 743,
+      "line_range": [
+        743
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "1066             sc = dash.scope(range_key=\"custom\", start=int(t0) - 300, end=int(t1) + 300, rip=peer)\n1067             rows = dash.q(sc, f\"\"\"SELECT {IPS.format(c='DstAddr')} AS host, count() AS flows FROM flows\n1068                 WHERE {dash.where(sc)} AND INB AND TOLAN GROUP BY host ORDER BY flows DESC LIMIT {int(limit)}\"\"\", ttl=300)\n1069         except Exception:\n",
+      "col_offset": 34,
+      "end_col_offset": 41,
+      "filename": "app/netmon/views.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 1067,
+      "line_range": [
+        1067,
+        1068
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "1166     u, r = user_of(req)\n1167     hist = conn.execute(f\"SELECT * FROM investigations WHERE {INV_VISIBLE} ORDER BY id DESC LIMIT 20\", (u,)).fetchall()\n1168     rows = \"\".join(f\"<tr><td class='num'>{e(fmt_ts(h['ts']))}</td><td>{e(h['user'])}</td><td>{e(h['kind'])}</td><td>{e(h['target'])}</td>\"\n",
+      "col_offset": 26,
+      "end_col_offset": 61,
+      "filename": "app/netmon/views.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 1167,
+      "line_range": [
+        1167
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "1239     u, _ = user_of(req)\n1240     h = conn.execute(f\"SELECT * FROM investigations WHERE id=? AND {INV_VISIBLE}\", (iid, u)).fetchone()\n1241     if not h:\n",
+      "col_offset": 23,
+      "end_col_offset": 67,
+      "filename": "app/netmon/views.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 1240,
+      "line_range": [
+        1240
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "587                 from .dash import REMOTE_IP\n588                 n = dash.q(sc, f\"SELECT count() AS n FROM flows WHERE {dash.where(sc)} AND has({{p:Array(String)}}, {REMOTE_IP})\",\n589                            {\"p\": peers[:200]})[0][\"n\"]\n",
+      "col_offset": 33,
+      "end_col_offset": 70,
+      "filename": "app/netmon/web.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 588,
+      "line_range": [
+        588
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "686     from .incidents import VISIBLE\n687     r = conn.execute(f\"SELECT ia.incident_id FROM incident_alerts ia JOIN incidents i ON i.id = ia.incident_id WHERE ia.alert_id=? \"\n688                      f\"AND ia.removed=0 AND {VISIBLE} LIMIT 1\", (a[\"id\"],)).fetchone()\n689     return f\"<a class='tag' href='/netmon/incidents/{r[0]}' title='Part of an incident'>incident #{r[0]}</a>\" if r else \"\"\n",
+      "col_offset": 23,
+      "end_col_offset": 44,
+      "filename": "app/netmon/web.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 687,
+      "line_range": [
+        687,
+        688
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "697     where = (\"WHERE status=? AND test=0\" if status != \"all\" else \"WHERE test=0\") + \" AND site_ok(site)\"\n698     rows = conn.execute(f\"SELECT * FROM alerts {where} ORDER BY CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 \"\n699                         f\"WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END, last_seen DESC LIMIT 300\",\n700                         (status,) if status != \"all\" else ()).fetchall()\n",
+      "col_offset": 26,
+      "end_col_offset": 47,
+      "filename": "app/netmon/web.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 698,
+      "line_range": [
+        698,
+        699
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "58     out = {}\n59     for line in chq(container, \"SELECT log_comment, query_duration_ms FROM system.query_log WHERE type = 'QueryFinish' \"\n60                                f\"AND log_comment LIKE '{prefix}%' ORDER BY event_time_microseconds\").splitlines():\n61         tag, ms = line.split(\"\\t\")\n",
+      "col_offset": 31,
+      "end_col_offset": 55,
+      "filename": "bench/bench.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 59,
+      "line_range": [
+        59,
+        60
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec B405 # nosemgrep: use-defused-xml -- test-only, parses SVGs this repository generates
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -150,12 +150,12 @@ class GeneratedFiles(unittest.TestCase):
     def test_svgs_are_well_formed_and_themed(self):
         for name, bg in (("dev-status.svg", ds.THEMES["light"]["bg"]), ("dev-status-dark.svg", ds.THEMES["dark"]["bg"])):
             text = (ROOT / "docs" / name).read_text(encoding="utf-8")
-            root = ET.fromstring(text)
+            root = ET.fromstring(text)  # nosec B314 # parses SVGs this repository generates
             self.assertTrue(root.tag.endswith("svg"))
             self.assertIn(bg, text)
             self.assertNotIn("<script", text)
         for k in ds.INDICATORS:
-            ET.fromstring((ROOT / f"docs/badges/{k}.svg").read_text(encoding="utf-8"))
+            ET.fromstring((ROOT / f"docs/badges/{k}.svg").read_text(encoding="utf-8"))  # nosec B314 # parses SVGs this repository generates
 
     def test_readme_block_present_once_with_three_measures(self):
         r = (ROOT / "README.md").read_text(encoding="utf-8")

@@ -441,8 +441,9 @@ def start_validation(conn, cfg, site, host_a, host_b, dest, port, user, confirme
         raise ValueError("The destination must not be your own NAT address")
     try:
         port = int(port)
-        assert 1 <= port <= 65535
-    except (ValueError, AssertionError):
+    except (TypeError, ValueError):
+        port = 0
+    if not 1 <= port <= 65535:                      # explicit: assert would vanish under python -O
         raise ValueError("Port must be 1-65535")
     if not nat_ips(cfg, site):
         raise ValueError("No shared outbound NAT address is configured for this firewall: there is nothing to attribute")

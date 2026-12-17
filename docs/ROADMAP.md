@@ -6,10 +6,10 @@ Not commitments; items are ordered roughly by value within each category. m0nito
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="dev-status-dark.svg">
-  <img src="dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 64%" width="880">
+  <img src="dev-status.svg" alt="Development completion 95%, testing and validation 80%, production readiness 64%" width="880">
 </picture>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 64%** — 136 current-release features (v1.74, roadmap as of 2026-12-06). 21 future-release items and 10 verification tasks are listed but not counted.
+**Development completion 95%** · **Testing & validation 80%** · **Production readiness 64%** — 137 current-release features (v1.75, roadmap as of 2026-12-16). 21 future-release items and 10 verification tasks are listed but not counted.
 
 Related: [how progress is measured](roadmap-methodology.md) · [vendor compatibility matrix](vendor-compatibility.md) · [field validation](field-validation.md) · [changelog](../CHANGELOG.md) · machine-readable: [roadmap.json](roadmap.json), [dev-status.json](dev-status.json)
 
@@ -19,9 +19,9 @@ Three separate measures over the current-release features; they are never combin
 
 | Measure | Per feature | Shown here |
 |---|---|---|
-| **Development completion** | implemented 100%, substantially implemented 75%, partially implemented 50%, early implementation 25%, not started 0% | 95% (126 of 136 fully implemented) |
-| **Testing & validation** | verified 100%, partly verified 75%, automated tests 50%, not tested 0% | 79% (88 verified on real data) |
-| **Production readiness** | ready = implemented, verified on real data, nothing blocking | 64% (88 of 136 ready) |
+| **Development completion** | implemented 100%, substantially implemented 75%, partially implemented 50%, early implementation 25%, not started 0% | 95% (127 of 137 fully implemented) |
+| **Testing & validation** | verified 100%, partly verified 75%, automated tests 50%, not tested 0% | 80% (89 verified on real data) |
+| **Production readiness** | ready = implemented, verified on real data, nothing blocking | 64% (89 of 137 ready) |
 
 A feature is not incomplete because it is untested: that shows in the second and third measures. Evidence: `production` = in use on the reference deployment (OPNsense); `staging` = checked on a staging copy against the reference deployment's real data; `lab` = measured in an isolated lab or benchmark stack; `ci` = CI only (accepted as verification for test, CI and documentation tooling). *Automated tests* means the listed test files exercise the feature with synthetic data.
 
@@ -47,12 +47,12 @@ A feature is not incomplete because it is untested: that shows in the second and
 | [Wallboards and reporting](#wallboards-and-reporting) | `██████████` 100% | 62% | 50% | 4 | 2 |
 | [Network exposure analysis](#network-exposure-analysis) | `███████░░░` 75% | 75% | 75% | 4 | 1 |
 | [Performance and scalability](#performance-and-scalability) | `█████████░` 95% | 87% | 66% | 6 | 1 |
-| [Privacy and security hardening](#privacy-and-security-hardening) | `██████████` 100% | 90% | 80% | 10 | 1 |
+| [Privacy and security hardening](#privacy-and-security-hardening) | `██████████` 100% | 90% | 81% | 11 | 1 |
 | [External integrations](#external-integrations) | `██████████` 100% | 50% | 0% | 1 | 5 |
 | [Installation and upgrades](#installation-and-upgrades) | `████████░░` 80% | 80% | 80% | 5 | 1 |
 | [User interface and experience](#user-interface-and-experience) | `█████████░` 96% | 90% | 75% | 8 | 0 |
 | [Testing and production readiness](#testing-and-production-readiness) | `██████████` 100% | 100% | 100% | 4 | 1 |
-| **Overall** | `█████████░` **95%** | **79%** | **64%** | **136** | 21 |
+| **Overall** | `█████████░` **95%** | **80%** | **64%** | **137** | 21 |
 
 ## Not yet fully implemented (current release)
 
@@ -337,7 +337,7 @@ Future releases (not counted): Several collectors or ClickHouse shards for large
 
 ## Privacy and security hardening
 
-`████████████████████` **100%** developed · 90% testing & validation · 80% production ready · docs: [privacy-hardening.md](privacy-hardening.md)
+`████████████████████` **100%** developed · 90% testing & validation · 81% production ready · docs: [privacy-hardening.md](privacy-hardening.md)
 
 | Item | Implementation | Testing | Ready | Since | Notes |
 |---|---|---|---|---|---|
@@ -351,6 +351,7 @@ Future releases (not counted): Several collectors or ClickHouse shards for large
 | Patched third-party images <sub>`sec.images`</sub> | Implemented | Verified (production) | Ready | v1.25 |  |
 | Encrypted backup of data and secrets <sub>`sec.backup`</sub> | Implemented | Verified (production) | Ready | v1.27 |  |
 | Secret scanning, push protection and dependency advisories <sub>`sec.repo`</sub> | Implemented | Verified (ci) | Ready | v1.26 |  |
+| Static analysis, dependency, container, shell and workflow scanners in CI (CodeQL, Semgrep, Bandit, OSV-Scanner, Trivy, ShellCheck, zizmor, actionlint) with an SBOM <sub>`sec.scanning`</sub> | Implemented | Verified (ci) | Ready | v1.75 | First CI run on pull request #27: every scanner executed and passed (Semgrep 239 rules on 204 files, CodeQL 0 alerts, SBOM uploaded); reviewed exceptions in docs/security-scanning.md. |
 
 Verification tasks: Independent security review (`sec.review`) — Not started.
 
