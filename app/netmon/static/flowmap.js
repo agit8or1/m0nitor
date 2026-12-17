@@ -14,9 +14,13 @@ const NMFlow = (() => {
     const svgBox = el("div", { class: "fm-svg" }), canvas = el("canvas", { class: "fm-canvas", "aria-hidden": "true" });
     const stats = el("div", { class: "fm-panel fm-stats" }), leaders = el("div", { class: "fm-panel fm-leaders" });
     const legend = el("div", { class: "fm-panel fm-legend" }), foot = el("div", { class: "fm-foot" });
+    // the totals and top-countries panels sit in a dock beside the map (wide tiles) or below it (tall tiles), and the
+    // map is fitted into the remaining area, so no panel ever covers a country
+    const dockBox = el("div", { class: "fm-dock" }, stats, leaders);
     const tip = el("div", { class: "tip", hidden: true, role: "tooltip" });
-    node.replaceChildren(svgBox, canvas, stats, leaders, legend, foot, tip);
+    node.replaceChildren(svgBox, canvas, dockBox, legend, foot, tip);
     let features = null, meta = null, proj = null, path = null, svg = null, gC, gA, gD, gL, gS, gM, W = 0, H = 0, last = null, opts = {};
+    let MW = 0, MH = 0, dockKey = "";
     let arcs = [], parts = [], raf = 0, prevT = 0, colors = {};
 
     const ready = (async () => {
@@ -34,7 +38,8 @@ const NMFlow = (() => {
 
     function build() {
       W = Math.max(320, node.clientWidth || 1200); H = Math.max(200, node.clientHeight || W / 2);
-      proj = d3.geoNaturalEarth1().fitExtent([[8, 8], [W - 8, H - 8]], { type: "FeatureCollection", features });
+      layout();
+      proj = d3.geoNaturalEarth1().fitExtent([[8, 8], [MW - 8, MH - 8]], { type: "FeatureCollection", features });
       path = d3.geoPath(proj);
       svgBox.replaceChildren();
       svg = d3.select(svgBox).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img")
@@ -49,8 +54,25 @@ const NMFlow = (() => {
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
       canvas.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
-      const fs = Math.max(11, Math.min(24, W / 95));
+    }
+
+    // Map area (MW x MH) and dock: a column on the right when the tile is wider than the map's own shape, otherwise a
+    // band along the bottom; none when both panels are switched off.
+    function layout() {
+      const fs = Math.max(11, Math.min(20, W / 105));
       node.style.setProperty("--fm-fs", `${fs}px`);
+      const want = opts.stats !== false || opts.leaders !== false;
+      dockKey = String(want);
+      let dock = "none"; MW = W; MH = H;
+      if (want && W / H >= 1.7) {
+        const col = Math.round(Math.max(fs * 15, Math.min(W * 0.2, fs * 19)));
+        dock = "side"; MW = W - col; node.style.setProperty("--fm-col", `${col}px`);
+      } else if (want) {
+        const band = Math.round(Math.min(H * 0.36, fs * 10.5));
+        dock = "bottom"; MH = H - band; node.style.setProperty("--fm-band", `${band}px`);
+      }
+      node.dataset.dock = dock;
+      dockBox.hidden = dock === "none";
     }
 
     const vol = (c, dir) => dir === "in" ? c.in_b : dir === "out" ? c.out_b : c.in_b + c.out_b;
@@ -89,6 +111,7 @@ const NMFlow = (() => {
       const blk = (o.blocks && d.blocks && d.blocks.countries) || {};
       last = { d, byCc, blk, span: (d.scope && d.scope.span) || 900, blocksState: o.blocks ? (d.blocks ? d.blocks.state : "loading") : "off" };
       opts = { dir: "both", shade: "bytes", arcs: 24, particles: true, labels: true, regions: true, stats: true, leaders: true, legend: true, ...o };
+      if (String(opts.stats !== false || opts.leaders !== false) !== dockKey) build();   // dock appears or goes away
       draw();
     }
 
@@ -159,7 +182,7 @@ const NMFlow = (() => {
         for (const t of shown.slice(0, 14)) {
           const txt = `${t.label} ${fmtBytes(t.v)}`, w = txt.length * fs * 0.55, x = t.p1[0] + 8, y = t.p1[1] - 6;
           const bx = [x - 2, y - fs, x + w, y + 4];
-          if (bx[2] > W || boxes.some((o) => !(bx[2] < o[0] || bx[0] > o[2] || bx[3] < o[1] || bx[1] > o[3]))) continue;
+          if (bx[2] > MW || bx[3] > MH || boxes.some((o) => !(bx[2] < o[0] || bx[0] > o[2] || bx[3] < o[1] || bx[1] > o[3]))) continue;
           boxes.push(bx);
           const g = gL.append("text").attr("class", "fm-label").attr("x", x).attr("y", y);
           g.append("tspan").text(t.label); g.append("tspan").attr("class", "v").attr("dx", fs * 0.35).text(fmtBytes(t.v));
@@ -195,10 +218,11 @@ const NMFlow = (() => {
       if (st.stats) stats.replaceChildren(
         big("in", "⬇ Inbound", fmtBps(c ? c.current.in_bps : S.in_avg_bps), `${c ? "now" : "window average"}${pk("in")}`),
         big("out", "⬆ Outbound", fmtBps(c ? c.current.out_bps : S.out_avg_bps), `${c ? "now" : "window average"}${pk("out")}`),
-        el("div", { class: "fm-row" }, big("", "Countries", fmtNum(S.countries)), big("", "Remote addresses", fmtNum(S.peers))),
-        last.blocksState === "ok" || bl.length ? big("blk", "⛔ Blocked sources", fmtNum(d3.sum(Object.values(last.blk), (x) => x.in)), "logged inbound block events") : null);
+        el("div", { class: "fm-row" }, big("", "Countries", fmtNum(S.countries)), big("", "Remote addresses", fmtNum(S.peers)),
+          last.blocksState === "ok" || bl.length ? big("blk", "⛔ Blocked", fmtNum(d3.sum(Object.values(last.blk), (x) => x.in))) : null));
+      const bk = stats.querySelector(".fm-kv.blk"); if (bk) bk.title = "Logged inbound block events (firewall log) in this window";
       if (st.leaders) {
-        const list = d.countries.filter((x) => x.cc !== "??").slice(0, 8), mx = d3.max(list, (x) => x.in_b + x.out_b) || 1;
+        const list = d.countries.filter((x) => x.cc !== "??").slice(0, 6), mx = d3.max(list, (x) => x.in_b + x.out_b) || 1;
         leaders.replaceChildren(el("div", { class: "fm-h", text: "Top countries" }), ...list.map((x) => {
           const a = el("a", { class: "fm-lead", href: "#" }, el("span", { class: "cc", text: x.cc }), el("span", { class: "n", text: x.name || cname(x.cc) }),
             el("span", { class: "b", text: fmtBytes(x.in_b + x.out_b) }),
