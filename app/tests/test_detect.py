@@ -97,3 +97,16 @@ def test_direction_from_firewall_states(cfg, conn):
     assert r["direction"] == "outbound" and not r["direction_verified"]   # port heuristic only
     scan = finding(rule="fw_blocked_scan", asset="", subject="1.2.3.4", evidence=[{"s": "1.2.3.4"}])
     assert Detector(cfg, FakeCH(), conn).verify_direction(scan)["direction"] == "inbound"
+
+
+def test_detector_error_closes_itself_after_a_clean_run(cfg, conn, monkeypatch):
+    """v1.83: a ClickHouse restart left 'Detector errors' on the overview long after the detectors recovered."""
+    d = Detector(cfg, None, conn)
+    monkeypatch.setattr(d, "run_site", lambda now: ([], ["fanout: Connection refused"], 1.0))
+    d.run_once(time.time())
+    row = conn.execute("SELECT id, status FROM alerts WHERE rule='detector_error'").fetchone()
+    assert row["status"] == "open"
+    monkeypatch.setattr(d, "run_site", lambda now: ([], [], 1.0))
+    d.run_once(time.time() + 300)
+    assert conn.execute("SELECT status, acked_by FROM alerts WHERE id=?", (row["id"],)).fetchone()[:] == ("closed", "system")
+    assert conn.execute("SELECT 1 FROM audit WHERE action='alert_status' AND detail LIKE '%detector_error: recovered%'").fetchone()

@@ -29,6 +29,7 @@ SETTINGS_TABS = [("Health", "/netmon/settings", "Status", False), ("Coverage", "
                  ("Notifications", "/netmon/settings/notifications", "Detection & response", False),
                  ("Auto-response", "/netmon/settings/response", "Detection & response", False),
                  ("Maintenance", "/netmon/settings/maintenance", "Detection & response", False),
+                 ("Abuse list & feed", "/netmon/abuse", "Detection & response", False),
                  ("Capacity planner", "/netmon/settings/capacity", "System", False),
                  ("Resources & capacity", "/netmon/settings/resources", "System", False),
                  ("About", "/netmon/about", "System", False),

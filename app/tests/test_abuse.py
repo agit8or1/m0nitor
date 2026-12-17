@@ -331,3 +331,9 @@ def test_security_page_links_the_abuse_list_and_feed_sits_above_the_table(seeded
     c, _ = login("ab_lim_v")
     sec = c.get("/netmon/security").text
     assert "Abuse list" in sec and "1,234" not in sec                  # the count spans every firewall
+
+
+def test_abuse_list_is_in_the_settings_menu(seeded):
+    """v1.83: the user looked for the list under Settings."""
+    adm, _ = login("ab_admin")
+    assert "<a href='/netmon/abuse' class=''>Abuse list &amp; feed</a>" in adm.get("/netmon/about").text   # any page with the Settings menu

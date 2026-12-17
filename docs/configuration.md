@@ -52,6 +52,7 @@ decrypt, and any change to it is detected.
 |---|---|
 | `brand` | Product name in the header and page titles |
 | `clickhouse_url`, `akvorado_url` | Where the app reads flows and links to the flow explorer |
+| `flow_explorer_check` | URL the health check calls to confirm `/visualize` works (default `http://traefik:8081/api/v0/console/version`; empty turns the check off). A failure appears under Settings → Health and as a health finding |
 | `sites` | Firewalls: exporter name and address, WAN/LAN interfaces, map location, WAN capacity. Edited later in Settings → Firewalls & sites. |
 | `internal_nets`, `public_nets` | Your LAN ranges and your own public ranges (the WAN accounting boundary) |
 | `outbound_nat_ips` | Shared outbound NAT (WAN) addresses; traffic behind them is attributed per [nat-attribution.md](nat-attribution.md) |
