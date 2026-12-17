@@ -2,7 +2,9 @@
 token-protected plain-text feed for firewalls. Viewing and export: viewer (limited to the user's firewalls).
 Overrides and removal: analyst with access to every firewall (they change the shared list). Settings and the feed
 token: admin."""
+import base64
 import csv
+import hashlib
 import io
 import json
 import logging
@@ -27,8 +29,10 @@ PAGE_SIZE = 200
 VIEWS = {k: k for k in (*STATES, "all")}
 QCHARS = {c: c for c in "0123456789abcdef:."}
 _feed_cache: dict = {"t": 0.0, "body": ""}
+_high_cache: dict = {"t": 0.0, "body": ""}     # the high-threat feed: shorter cache, it is the fast one
+HIGH_CACHE_S = 20
 FEED_PREFIX = "/netmon/feed/abuse/"
-_TOKEN_IN_PATH = re.compile(re.escape(FEED_PREFIX) + r"[^?\s\"]*")
+_TOKEN_IN_PATH = re.compile(re.escape(FEED_PREFIX) + r"[^/?\s\"]*")   # keeps a trailing /high visible
 
 
 class _RedactFeedToken(logging.Filter):
@@ -133,30 +137,94 @@ def _settings_card(req, csrf):
 <label class=check><input type=checkbox name=findings value=1 {chk('findings')}> Security findings (blocked scanning, inbound IDS alerts, failed logins)</label>
 <div class="grid2 even">{num('min_attempts', 'Minimum blocked attempts')}{num('min_ports', 'or minimum distinct ports')}
 {num('window_hours', 'in a window of (hours)')}{num('expiry_days', 'Expire after (days without activity)')}
-{num('interval_minutes', 'Collect every (minutes)')}</div>
+{num('interval_minutes', 'Collect every (minutes)')}
+<label>High-threat feed: findings rated at least<select name=high_min_severity>{''.join(f"<option {'selected' if s['high_min_severity'] == v else ''}>{v}</option>" for v in A.HIGH_CHOICES)}</select></label></div>
 <button>Save</button></form>
 <form method=post action="{PATH}/run" class="inline">{csrf}<button>Run a pass now</button></form></section>"""
 
 
+def _ca_pem():
+    """m0nitor's own certificate authority (Caddy's internal CA), when the operator copied its public certificate to
+    feed_ca_file: shown in the setup guide so the firewall can trust this server. Never shown if the file holds
+    anything but certificates (a private key copied by mistake)."""
+    path = str(cfg.get("feed_ca_file") or "/data/feed-ca.crt")
+    try:
+        with open(path) as f:
+            pem = f.read(16384)
+    except OSError:
+        return "", ""
+    if "PRIVATE KEY" in pem or not pem.lstrip().startswith("-----BEGIN CERTIFICATE-----"):
+        return "", ""
+    body = pem.split("-----BEGIN CERTIFICATE-----")[1].split("-----END CERTIFICATE-----")[0]
+    try:
+        fp = hashlib.sha256(base64.b64decode("".join(body.split()))).hexdigest().upper()
+    except ValueError:
+        return "", ""
+    return pem.strip(), ":".join(fp[i:i + 2] for i in range(0, len(fp), 2))
+
+
+def _guide(base, token):
+    """Step-by-step OPNsense setup: the firewall pulls both feeds itself (URL Table aliases) and blocks them."""
+    url = f"{e(base)}{FEED_PREFIX}{e(token) if token else '&lt;token&gt;'}"
+    pem, fp = _ca_pem()
+    ca = (f"<p>Import this certificate (SHA-256 fingerprint <code class='small'>{e(fp)}</code>, also "
+          f"<a href='{PATH}/ca.crt'>as a file</a>):</p><pre class='small'>{e(pem)}</pre>" if pem else
+          "<p class='muted small'>If this monitor uses its own certificate authority (the default), copy that authority's public "
+          "certificate to the data folder once so it is shown here: <code>sudo install -m 644 -o 10001 "
+          "/opt/netmon/caddy/data/caddy/pki/authorities/local/root.crt /opt/netmon/data/feed-ca.crt</code>. "
+          "Skip this step if the monitor's address has a publicly trusted certificate.</p>")
+    return f"""<details class="guide" {'open' if token else ''}><summary><b>Set up OPNsense to pull and block (step by step)</b></summary>
+<p class="small">The firewall pulls the lists itself; m0nitor never connects to it or changes its rules. The firewall keeps the last
+list it pulled, so blocking continues if this monitor is down.</p>
+<ol class="small">
+<li><b>Trust this monitor's certificate.</b> System → Trust → Authorities → + → <i>Import an existing Certificate Authority</i>,
+description <code>m0nitor local CA</code>. {ca}</li>
+<li><b>High-threat alias</b> (fast, small). Firewall → Aliases → +: name <code>m0nitor_high</code>, type <i>URL Table (IPs)</i>,
+refresh frequency 0 days 1 hour, content <code>{url}/high</code>. Save, Apply.</li>
+<li><b>Full abuse-list alias</b> (optional, large). Same, name <code>m0nitor_abuse</code>, content <code>{url}</code>.</li>
+<li><b>Refresh every 5 minutes</b> (near real time): System → Settings → Cron → +: minutes <code>*/5</code>, hours/days <code>*</code>,
+command <i>Update and reload firewall aliases</i>. URL Table aliases refresh at most hourly on their own.</li>
+<li><b>Check:</b> Firewall → Diagnostics → Aliases → pick the alias: the entries match the counts above. Here, the feed card shows
+<i>Last pulled … from</i> the firewall's address. An empty alias usually means step 1 is missing (System → Log Files → General
+shows the certificate error).</li>
+<li><b>Block:</b> Firewall → Rules → WAN → +: action <b>Block</b>, direction in, IPv4+IPv6, protocol any, source
+<code>m0nitor_high</code> (a second rule for <code>m0nitor_abuse</code> if you use it), destination any, Log on. Move the rules to the
+<b>top</b> of the WAN rules (above port-forward and allow rules) and Apply. Several WANs: use a Floating rule instead.</li>
+</ol>
+<p class="note">Anyone listed loses access to everything you publish. A wrongly listed address: <i>Exclude</i> it here; it leaves
+the feeds at once and the firewall at its next refresh.</p></details>"""
+
+
 def _feed_card(req, csrf, token=None):
     info = A.feed_info(conn)
-    last, _ = A.get_state(conn, "abuse:feed:last", {})
     base = notifier.base.rstrip("/")   # this monitor's public https address (as in alert links), not the internal one
+    s = A.settings(conn)
+    n_high, n_all = len(A.high_threats(conn, cfg)), len(A.listed_addresses(conn))
+
+    def pulled(key):
+        last, _ = A.get_state(conn, key, {})
+        return f"{e(fmt_local(last.get('at')))} from {e(last.get('ip', ''))}" if last else "never"
+    feeds = (f"<table class='tbl'><tr><th>Feed</th><th class='num'>Addresses</th><th>URL</th><th>Last pulled</th></tr>"
+             f"<tr><td><b>High threats</b><div class='small muted'>inbound IDS and failed-login attackers rated {e(s['high_min_severity'])} "
+             f"or above, from the findings as they are raised</div></td><td class='num'>{n_high:,}</td><td class='small mono'>…/feed/abuse/&lt;token&gt;/high</td>"
+             f"<td class='small'>{pulled('abuse:feed:last:high')}</td></tr>"
+             f"<tr><td><b>Full abuse list</b><div class='small muted'>every listed address, updated each collection pass</div></td>"
+             f"<td class='num'>{n_all:,}</td><td class='small mono'>…/feed/abuse/&lt;token&gt;</td><td class='small'>{pulled('abuse:feed:last')}</td></tr></table>")
     if token:
-        body = (f"<div class='banner'>Copy this feed URL now; it is shown only once. <code class='key'>{e(base)}{FEED_PREFIX}{e(token)}</code></div>"
-                "<p class='small'>OPNsense: Firewall → Aliases → add an alias of type <b>URL Table (IPs)</b> with this URL and a refresh "
-                "interval, then use the alias in a block rule on the WAN interface. The firewall must trust this server's certificate.</p>")
+        body = (f"<div class='banner'>Copy these URLs now; the token is shown only once.<br>High threats: <code class='key'>{e(base)}{FEED_PREFIX}{e(token)}/high</code>"
+                f"<br>Full list: <code class='key'>{e(base)}{FEED_PREFIX}{e(token)}</code></div>")
     elif info.get("hash"):
-        body = (f"<p>Feed active since {e(fmt_local(info.get('created_at')))} (created by {e(info.get('created_by', ''))}). "
-                f"Last pulled: {e(fmt_local(last.get('at')) if last else 'never')}{(' from ' + e(last.get('ip', ''))) if last else ''}.</p>")
+        body = (f"<p>Feeds active since {e(fmt_local(info.get('created_at')))} (created by {e(info.get('created_by', ''))}). Both URLs use the same "
+                "token; it is not shown again (replace it to get new URLs).</p>")
     else:
-        body = "<p class='muted'>No feed. Create one to let firewalls pull the listed addresses as plain text.</p>"
-    acts = f"<form method=post action='{PATH}/feed' class='inline'>{csrf}<button>{'Replace the token' if info.get('hash') else 'Create feed URL'}</button></form>"
+        body = "<p class='muted'>No feed yet. Create one to let firewalls pull the addresses as plain text.</p>"
+    acts = f"<form method=post action='{PATH}/feed' class='inline'>{csrf}<button>{'Replace the token' if info.get('hash') else 'Create feed URLs'}</button></form>"
     if info.get("hash"):
         acts += f" <form method=post action='{PATH}/feed/revoke' class='inline'>{csrf}<button class='danger'>Revoke</button></form>"
-    return f"""<section class="card"><div class="card-h"><h2>Feed for firewalls</h2></div>{body}{acts}
-<p class="note">The feed lists every listed address across all firewalls, one per line, and needs only the URL: anyone who has
-it can read the list. Replace the token if the URL leaks. Nothing is pushed to a firewall by netmon.</p></section>"""
+    return f"""<section class="card"><div class="card-h"><h2>Feeds for firewalls</h2></div>{body}{feeds}{acts}
+{_guide(base, token) if info.get('hash') or token else ''}
+<p class="note">Each feed lists addresses one per line and needs only its URL: anyone who has it can read the list. Replace the
+token if a URL leaks. Nothing is pushed to a firewall by m0nitor.</p></section>"""
 
 
 def security_card() -> str:
@@ -301,6 +369,7 @@ async def abuse_settings(req: Request):
     check_csrf(req, str(form.get("csrf") or ""))
     vals: dict = {k: form.get(k) == "1" for k in ("enabled", "scans", "findings")}
     vals.update({k: str(form.get(k) or "") for k in A.LIMITS})
+    vals["high_min_severity"] = str(form.get("high_min_severity") or "")
     try:
         s = A.save_settings(conn, vals, u)
     except ValueError:
@@ -390,3 +459,27 @@ def abuse_feed(req: Request, token: str):
     set_state(conn, "abuse:feed:last", {"at": now, "ip": req.headers.get("x-forwarded-for", "").split(",")[0].strip()
                                         or (req.client.host if req.client else "")})
     return PlainTextResponse(_feed_cache["body"], headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+
+@app.get(FEED_PREFIX + "{token}/high")
+def abuse_feed_high(req: Request, token: str):
+    """The high-threat feed (same token): attackers from high-severity inbound findings, read as they are raised."""
+    if not A.feed_ok(conn, token):
+        raise HTTPException(404)
+    now = time.time()
+    if now - _high_cache["t"] > HIGH_CACHE_S:
+        addrs = A.high_threats(conn, cfg, now)
+        _high_cache.update(t=now, body="\n".join(addrs) + ("\n" if addrs else ""))
+    set_state(conn, "abuse:feed:last:high", {"at": now, "ip": req.headers.get("x-forwarded-for", "").split(",")[0].strip()
+                                             or (req.client.host if req.client else "")})
+    return PlainTextResponse(_high_cache["body"], headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+
+@app.get(PATH + "/ca.crt")
+def abuse_ca(req: Request):
+    """The public certificate of this monitor's own certificate authority, for the firewall's trust store."""
+    need(req, "viewer")
+    pem, _ = _ca_pem()
+    if not pem:
+        raise HTTPException(404)
+    return Response(pem + "\n", media_type="application/x-pem-file", headers={"Content-Disposition": "attachment; filename=m0nitor-ca.crt"})

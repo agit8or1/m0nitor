@@ -3,6 +3,19 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.85 — 2026-12-17
+
+### Added
+- **High-threat feed for near-real-time blocking** (`/netmon/feed/abuse/<token>/high`, same token as the full feed):
+  external attackers named by inbound IDS or failed-login findings rated high or above (setting: medium / high /
+  critical), read from the findings as they are raised instead of waiting for the 15-minute collection pass.
+  m0nitor's own detections are the trap; nothing new is exposed to the internet. *Never list* overrides and
+  findings resolved as false positive or expected are left out.
+- **OPNsense setup guide on the Abuse list page:** step by step (trust the monitor's certificate, a URL Table alias
+  per feed, a 5-minute cron refresh, the WAN block rule), with your feed URLs and, when `feed_ca_file` is present,
+  the certificate to import and its SHA-256 fingerprint (`/netmon/abuse/ca.crt`). The feed card lists both feeds
+  with their sizes and when each was last pulled, and from where.
+
 ## v1.84 — 2026-12-17
 
 ### Added

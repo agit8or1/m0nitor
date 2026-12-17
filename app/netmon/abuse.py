@@ -34,11 +34,14 @@ SETTING = "abuse"
 FEED_SETTING = "abuse:feed"
 STATUS = "abuse:status"
 DEFAULTS = {"enabled": True, "scans": True, "findings": True, "min_attempts": 20, "min_ports": 3, "window_hours": 24,
-            "expiry_days": 30, "interval_minutes": 15}
+            "expiry_days": 30, "interval_minutes": 15, "high_min_severity": "high"}
 LIMITS = {"min_attempts": (2, 100000), "min_ports": (2, 65535), "window_hours": (1, 168), "expiry_days": (1, 365),
           "interval_minutes": (5, 1440)}
 FINDING_RULES = ("fw_blocked_scan", "ids_alert", "device_auth_failures")
 INDEPENDENT_RULES = ("ids_alert", "device_auth_failures")
+# The high-threat feed: inbound IDS and failed-login findings at or above this severity (settings: high_min_severity)
+SEVERITIES = ("info", "low", "medium", "high", "critical")
+HIGH_CHOICES = ("medium", "high", "critical")
 MAX_SCAN_ROWS = 50000
 _PASS = threading.Lock()   # the background loop and "Run a pass now" never merge at the same time
 # One query per firewall: sources whose blocked new-connection attempts reach the thresholds, and whether the
@@ -67,6 +70,8 @@ def save_settings(conn, values: dict, user: str) -> dict:
     for k, (lo, hi) in LIMITS.items():
         if k in values and values[k] not in (None, ""):
             s[k] = max(lo, min(int(values[k]), hi))
+    if values.get("high_min_severity") in HIGH_CHOICES:
+        s["high_min_severity"] = values["high_min_severity"]
     put_setting(conn, SETTING, s, user)
     return s
 
@@ -149,13 +154,16 @@ def scan_candidates(ch, site: dict, s: dict, ws: int, we: int) -> list:
     return ch.query(SCAN_SQL, p)
 
 
-def finding_candidates(conn, since: float) -> list:
-    """Findings that name an external attacker: dicts with the address, firewall, alert id, rule, title and times."""
+def finding_candidates(conn, since: float, rules=FINDING_RULES, severities=None) -> list:
+    """Findings that name an external attacker: dicts with the address, firewall, alert id, rule, title and times.
+    severities: None (any) or the severities to keep."""
     rows = conn.execute(
         "SELECT a.id, a.rule, a.title, a.site, a.evidence, a.first_seen, a.last_seen FROM alerts a WHERE a.test = 0 AND a.last_seen >= ? "
-        "AND a.rule IN (SELECT value FROM json_each(?)) AND NOT EXISTS (SELECT 1 FROM incident_alerts ia "
+        "AND a.rule IN (SELECT value FROM json_each(?)) AND (? IS NULL OR a.severity IN (SELECT value FROM json_each(?))) "
+        "AND NOT EXISTS (SELECT 1 FROM incident_alerts ia "
         "JOIN incidents i ON i.id = ia.incident_id WHERE ia.alert_id = a.id AND ia.removed = 0 "
-        "AND i.resolution IN ('false_positive', 'expected'))", (since, json.dumps(FINDING_RULES))).fetchall()
+        "AND i.resolution IN ('false_positive', 'expected'))",
+        (since, json.dumps(list(rules)), None if severities is None else 1, json.dumps(list(severities or [])))).fetchall()
     out = []
     for r in rows:
         try:
@@ -325,6 +333,18 @@ def _valid(addr: str) -> bool:
 def listed_addresses(conn, sites=None) -> list:
     """Distinct listed addresses (an address seen at two firewalls is listed once), IPv4 first, sorted."""
     addrs = {r["address"] for r in entries(conn, sites) if r["state"] == "listed"}
+    return sorted(addrs, key=lambda a: (ipaddress.ip_address(a).version, ipaddress.ip_address(a)))
+
+
+def high_threats(conn, cfg, now=None) -> list:
+    """The high-threat feed: external attackers named by inbound IDS or failed-login findings at or above the configured
+    severity within the expiry window, read from the findings directly (no wait for the next collection pass), minus
+    "never list" overrides and findings resolved as false positive or expected. Sorted, IPv4 first."""
+    s, now = settings(conn), now or time.time()
+    keep = SEVERITIES[SEVERITIES.index(s["high_min_severity"]):]
+    ov, own = overrides(conn), _own_nets(cfg)
+    addrs = {f["address"] for f in finding_candidates(conn, now - s["expiry_days"] * 86400, INDEPENDENT_RULES, keep)
+             if eligible(cfg, f["address"], own) and not _excluded(f["address"], ov)}
     return sorted(addrs, key=lambda a: (ipaddress.ip_address(a).version, ipaddress.ip_address(a)))
 
 

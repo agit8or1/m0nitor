@@ -47,16 +47,39 @@ The CSV export includes all of these (timestamps in UTC; the *why* column joins 
 - **Overrides** (analysts and admins with access to every firewall): *Never list* an address or range (for example a
   partner or your monitoring service), or *List anyway* a held-back address. *Remove* deletes a record; it returns if
   the address is seen again. Every change is in the audit log.
-- **Feed for firewalls** (admins): *Create feed URL* shows a secret URL once. It returns every listed address across
-  all firewalls as plain text, needs no login, and is refreshed at most every minute. Only a hash of the token is
-  stored, and the token is removed from the access log. *Replace the token* or *Revoke* if the URL leaks.
+- **Feeds for firewalls** (admins): *Create feed URLs* shows one secret token once, used by two plain-text feeds
+  (one address per line, no login needed). Only a hash of the token is stored, and the token is removed from the
+  access log. *Replace the token* or *Revoke* if a URL leaks.
+  - **High threats** `…/feed/abuse/<token>/high`: external attackers named by inbound IDS or failed-login findings
+    rated *high* or above (setting: medium, high or critical) within the expiry window. It is read from the findings
+    as they are raised (cached 20 s), so a new attacker is in it within one detector run (about 5 minutes), without
+    waiting for the collection pass. *Never list* overrides and findings resolved as false positive or expected are
+    left out. Small, and meant for blocking in near real time.
+  - **Full abuse list** `…/feed/abuse/<token>`: every listed address (cached 60 s, changes each collection pass).
 
-### OPNsense
+m0nitor uses its existing detections as the trap: nothing is exposed to the internet for this, and the firewall
+does the blocking.
 
-Firewall → Aliases → **+**: type **URL Table (IPs)**, the feed URL as content, a refresh frequency (for example 1 hour).
-Then add a block rule on the WAN interface with the alias as source, above your pass rules. The firewall must trust
-m0nitor's HTTPS certificate (or reach it on a trusted path). Test the rule with a few addresses before relying on it:
-anything you block this way can no longer reach services you publish.
+### OPNsense (the firewall pulls; m0nitor never connects to it)
+
+The Abuse list page has this guide with your URLs and the certificate to import:
+
+1. **Trust the monitor's certificate.** With m0nitor's own certificate authority (the default), copy its public
+   certificate to the data folder once so the page can show it and its fingerprint:
+   `sudo install -m 644 -o 10001 /opt/netmon/caddy/data/caddy/pki/authorities/local/root.crt /opt/netmon/data/feed-ca.crt`
+   (`feed_ca_file` in config.yaml changes the path; a file containing a private key is never shown). In OPNsense:
+   System → Trust → Authorities → **+** → *Import an existing Certificate Authority*. Skip this with a publicly
+   trusted certificate.
+2. Firewall → Aliases → **+**: `m0nitor_high`, type **URL Table (IPs)**, the high-threat URL. Optionally
+   `m0nitor_abuse` with the full-list URL.
+3. System → Settings → Cron → **+**: every 5 minutes (`*/5`), command *Update and reload firewall aliases*, so the
+   aliases refresh in near real time (URL Table aliases refresh at most hourly on their own).
+4. Check under Firewall → Diagnostics → Aliases; the page shows *Last pulled … from* the firewall per feed.
+5. Firewall → Rules → WAN → **+**: Block, source the alias, destination any, Log; move it to the top of the WAN
+   rules (a Floating rule for several WANs).
+
+The firewall keeps the last list it pulled, so blocking continues if the monitor is down. Anything blocked this way
+can no longer reach services you publish: *Exclude* a wrongly listed address and it leaves the feeds at once.
 
 ## Settings
 

@@ -7,6 +7,8 @@ Scope parameters (most GET endpoints): `site`, `range` (15m…30d) or `from`/`to
 |---|---|---|
 | GET | /netmon/healthz | liveness (no auth) |
 | GET | /netmon/feed/abuse/{token} | abuse list as plain text for firewall aliases; no session, the secret token is the credential (404 when wrong or revoked) — [abuse-list.md](abuse-list.md) |
+| GET | /netmon/feed/abuse/{token}/high | high-threat feed (same token): attackers from inbound IDS / failed-login findings at or above the configured severity, read as they are raised — [abuse-list.md](abuse-list.md) |
+| GET | /netmon/abuse/ca.crt | viewer: public certificate of the monitor's own certificate authority (when `feed_ca_file` is present), for the firewall's trust store |
 | GET | /netmon/abuse/export.csv, /abuse/export.txt | abuse list export (viewer; limited to the user's firewalls) |
 | GET | /auth/verify | session check used by Caddy forward_auth for the Akvorado console |
 | GET | /netmon/api/overview, /api/live | overview tiles, live bandwidth/freshness |
