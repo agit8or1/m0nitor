@@ -15,7 +15,7 @@ behind it are in [AGENTS.md](../AGENTS.md).
 | Semgrep 1.189.0 | `security` / semgrep | rulesets `p/python`, `p/security-audit`, `p/dockerfile`, `p/github-actions` | any finding, rule timeout or parse error |
 | Bandit 1.9.4 | `security` / bandit | `app/netmon`, `scripts`, `bench`, host Python scripts | medium or high severity not in the reviewed baseline |
 | OSV-Scanner 2.7.1 | `security` / osv-scanner | hash-pinned lockfiles the image installs | any vulnerability |
-| Trivy 0.77.0 (image) | `security` / trivy | the production image as built | high or critical vulnerability with a fix available |
+| Trivy 0.77.0 (images) | `security` / trivy | the production app image and the reverse proxy image (`caddy/image`), as built | high or critical vulnerability with a fix available |
 | Trivy 0.77.0 (repository) | `security` / trivy | Dockerfiles, compose files, secrets | high or critical misconfiguration or any secret |
 | SBOM | `security` / trivy | production image, CycloneDX, kept 90 days as the `sbom-cyclonedx` artifact | — |
 | ShellCheck 0.12.0 | `security` / shellcheck | every tracked file with a sh/bash shebang | any warning; also fails when no script is found |
