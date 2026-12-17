@@ -1,0 +1,73 @@
+name: code quality
+# Maintainability and debt checks (docs/TESTING.md, docs/ENGINEERING_STANDARDS.md): complexity, function and module
+# size, duplicated code, silent exception handlers and browser asset size against a reviewed baseline; type errors
+# against a reviewed baseline; dead code. New debt fails; existing debt is recorded in docs/quality-baseline.json and
+# docs/mypy-baseline.txt and only shrinks. Runs on every pull request and push to main, weekly through
+# weekly-audit.yml, and on demand.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}   # github.workflow is the caller's name when called
+  cancel-in-progress: true
+jobs:
+  metrics:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: unit tests of the quality and report scripts
+        run: python3 -m unittest -v scripts/test_quality_metrics.py
+      - name: complexity, size, duplication, silent handlers, asset size (ratchet against docs/quality-baseline.json)
+        run: |
+          rc=0; python3 scripts/quality_metrics.py --check --json quality-report.json > quality.md || rc=$?
+          cat quality.md; { echo "### Code quality metrics"; echo; cat quality.md; } >> "$GITHUB_STEP_SUMMARY"; exit "$rc"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: quality-report
+          path: quality-report.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  typecheck:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # the runtime dependencies come from the hash-pinned lockfile, so mypy sees the real library types
+      - name: install mypy and the application's locked dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v"
+          "$RUNNER_TEMP/v/bin/pip" install --quiet --require-hashes -r app/requirements-dev.lock
+          "$RUNNER_TEMP/v/bin/pip" install --quiet mypy==2.4.1
+      - name: mypy (new type errors fail; docs/mypy-baseline.txt holds the reviewed existing ones)
+        working-directory: app
+        run: |
+          "$RUNNER_TEMP/v/bin/mypy" --config-file /dev/null --ignore-missing-imports --no-incremental --cache-dir=/dev/null \
+            netmon > "$RUNNER_TEMP/mypy.txt" 2>&1 || true
+          rc=0; python3 ../scripts/mypy_ratchet.py "$RUNNER_TEMP/mypy.txt" > "$RUNNER_TEMP/ratchet.txt" || rc=$?
+          cat "$RUNNER_TEMP/ratchet.txt"
+          { echo "### Type check (mypy 2.4.1)"; echo; echo '```'; cat "$RUNNER_TEMP/ratchet.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+
+  deadcode:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # 80 % confidence: unused imports, variables and unreachable code; these fail. Lower-confidence candidates
+      # (route handlers, template helpers called by name) are counted for review only.
+      - name: vulture (unused and unreachable code)
+        run: |
+          pipx run vulture==2.16 app/netmon scripts bench --min-confidence 80
+          n=$(pipx run vulture==2.16 app/netmon scripts bench --min-confidence 60 | wc -l || true)
+          echo "vulture: 0 findings at 80 % confidence; $n lower-confidence candidates (report only)" | tee -a "$GITHUB_STEP_SUMMARY"

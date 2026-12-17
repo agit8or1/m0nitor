@@ -1,19 +1,18 @@
 name: security
 # Static analysis, dependency, container, shell and workflow scanners (docs/security-scanning.md). Runs on every pull
-# request and push to main, weekly (new advisories and rule updates), and on demand. Every scanner is pinned (version
+# request and push to main, weekly through weekly-audit.yml (new advisories and rule updates), and on demand. Every scanner is pinned (version
 # plus image digest or checksum) and fails the job on a finding; a scanner that cannot run fails the job too, it is
 # never reported as passing. Reviewed exceptions live next to the code they cover and in docs/security-scanning.md.
 on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: "17 5 * * 1"      # Mondays 05:17 UTC
+  workflow_call:              # weekly-audit.yml: new advisories and rule updates against unchanged code
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: security-${{ github.ref }}
+  group: security-${{ github.workflow }}-${{ github.ref }}   # github.workflow is the caller's name when called
   cancel-in-progress: true
 jobs:
   bandit:
@@ -102,10 +101,17 @@ jobs:
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$RUNNER_TEMP/trivy:/root/.cache" -v "$PWD:/out" "$TRIVY" \
             image --format cyclonedx --skip-db-update --output /out/sbom.cdx.json netmon-app:scan
+      - name: SBOM of the reverse proxy image (CycloneDX)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$RUNNER_TEMP/trivy:/root/.cache" -v "$PWD:/out" "$TRIVY" \
+            image --format cyclonedx --skip-db-update --output /out/sbom-caddy.cdx.json netmon-caddy:scan
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: sbom-cyclonedx
-          path: sbom.cdx.json
+          path: |
+            sbom.cdx.json
+            sbom-caddy.cdx.json
+          if-no-files-found: error
           retention-days: 90
 
   shellcheck:
@@ -137,3 +143,55 @@ jobs:
         env:
           AL: rhysd/actionlint:1.7.9@sha256:a0383f60d92601e2694e24b24d37df7b6a40bed7cedbc447611c50009bf02d94
         run: docker run --rm -v "$PWD:/repo:ro" -w /repo "$AL" -no-color -oneline
+
+  # Pull requests only: fails when a change adds a dependency (Python manifests, workflow actions) with a known
+  # HIGH/CRITICAL advisory. GitHub's dependency graph, free for public repositories; no source code leaves GitHub.
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec  # v5.0.1
+        with:
+          fail-on-severity: high
+
+  # One line per scanner with its pinned version and the job's actual result, as the job summary and a JSON artifact
+  # for the weekly audit report. A skipped or cancelled scanner is NOT RUN, never PASS. Keep TOOLS in step with the
+  # versions pinned in the jobs above.
+  report:
+    if: ${{ always() }}
+    needs: [bandit, semgrep, osv-scanner, trivy, shellcheck, workflows, dependency-review]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: scanner results
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          EVENT: ${{ github.event_name }}
+          TOOLS: >-
+            {"bandit": "Bandit 1.9.4", "semgrep": "Semgrep 1.189.0", "osv-scanner": "OSV-Scanner 2.7.1",
+             "trivy": "Trivy 0.77.0 (images, misconfiguration, secrets, SBOM)", "shellcheck": "ShellCheck 0.12.0",
+             "workflows": "zizmor 1.33.1, actionlint 1.7.9", "dependency-review": "dependency-review-action 5.0.1"}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          needs, tools = json.loads(os.environ["RESULTS"]), json.loads(os.environ["TOOLS"])
+          state = {"success": "PASS", "failure": "FAIL", "cancelled": "NOT RUN", "skipped": "NOT RUN"}
+          rows = []
+          for job, tool in tools.items():
+              st = state.get(needs.get(job, {}).get("result", ""), "UNAVAILABLE")
+              if job == "dependency-review" and os.environ["EVENT"] != "pull_request":
+                  st = "NOT APPLICABLE"       # reviews the dependency changes of a pull request
+              rows.append({"job": job, "tool": tool, "state": st})
+          json.dump({"scanners": rows}, open("security-report.json", "w"), indent=1)
+          md = ["### Security scanners", "", "| Job | Tool | Result |", "|---|---|---|"]
+          md += [f"| {r['job']} | {r['tool']} | {r['state']} |" for r in rows]
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a").write("\n".join(md) + "\n")
+          print("\n".join(md))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: security-report
+          path: security-report.json
+          retention-days: 30

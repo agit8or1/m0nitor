@@ -23,10 +23,20 @@ version, impact and reproduction steps. Do not include real network data, creden
 - The app container runs non-root, read-only root filesystem, no capabilities, bound to loopback behind Caddy.
 - No TLS interception is configured or supported.
 
+## How reports are handled
+Reports are acknowledged, reproduced and prioritized by severity, exploitability, actual exposure and impact, then
+fixed with a regression test and released as a new version; the changelog names the fix once it is released. Internal
+remediation targets and the exception process are in
+[docs/ENGINEERING_STANDARDS.md](docs/ENGINEERING_STANDARDS.md#9-vulnerability-management). Please allow time for a fix
+before public disclosure.
+
 ## Automated checks
-Every pull request and a weekly schedule run CodeQL, Semgrep, Bandit, OSV-Scanner, pip-audit, Trivy, Gitleaks,
-ShellCheck, zizmor and actionlint; reviewed exceptions are listed with reasons and review dates in
-[docs/security-scanning.md](docs/security-scanning.md). Engineering standards: [AGENTS.md](AGENTS.md).
+Every pull request and push to `main` runs CodeQL, Semgrep, Bandit, Ruff, a mypy ratchet, OSV-Scanner, Trivy (both
+container images, Dockerfiles, compose files, secrets), Gitleaks, ShellCheck, zizmor, actionlint, dependency review,
+the test suite with coverage and the code quality metrics; pip-audit runs when the lockfiles change. A weekly audit
+runs all of them again against unchanged code and reports a state per check. Reviewed exceptions are listed with
+reasons and review dates in [docs/security-scanning.md](docs/security-scanning.md). Engineering standards:
+[docs/ENGINEERING_STANDARDS.md](docs/ENGINEERING_STANDARDS.md).
 
 ## Hardening checklist
 See docs/privacy-hardening.md (ports, firewall ACLs, retention, account security, 2FA).

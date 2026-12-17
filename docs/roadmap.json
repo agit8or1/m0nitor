@@ -1737,6 +1737,21 @@
    "evidence": "ci"
   },
   {
+   "id": "sec.quality-audit",
+   "category": "security",
+   "title": "Weekly audit report, test coverage with floors, and a code quality ratchet (complexity, size, duplication, silent exception handlers, mypy, dead code)",
+   "kind": "tooling",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "scripts/test_quality_metrics.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.78",
+   "note": "Scripts are unit-tested and the baselines were measured locally (coverage 70.5 %, 167 complex functions, 63 mypy errors); the workflows have not yet run in CI."
+  },
+  {
    "id": "sec.review",
    "category": "security",
    "title": "Independent security review",
@@ -1986,6 +2001,20 @@
    "kind": "verification",
    "release": "future",
    "progress": "not_started"
+  },
+  {
+   "id": "ui.about",
+   "category": "ui",
+   "title": "Settings → About: version, license and the Security & Code Quality practices, with links to the security policy and live checks",
+   "release": "current",
+   "implementation": "complete",
+   "testing": "automated",
+   "tests": [
+    "app/tests/test_web.py"
+   ],
+   "readiness": "not_ready",
+   "since": "v1.78",
+   "note": "Static text and links only; no scores or scan results. Not yet deployed."
   },
   {
    "id": "test.unit",

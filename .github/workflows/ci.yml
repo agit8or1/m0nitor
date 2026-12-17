@@ -1,12 +1,16 @@
 name: ci
+# Build, lint, tests with coverage, secret scanning. Runs on every pull request and push to main; the weekly audit
+# (weekly-audit.yml) calls it for the scheduled full run.
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}   # github.workflow is the caller's name when called
   cancel-in-progress: true
 jobs:
   secrets:
@@ -51,8 +55,31 @@ jobs:
           persist-credentials: false
       - name: build test image
         run: docker build --build-arg DEV=1 -t netmon-app:test app
-      - name: pytest (synthetic fixtures only)
-        run: docker run --rm --network none netmon-app:test python -m pytest -q -p no:cacheprovider tests
+      # coverage.py measures line + branch coverage of the netmon package; JUnit XML gives the pass/fail/skip counts.
+      - name: pytest with coverage (synthetic fixtures only)
+        run: |
+          mkdir -p out && chmod 777 out
+          docker run --rm --network none -v "$PWD/out:/out" netmon-app:test sh -c '
+            python -m coverage run --branch --source=netmon --data-file=/tmp/.coverage \
+              -m pytest -q -p no:cacheprovider -rw --junitxml=/out/junit.xml tests; s=$?
+            python -m coverage json --data-file=/tmp/.coverage -q -o /out/coverage.json; exit $s'
+      # Fails when tests failed, results are missing (reported as NOT RUN, never as passing) or coverage is below the
+      # recorded floors in scripts/test_report.py (docs/TESTING.md).
+      - name: test and coverage report
+        if: ${{ !cancelled() }}
+        run: |
+          rc=0; python3 scripts/test_report.py out/junit.xml out/coverage.json --json out/test-report.json > out/test-report.md || rc=$?
+          cat out/test-report.md; cat out/test-report.md >> "$GITHUB_STEP_SUMMARY"; exit "$rc"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: test-report
+          path: |
+            out/junit.xml
+            out/coverage.json
+            out/test-report.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: NAT attribution scenarios and insert deduplication against a throwaway ClickHouse (synthetic rows only)
         env:
           CH: clickhouse/clickhouse-server:26.3@sha256:de3e47c64078aa196dae2349e048fc98ba81947f651f5c20e06e46baea8ae40a

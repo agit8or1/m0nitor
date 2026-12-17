@@ -31,6 +31,7 @@ SETTINGS_TABS = [("Health", "/netmon/settings", "Status", False), ("Coverage", "
                  ("Maintenance", "/netmon/settings/maintenance", "Detection & response", False),
                  ("Capacity planner", "/netmon/settings/capacity", "System", False),
                  ("Resources & capacity", "/netmon/settings/resources", "System", False),
+                 ("About", "/netmon/about", "System", False),
                  ("My account", "/netmon/account", "Access", False), ("Users & 2FA", "/netmon/users", "Access", True),
                  ("Audit log", "/netmon/audit", "Access", True)]
 SECURITY_TABS = [("Findings", "/netmon/security"), ("Firewall events", "/netmon/firewall"), ("IDS alerts", "/netmon/ids"),
@@ -1497,3 +1498,6 @@ def delete_site(req: Request, sid: str, csrf: str = Form("")):
 
 from . import fwperms  # noqa: E402
 fwperms.register(app, cfg, need, page, e, tabs, SETTINGS_TABS)
+from . import about  # noqa: E402
+from .web import BRAND, VERSION  # noqa: E402
+about.register(app, need, page, e, tabs, SETTINGS_TABS, VERSION, BRAND)

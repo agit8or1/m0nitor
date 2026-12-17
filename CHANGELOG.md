@@ -3,6 +3,33 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.78 — 2026-12-17
+
+### Added
+- **Settings → About** (also linked from every page's footer): the version, license and third-party notices, and a
+  short Security & Code Quality section that describes the development practices behind m0nitor, with links to the
+  security policy, private vulnerability reporting, the repository and the live automated checks. Static text only:
+  no scores, pass marks or scan results.
+- **Security & Code Quality program.** One authoritative standards document (`docs/ENGINEERING_STANDARDS.md`) that
+  AGENTS.md and CLAUDE.md point to, plus `docs/TESTING.md` (tests, coverage, quality metrics with measured baselines)
+  and `docs/RELEASE_CHECKLIST.md` (release quality targets and steps). The README has a Security & Code Quality
+  section and live workflow badges.
+- **Test coverage in CI.** The test job measures line and branch coverage (coverage.py 7.18.0, development dependency
+  only), reports passed / failed / skipped counts and coverage in the job summary and fails below the recorded floors
+  (70 % overall, 67 % for security-sensitive modules; baseline 70.5 % and 67.4 %).
+- **Code quality workflow.** New debt fails: functions over complexity 15 or 120 lines, modules over 1000 lines, more
+  duplicated code, new silent `except Exception: pass` handlers, new mypy type errors, dead code found by vulture.
+  Existing debt is recorded in reviewed baselines and may only shrink.
+- **Weekly audit.** One weekend workflow runs the build, tests, every scanner, CodeQL, the dependency advisories and
+  the quality checks against unchanged code and writes a report with a state per check (PASS, FAIL, WARNING, NOT RUN,
+  NOT APPLICABLE, UNAVAILABLE); a check that did not run is never reported as passing. The separate Monday schedules
+  are replaced by it; dependency-graph submission and Dependabot also moved to the weekend.
+- **Dependency review** on pull requests (dependencies with high or critical advisories fail), and a CycloneDX SBOM of
+  the reverse proxy image next to the application image's.
+
+### Changed
+- Removed an unused parameter from the search filter form (found by the new dead-code check; no behaviour change).
+
 ## v1.77 — 2026-12-17
 
 ### Security

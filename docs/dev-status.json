@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "project": "m0nitor",
-  "version": "1.77",
+  "version": "1.78",
   "asOf": "2026-12-16",
   "source": "docs/roadmap.json",
   "methodology": "docs/roadmap-methodology.md",
@@ -25,19 +25,19 @@
   },
   "indicators": {
     "development": 95,
-    "testing": 80,
+    "testing": 79,
     "readiness": 64
   },
   "features": {
-    "current": 137,
+    "current": 139,
     "future": 21,
     "verification_tasks": 10
   },
   "development": {
     "percent": 95,
-    "implemented": 127,
+    "implemented": 129,
     "counts": {
-      "complete": 127,
+      "complete": 129,
       "substantial": 3,
       "partial": 2,
       "early": 0,
@@ -45,12 +45,12 @@
     }
   },
   "testing": {
-    "percent": 80,
+    "percent": 79,
     "verified": 89,
     "counts": {
       "verified": 89,
       "verified_partial": 5,
-      "automated": 34,
+      "automated": 36,
       "none": 9
     }
   },
@@ -177,8 +177,10 @@
     "perf.loop-recovery",
     "sec.roles",
     "sec.site-restrict",
+    "sec.quality-audit",
     "int.webhook",
-    "ui.onboarding"
+    "ui.onboarding",
+    "ui.about"
   ],
   "future": [
     {
@@ -599,12 +601,12 @@
     {
       "id": "security",
       "title": "Privacy and security hardening",
-      "features": 11,
+      "features": 12,
       "future": 1,
       "verification_tasks": 1,
       "development": 100,
-      "testing": 90,
-      "readiness": 81
+      "testing": 87,
+      "readiness": 75
     },
     {
       "id": "integrations",
@@ -629,12 +631,12 @@
     {
       "id": "ui",
       "title": "User interface and experience",
-      "features": 8,
+      "features": 9,
       "future": 0,
       "verification_tasks": 1,
-      "development": 96,
-      "testing": 90,
-      "readiness": 75
+      "development": 97,
+      "testing": 86,
+      "readiness": 66
     },
     {
       "id": "testing",

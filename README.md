@@ -6,9 +6,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/agit8or1/m0nitor/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/agit8or1/m0nitor/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/agit8or1/m0nitor/tags"><img alt="Version" src="https://img.shields.io/github/v/tag/agit8or1/m0nitor?label=version&sort=semver"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="https://github.com/agit8or1/m0nitor/actions/workflows/ci.yml?query=branch%3Amain"><img alt="Build and tests" src="https://github.com/agit8or1/m0nitor/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/agit8or1/m0nitor/actions/workflows/security.yml?query=branch%3Amain"><img alt="Security scanning" src="https://github.com/agit8or1/m0nitor/actions/workflows/security.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/agit8or1/m0nitor/actions/workflows/codeql.yml?query=branch%3Amain"><img alt="CodeQL" src="https://github.com/agit8or1/m0nitor/actions/workflows/codeql.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/agit8or1/m0nitor/actions/workflows/quality.yml?query=branch%3Amain"><img alt="Code quality" src="https://github.com/agit8or1/m0nitor/actions/workflows/quality.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/agit8or1/m0nitor/actions/workflows/weekly-audit.yml"><img alt="Weekly audit" src="https://github.com/agit8or1/m0nitor/actions/workflows/weekly-audit.yml/badge.svg"></a>
+  <br>
+  <a href="https://github.com/agit8or1/m0nitor/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/agit8or1/m0nitor?sort=semver"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/agit8or1/m0nitor"></a>
   <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-orange">
 </p>
 
@@ -26,14 +31,14 @@ the forwarding path: if it stops, your traffic is unaffected.
 
 <!-- dev-status:start -->
 <!-- Generated from docs/roadmap.json by scripts/dev_status.py. Do not edit by hand. -->
-<a href="docs/roadmap-methodology.md"><img src="docs/badges/development.svg" alt="Development completion: 95%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/testing.svg" alt="Testing & validation: 80%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/readiness.svg" alt="Production readiness: 64%"></a>
+<a href="docs/roadmap-methodology.md"><img src="docs/badges/development.svg" alt="Development completion: 95%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/testing.svg" alt="Testing & validation: 79%"></a> <a href="docs/roadmap-methodology.md"><img src="docs/badges/readiness.svg" alt="Production readiness: 64%"></a>
 
 <a href="docs/ROADMAP.md"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/dev-status-dark.svg">
-  <img src="docs/dev-status.svg" alt="Development completion 95%, testing and validation 80%, production readiness 64%, with progress by category" width="880">
+  <img src="docs/dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 64%, with progress by category" width="880">
 </picture></a>
 
-**Development completion 95%** · **Testing & validation 80%** · **Production readiness 64%** — 137 current-release features (v1.77, as of 2026-12-16). 38 implemented features await verification on real traffic; 10 are not yet fully implemented; 21 future-release items are not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 64%** — 139 current-release features (v1.78, as of 2026-12-16). 40 implemented features await verification on real traffic; 10 are not yet fully implemented; 21 future-release items are not counted.
 
 Vendors: **1 of 24** verified on real hardware; 20 vendor parsers and 3 generic profiles pass synthetic tests only.
 
@@ -128,6 +133,43 @@ Implementation, parser tests, lab and real-device validation per vendor: [vendor
 Per-protocol details, firmware notes and test coverage: [docs/vendors.md](docs/vendors.md). Reports from real devices
 (with a sanitized log sample) move a profile to VERIFIED.
 
+## Security & Code Quality
+
+Security, reliability and code quality are ongoing priorities throughout m0nitor's development. Multiple layers of
+automated testing, code analysis and routine security reviews help identify potential vulnerabilities, improve
+performance and keep the software reliable.
+
+- **Routine security reviews** — regular reviews of the application code and its security controls to find potential
+  weaknesses and insecure coding practices.
+- **Vulnerability & CVE monitoring** — published security advisories are checked against the Python dependencies, the
+  container images and the CI tooling for known vulnerabilities and emerging risks.
+- **Automated code analysis** — every change is checked for coding errors, insecure patterns, improper code
+  construction, unnecessary complexity and maintainability concerns.
+- **Dependency & supply chain security** — third-party libraries and components are reviewed for security,
+  maintenance and compatibility; dependencies are pinned by hash, digest or commit, and a software bill of materials
+  is produced.
+- **Credential & secret protection** — automated checks help prevent accidental exposure of passwords, API keys,
+  tokens and other sensitive information.
+- **Performance & efficiency** — application performance, database efficiency and resource consumption are reviewed
+  and measured with a benchmark harness.
+- **Automated & regression testing** — application functionality and existing security controls are tested on
+  synthetic data to reduce the chance of introducing problems during development and updates.
+- **AI-assisted code review** — AI-assisted development and review tools are used alongside conventional engineering
+  review and automated analysis to find defects and opportunities for improvement.
+- **Ongoing security audits** — routine incremental reviews and periodic comprehensive audits of the source code,
+  dependencies, application security and development practices.
+- **Responsible vulnerability management** — reported security concerns are investigated and prioritized by severity,
+  exposure and potential impact.
+
+We believe in transparency, continuous improvement and responsible vulnerability disclosure. No software can be
+guaranteed free of vulnerabilities, but we are committed to continually improving the security, reliability and
+quality of m0nitor. If you discover a potential security concern, please follow the [Security Policy](SECURITY.md) to
+[report it privately](https://github.com/agit8or1/m0nitor/security/advisories/new).
+
+[Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Engineering standards](docs/ENGINEERING_STANDARDS.md) ·
+[Testing and quality metrics](docs/TESTING.md) · [Automated checks](docs/security-scanning.md) ·
+[Release checklist](docs/RELEASE_CHECKLIST.md) · [Live results](https://github.com/agit8or1/m0nitor/actions)
+
 ## Architecture
 
 ```mermaid
@@ -168,6 +210,7 @@ installation needs. See [hardware sizing](docs/hardware-sizing.md), [capacity pl
 | [Investigation](docs/investigation.md) · [Maps](docs/maps.md) · [Findings and alerting](docs/alerting.md) · [NAT attribution](docs/nat-attribution.md) · [Threat intel](docs/threat-intel.md) | using m0nitor |
 | [Hardware sizing](docs/hardware-sizing.md) · [Capacity planning](docs/capacity-planning.md) · [Firewall resource requirements](docs/firewall-resource-requirements.md) · [Benchmarks](docs/performance-benchmarks.md) | sizing |
 | [Architecture](docs/architecture.md) · [API and storage](docs/api.md) · [Security and privacy](docs/privacy-hardening.md) | internals |
+| [Engineering standards](docs/ENGINEERING_STANDARDS.md) · [Testing and quality metrics](docs/TESTING.md) · [Automated checks](docs/security-scanning.md) · [Release checklist](docs/RELEASE_CHECKLIST.md) | engineering |
 | [Troubleshooting](docs/troubleshooting.md) · [Roadmap](docs/ROADMAP.md) · [Field validation](docs/field-validation.md) · [All docs](docs/README.md) | more |
 
 ## Repository layout
@@ -193,7 +236,8 @@ docker build --build-arg DEV=1 -t netmon-app:test app
 docker run --rm --network none netmon-app:test python -m pytest -q -p no:cacheprovider tests
 ```
 
-Report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
+Report vulnerabilities privately — see [SECURITY.md](SECURITY.md). Every change follows the
+[engineering standards](docs/ENGINEERING_STANDARDS.md); AI coding agents read [AGENTS.md](AGENTS.md).
 
 ## License
 

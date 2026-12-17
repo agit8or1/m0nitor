@@ -7,7 +7,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
-      day: monday
+      day: saturday
     cooldown:
       default-days: 7          # let a compromised release be caught and pulled before it is proposed
     groups:
@@ -17,12 +17,12 @@ updates:
     directories: ["/app", "/caddy/image"]
     schedule:
       interval: weekly
-      day: monday
+      day: saturday
     cooldown:
       default-days: 7
     # Digest refreshes and patch releases only (python 3.12-slim keeps its digest current, caddy 2.11.x, golang
     # 1.26.x). A minor or major move (Python 3.12 -> 3.13, Go 1.26 -> 1.27) changes the runtime or toolchain and
-    # needs compatibility testing, so it is done by hand (AGENTS.md section 2).
+    # needs compatibility testing, so it is done by hand (docs/ENGINEERING_STANDARDS.md section 3).
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
