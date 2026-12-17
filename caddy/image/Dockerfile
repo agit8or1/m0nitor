@@ -8,6 +8,6 @@ RUN xcaddy build v2.11.7 --output /caddy \
       --replace github.com/go-jose/go-jose/v4=github.com/go-jose/go-jose/v4@v4.1.6 \
       --replace golang.org/x/net=golang.org/x/net@v0.60.0
 
-FROM caddy:2.11.7-alpine
+FROM caddy:2.11.9-alpine
 RUN apk upgrade --no-cache
 COPY --from=build /caddy /usr/bin/caddy
