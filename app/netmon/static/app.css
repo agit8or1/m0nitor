@@ -646,3 +646,12 @@ form.askq label.grow input { flex: 1; min-width: 0; }
 @media (max-width: 700px) { .ov .ovrow { grid-template-columns: minmax(0, 1fr); } }
 .ov .chgfoot:not(:has(> :not([hidden]))) { display: none; }
 .cellwarn { color: var(--warning); margin-top: 2px; }
+/* Settings → About */
+.about { align-items: start; } .about p { margin: 0 0 10px; line-height: 1.5; }
+.qgrid { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.qgrid li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.qgrid .qi { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); font-size: 14px; }
+.qgrid li div { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .qgrid b { font-size: 13px; } .qgrid li span:not(.qi) { font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+.qlinks { margin: 10px 0 0; line-height: 1.8; }
+@media (max-width: 1100px) { .about.grid2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .qgrid { grid-template-columns: minmax(0, 1fr); } }

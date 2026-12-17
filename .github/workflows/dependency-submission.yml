@@ -5,7 +5,7 @@ name: dependency submission
 on:
   workflow_dispatch:
   schedule:
-    - cron: "41 6 * * 1"      # weekly refresh (Mondays 06:41 UTC), after the advisory check
+    - cron: "41 3 * * 0"      # weekly refresh, Sundays 03:41 UTC (weekend, after the Saturday audit)
   push:
     branches: [main]
     paths: ["app/requirements*.lock", "app/requirements*.txt", "scripts/dep_snapshot.py",

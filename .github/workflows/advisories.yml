@@ -1,10 +1,9 @@
 name: dependency advisories
 # Scheduled check of the pinned Python dependencies (runtime + development lockfiles) against the PyPI / OSV advisory
-# databases. Runs weekly, on changes to the lockfiles, and on demand. A new advisory fails the run (GitHub notifies the
+# databases. Runs weekly (called by weekly-audit.yml), on changes to the lockfiles, and on demand. A new advisory fails the run (GitHub notifies the
 # repository's watchers); it never changes the lockfiles itself.
 on:
-  schedule:
-    - cron: "23 6 * * 1"      # Mondays 06:23 UTC
+  workflow_call:              # weekly-audit.yml
   workflow_dispatch:
   pull_request:
     paths: ["app/requirements*.lock", "app/requirements*.txt", ".github/workflows/advisories.yml"]
@@ -14,7 +13,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: advisories-${{ github.ref }}
+  group: advisories-${{ github.workflow }}-${{ github.ref }}   # github.workflow is the caller's name when called
   cancel-in-progress: true
 jobs:
   pip-audit:

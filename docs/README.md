@@ -24,6 +24,7 @@
 | **Firewall resources** — SNMP discovery, manual values, export cost, monitoring profiles | [firewall-resource-requirements.md](firewall-resource-requirements.md) |
 | **Benchmarks** — harness, isolated end-to-end stack, result format, published results | [performance-benchmarks.md](performance-benchmarks.md) |
 | **Security and privacy** — ports, accounts, secrets, retention | [privacy-hardening.md](privacy-hardening.md), [../SECURITY.md](../SECURITY.md) |
+| **Security & code quality** — engineering standards, tests and quality metrics, automated checks and reviewed exceptions, release checklist | [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md), [TESTING.md](TESTING.md), [security-scanning.md](security-scanning.md), [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) |
 | **Architecture** — components, data flow, trust boundaries | [architecture.md](architecture.md) |
 | **API and storage** — HTTP API, ClickHouse and SQLite schema | [api.md](api.md) |
 | **Troubleshooting** | [troubleshooting.md](troubleshooting.md) |
@@ -34,3 +35,11 @@
 
 Screenshots in [screenshots/](screenshots/) are taken from the demo with `demo/screenshots.py` (synthetic data,
 documentation address ranges only).
+
+## Security & code quality
+
+Security, reliability and code quality are part of every change: automated security analysis, dependency and CVE
+monitoring, secret scanning, code quality checks and regression tests run on every pull request and again weekly, and
+reported issues are handled as described in the [security policy](../SECURITY.md). How the project is built and
+checked: [engineering standards](ENGINEERING_STANDARDS.md) · [testing and quality metrics](TESTING.md) ·
+[automated checks](security-scanning.md) · [release checklist](RELEASE_CHECKLIST.md).

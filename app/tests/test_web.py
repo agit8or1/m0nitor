@@ -531,3 +531,23 @@ def test_page_queries_run_ahead_of_background_scans(monkeypatch):
     client("admin", ADMINPW).get("/netmon/api/overview?range=15m")
     assert seen and set(seen) == {core.INTERACTIVE}   # including queries run on the request's worker pool
     web.dash._cache.clear()
+
+
+def test_about_page_security_section_and_links():
+    assert client().get("/netmon/about", follow_redirects=False).status_code in (302, 303, 307)
+    c = client("viewer1", VIEWPW)                       # every role may read it
+    r = c.get("/netmon/about")
+    assert r.status_code == 200
+    t = r.text
+    assert "Security &amp; Code Quality" in t and f"version {web.VERSION}" in t
+    assert 'href="/netmon/about"' in t                  # footer link on every page
+    from netmon import about
+    for name, _, _ in about.PRACTICES:
+        assert name in t
+    for _, href in about.LINKS:                         # external links open separately and leak no referrer
+        assert f"href='{href}' target='_blank' rel='noopener noreferrer'" in t
+    sec = t[t.index('<section class="grid2 about">'):]
+    sec = sec[:sec.index("</section>")]
+    for claim in ("certified", "SOC 2", "ISO 27001", "penetration test", "vulnerability-free", "score", "passing", "✓"):
+        assert claim.lower() not in sec.lower()         # no unverifiable claims or static pass indicators
+    assert "ExploitHound" not in sec                      # stated only once the integration is verified (docs/ENGINEERING_STANDARDS.md)

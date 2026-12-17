@@ -1,0 +1,60 @@
+name: weekly audit
+# The scheduled comprehensive run (docs/ENGINEERING_STANDARDS.md, "Automated check schedule"): the whole source tree,
+# runtime, development, build and CI dependencies, both container images, CodeQL with current queries, the tests with
+# coverage, the quality metrics and the SBOM, then one report with a state per check. Runs on the weekend so it does
+# not compete with working-day pull requests; also on demand. The called workflows are the same files that gate pull
+# requests, so the weekly run and the per-change checks cannot drift apart.
+on:
+  schedule:
+    - cron: "23 4 * * 6"      # Saturdays 04:23 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: weekly-audit
+  cancel-in-progress: false
+# The calls use the documented "./" local form: zizmor's help-level self-repository audit prefers GitHub's newer "$/"
+# syntax, which actionlint 1.7.9 rejects, so that one audit is ignored on these lines (docs/security-scanning.md).
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml  # zizmor: ignore[self-repository]
+  security:
+    uses: ./.github/workflows/security.yml  # zizmor: ignore[self-repository]
+  codeql:
+    uses: ./.github/workflows/codeql.yml  # zizmor: ignore[self-repository]
+    permissions:
+      contents: read
+      security-events: write   # upload results to code scanning
+  advisories:
+    uses: ./.github/workflows/advisories.yml  # zizmor: ignore[self-repository]
+  quality:
+    uses: ./.github/workflows/quality.yml  # zizmor: ignore[self-repository]
+
+  report:
+    if: ${{ always() }}
+    needs: [ci, security, codeql, advisories, quality]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: "*-report"
+          path: reports
+      - name: audit report (fails when any check failed or did not run)
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          printf '%s' "$RESULTS" > results.json
+          rc=0; python3 scripts/audit_report.py --results results.json --artifacts reports --json audit-report.json > audit-report.md || rc=$?
+          cat audit-report.md; cat audit-report.md >> "$GITHUB_STEP_SUMMARY"; exit "$rc"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: ${{ always() }}
+        with:
+          name: audit-report
+          path: |
+            audit-report.json
+            audit-report.md
+          if-no-files-found: warn
+          retention-days: 90

@@ -112,7 +112,7 @@ def _results_table(spec, res):
     return f"<div class='wrap'><table class='tbl'><tr>{head}</tr>{body}</table></div>{more}"
 
 
-def _filters_form(spec, admin_sites=True):
+def _filters_form(spec):
     def sel(name, opts, cur):
         return f"<select name={name}>" + "".join(f"<option value='{e(k)}' {'selected' if str(k) == str(cur) else ''}>{e(v)}</option>"
                                                 for k, v in opts) + "</select>"

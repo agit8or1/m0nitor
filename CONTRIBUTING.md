@@ -11,10 +11,13 @@
 ## Workflow
 1. Branch from `main`; keep changes focused.
 2. Run the tests (see the README, "Contributing and security"); add tests with synthetic fixtures for new behaviour.
-3. `ruff check app` must pass (CI runs it, together with gitleaks and the tests). The `security` and `codeql`
-   workflows run the static analysis, dependency, container, shell and workflow scanners; see
+3. `ruff check app scripts` must pass (CI runs it, together with gitleaks and the tests with coverage). The
+   `security` and `codeql` workflows run the static analysis, dependency, container, shell and workflow scanners; see
    [docs/security-scanning.md](docs/security-scanning.md) for what each gates on, how to run them locally and how an
-   exception is reviewed and recorded. The standards every change follows are in [AGENTS.md](AGENTS.md).
+   exception is reviewed and recorded. The `quality` workflow refuses new debt (complexity, size, duplication, silent
+   exception handlers, type errors, dead code): run `python3 scripts/quality_metrics.py --check` before pushing
+   ([docs/TESTING.md](docs/TESTING.md)). The standards every change follows are in
+   [docs/ENGINEERING_STANDARDS.md](docs/ENGINEERING_STANDARDS.md); AI coding agents also read [AGENTS.md](AGENTS.md).
 4. **Versioning:** every change is a new version. Bump `__version__` in `app/netmon/__init__.py` (`1.12` → `1.13`),
    the image tag in `app/docker-compose.yml`, and add a `## v1.13 — YYYY-MM-DD` section at the top of
    `app/CHANGELOG.md` (the root `CHANGELOG.md` is a copy). `tests/test_version.py` checks that all three agree.
@@ -28,7 +31,8 @@
    `Roadmap: none — <reason>`.
 6. Update the docs where behaviour changes; screenshots come from the demo (`demo/screenshots.py`), never from a
    real network.
-7. Open a pull request using the template; CI must be green.
+7. Open a pull request using the template; CI must be green. Releases follow
+   [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
 
 ## Local setup
 - Demo with synthetic data: [docs/demo.md](docs/demo.md).

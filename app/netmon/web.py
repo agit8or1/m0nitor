@@ -338,7 +338,7 @@ def page(req, title, body, active="", scripts=(), wide=True, scoped=True, subtit
 <main class="{'wide' if wide else ''}">
 <div class="titlerow"><h1>{e(title)}</h1>{f'<span class="muted">{e(subtitle)}</span>' if subtitle else ''}<span id="scopedesc" class="muted small"></span></div>
 {scopebar() if scoped else '<div id="fresh" class="pill solo">…</div>'}
-{body}<p class="attrib muted small">{geo_attribution()} · <a href="/netmon/coverage">what is visible</a> · <a href="/netmon/changelog">v{VERSION}</a></p></main><script src="/netmon/static/common.js?v={ASSET_V}"></script>{scr}</body></html>""", headers=SECURITY_HEADERS)
+{body}<p class="attrib muted small">{geo_attribution()} · <a href="/netmon/coverage">what is visible</a> · <a href="/netmon/changelog">v{VERSION}</a> · <a href="/netmon/about">About</a></p></main><script src="/netmon/static/common.js?v={ASSET_V}"></script>{scr}</body></html>""", headers=SECURITY_HEADERS)
 
 
 def sev(s):

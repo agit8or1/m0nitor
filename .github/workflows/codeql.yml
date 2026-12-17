@@ -6,13 +6,12 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: "29 5 * * 1"      # Mondays 05:29 UTC: new queries run against unchanged code too
+  workflow_call:              # weekly-audit.yml: new queries run against unchanged code too
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: codeql-${{ github.ref }}
+  group: codeql-${{ github.workflow }}-${{ github.ref }}   # github.workflow is the caller's name when called
   cancel-in-progress: true
 jobs:
   analyze:
