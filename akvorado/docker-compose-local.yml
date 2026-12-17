@@ -4,6 +4,9 @@ services:
     # VM CPU lacks AVX2; ClickHouse >=26.6 needs x86-64-v3. Remove after
     # switching the Proxmox CPU type to x86-64-v3/host.
     image: clickhouse/clickhouse-server:26.3
+    volumes:
+      # Memory limit below the host's RAM so the kernel never has to kill it (m0nitor v1.81).
+      - ./clickhouse/netmon-memory.xml:/etc/clickhouse-server/config.d/netmon-memory.xml:ro
   akvorado-inlet:
     # NetFlow/IPFIX/sFlow. Host firewall (DOCKER-USER) limits sources to exporters.
     ports: !override

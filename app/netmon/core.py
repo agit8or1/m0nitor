@@ -388,6 +388,12 @@ CH_PRIORITY = contextvars.ContextVar("netmon_ch_priority", default=2)
 INTERACTIVE, BACKGROUND = 1, 2
 
 
+# Per-query memory bounds: a large GROUP BY spills to disk past 3 GB and no single query may take more than 8 GB, so one
+# heavy query fails on its own instead of growing ClickHouse until the kernel kills it (v1.81). The busiest queries
+# need under 1 GB; the 7-day NAT attribution peaks near 7 GB.
+CH_MEMORY = {"max_memory_usage": str(8 * 2**30), "max_bytes_before_external_group_by": str(3 * 2**30)}
+
+
 class ClickHouse:
     """Read-only access. Values are always passed as typed query parameters."""
 
@@ -398,7 +404,7 @@ class ClickHouse:
     def query(self, sql: str, params: dict | None = None) -> list[dict]:
         q = {"default_format": "JSONEachRow", "readonly": "1",
              "max_execution_time": "45", "max_result_rows": "200000",
-             "result_overflow_mode": "throw", "priority": str(CH_PRIORITY.get())}
+             "result_overflow_mode": "throw", "priority": str(CH_PRIORITY.get()), **CH_MEMORY}
         for k, v in (params or {}).items():
             q[f"param_{k}"] = v if isinstance(v, str) else ch_literal(v)
         r = self.client.post(self.url, params=q, content=sql.encode())

@@ -51,3 +51,31 @@ def test_merged_pairs_keep_every_internal_name():
     b = {**a, "b": 7, "dst_inner": ["monitor"]}
     (m,) = merge_pairs([a, b])
     assert m["b"] == 12 and m["dst_inner"] == ["10.40.0.31", "monitor"] and a["dst_inner"] == ["10.40.0.31"]
+
+
+def test_clickhouse_queries_are_memory_bounded(monkeypatch):
+    """v1.81: every query carries a per-query memory cap and spills large GROUP BYs, so one query cannot grow
+    ClickHouse until the kernel kills it."""
+    from netmon import core
+    seen = {}
+
+    class R:
+        status_code, text = 200, ""
+
+    def post(url, params=None, content=None):
+        seen.update(params)
+        return R()
+    ch = core.ClickHouse("http://ch.invalid:8123")
+    monkeypatch.setattr(ch.client, "post", post)
+    ch.query("SELECT 1")
+    assert int(seen["max_memory_usage"]) <= 8 * 2**30
+    assert 0 < int(seen["max_bytes_before_external_group_by"]) < int(seen["max_memory_usage"])
+    assert seen["readonly"] == "1"
+
+
+def test_remote_partner_query_avoids_per_group_topk():
+    """v1.81: topKWeighted over the address string per remote needed up to 14 GiB; the partner is now argMax."""
+    import inspect
+    from netmon import dash
+    src = inspect.getsource(dash)
+    assert "topKWeighted(1)({LOCAL_IP}" not in src and "argMax(" in dash.LOCAL_PEER

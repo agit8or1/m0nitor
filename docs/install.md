@@ -10,7 +10,8 @@ Ubuntu 24.04 with Docker Engine + compose plugin, ufw and rsyslog. Paths assume 
    Capacity planner sizes it from measurements.
 2. **Akvorado:** download the upstream quickstart bundle for `AKVORADO_VERSION` into `/opt/netmon/akvorado`
    (Akvorado's documentation, "Quick start"), then copy this repository's `akvorado/config/*` over its `config/` and
-   `akvorado/docker-compose-local.yml` to `akvorado/docker/`. Add `docker/docker-compose-local.yml` as the last
+   `akvorado/docker-compose-local.yml` and `akvorado/clickhouse/netmon-memory.xml` (ClickHouse memory limit: 60 % of
+   RAM) to `akvorado/docker/` and `akvorado/docker/clickhouse/`. Add `docker/docker-compose-local.yml` as the last
    `COMPOSE_FILE` entry in `akvorado/.env` and choose the IPinfo GeoIP option there. `docker compose up -d`.
 3. **App:** `cp config.example.yaml app/config.yaml` and edit (networks, NAT addresses, users). Create
    `secrets/` and `keys/` (mode 700) and `data/` owned by uid 10001, and the master key in `keys/master.key`
@@ -42,6 +43,9 @@ Ubuntu 24.04 with Docker Engine + compose plugin, ufw and rsyslog. Paths assume 
   is shown in the top bar and at `/netmon/healthz`.
 - Akvorado: follow Akvorado's documented upgrade (download `docker-compose-upgrade.tar.gz` for the new version, review
   the `.dist` diffs, keep the local overrides, `docker compose pull`, stop the orchestrator, `docker compose up --wait`).
+- After changing `akvorado/docker-compose-local.yml` or `akvorado/clickhouse/netmon-memory.xml`, copy both into
+  `/opt/netmon/akvorado/docker/` and run `docker compose up -d clickhouse` there. ClickHouse restarts (about a
+  minute); Kafka holds the flows meanwhile and the app retries.
 - Patched third-party images: Kafka and the IPinfo GeoIP updater (`akvorado/docker-compose-local.yml`) and Caddy
   (`caddy/image/Dockerfile`) are built locally from the upstream images with current Alpine packages (and, for Caddy,
   a current Go toolchain and dependency versions), because the upstream images carried fixable CVEs. Refresh them when
