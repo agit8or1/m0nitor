@@ -373,6 +373,11 @@ body.kiosk { overflow-x: hidden; }
 .fm-foot { position: absolute; right: 1em; bottom: .5em; left: 1em; text-align: right; font-size: .75em; color: var(--muted); pointer-events: none; }
 .fm-panel[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .fm-pulse, .fm-halo { animation: none; } }
+/* "Animate anyway" (theme.js NMMotion): the operator chose map animation although the device asks for reduced motion */
+html[data-motion="on"] .arc.anim { stroke-dasharray: 6 8; animation: flow 3s linear infinite !important; }
+html[data-motion="on"] .fm-pulse { animation: fm-pulse 3.2s ease-out infinite !important; }
+html[data-motion="on"] .fm-halo { animation: fm-halo 2.4s ease-in-out infinite !important; }
+.motion-note button { font: inherit; font-size: .95em; margin-left: .4em; padding: 1px 8px; cursor: pointer; pointer-events: auto; }
 details.tip-box { border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 12px; margin: 10px 0; background: var(--surface); }
 details.tip-box summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .tip-body { margin-top: 8px; font-size: 13px; } .tip-body ol { padding-left: 20px; margin: 6px 0; } .tip-body li { margin-bottom: 6px; }

@@ -3,6 +3,15 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.87 — 2026-12-21
+
+### Added
+- **"Animate anyway" for the traffic maps.** Windows Remote Desktop sessions and Windows' *Animation effects* off make
+  the browser ask pages for reduced motion, which stops the overview/countries map arcs and the wallboard flow-map
+  particles. When that happens, the map notes and the flow-map footer now offer **Animate anyway**, remembered in this
+  browser (`nm.motion` in local storage; **Follow device setting** undoes it). Default behaviour is unchanged: the
+  device's request is honoured until someone opts in.
+
 ## v1.86 — 2026-12-21
 
 ### Fixed

@@ -7,7 +7,8 @@ const NMMap = (() => {
     if (!topo) [topo, meta] = await Promise.all([fetch("/netmon/static/countries-110m.json").then((r) => r.json()),
       fetch("/netmon/static/countries-meta.json").then((r) => r.json())]);
   }
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // device reduce-motion request, unless the operator chose "Animate anyway" (theme.js NMMotion)
+  const reduce = window.NMMotion ? window.NMMotion.reduce() : window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Natural Earth 110m draws some territories inside their parent's shape (France's includes French Guiana, Norway's
   // Svalbard). GeoIP data and the firewall's GeoIP aliases give them their own ISO codes, so those polygons are split
   // out by verified location (polygon centroid inside the territory's bounds), never by polygon order or names.
@@ -396,6 +397,7 @@ const NMMap = (() => {
         shownP.length ? el("span", { class: "item", title: CITY }, el("span", { class: "lgdot pt" }), data.points ? "Endpoint (by city)" : `${cname(homeCc)} region (by city)`) : null,
         arcs.some((a) => a.blocked) ? el("span", { class: "item" }, el("span", { class: "arcsw blk" }), "Blocked by firewall (no flows)") : null,
         el("span", { class: "item", title: "Country with endpoints named in an open medium+ finding. Arcs are never red." }, el("span", { class: "lgdiamond" }), "Security finding"),
+        NM.motionNote("", true) || null,   // in the legend: always visible (the map notes are folded away)
         ...(byBlock && last.blocked ? policyLegend() : st.shade === "blocks" ? [rampLegend("Logged block events", lo, hi, fmtNum)] :
         !vals.length ? [] : [el("span", { class: "item" }, st.shade === "alerts" ? "Findings " : st.shade === "flows" ? "Flows " : "Bytes ",
           el("span", { class: "ramp", style: `background:linear-gradient(90deg,${NM.css(ramp[0])},${NM.css(ramp[1])})` }),
@@ -403,8 +405,7 @@ const NMMap = (() => {
       if (data.noteNode) fill(data.noteNode,
         el("p", { text: `Arcs: top ${shown.length} countries by ${st.dir === "both" ? "total" : st.dir + "bound"} volume, from ${home ? home.name : "the site"} to each country's centroid` +
           (shownP.length ? (data.points ? `, plus ${shownP.length} of this finding's remote endpoints at their own location. ` : `, plus the top ${shownP.length} regions of ${cname(homeCc)}. `) : ". ") +
-          "Line width = volume; teal = inbound, purple = outbound. Arcs show communication aggregated over the window — not routes, packets, or real-time paths." +
-          (reduce ? " Arc animation is off: this device asks for reduced motion (Windows: Settings → Accessibility → Visual effects → Animation effects)." : "") }),
+          "Line width = volume; teal = inbound, purple = outbound. Arcs show communication aggregated over the window — not routes, packets, or real-time paths." }),
         el("p", { text: "Countries are counted by country-level GeoIP (the database Akvorado uses) and drawn at their centroid. " +
           (pts.length ? `${data.points ? "Endpoints" : `In ${cname(homeCc)}, the busiest endpoints`} are placed by city-level GeoIP (DB-IP Lite) — usually the ISP's registered city, so approximate` +
             (data.home && !data.points && data.home.covered ? `; regions cover ${Math.round(data.home.covered * 100)}% of ${cname(homeCc)} bytes` +
