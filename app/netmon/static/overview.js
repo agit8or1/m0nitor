@@ -168,6 +168,7 @@
     NM.rank($("t-servers"), srv.slice(0, TOP), { label: (h) => h.name || h.ip, sub: (h) => `${h.ip} · ${fmtBps(h.in_bps)} in · ${h.tx ? fmtBps(h.out_bps) + " out" : "out n/a (NAT)"}`,
       link: (h) => NM.href(`/netmon/servers/${h.ip}`) });
     if (d.unattributed_nat_tx) $("t-servers").append(el("p", { class: "note", text: `+ ${fmtBytes(d.unattributed_nat_tx)} uploaded via the shared NAT address — not attributable to one server from flows.` }));
+    if (d.nat_as_of) $("t-servers").append(el("p", { class: "note", text: `Shared-NAT upload per host as of ${NM.fmtTime(d.nat_as_of, true)} (7-day attribution is recomputed hourly).` }));
     NM.rank($("t-orgs"), d.orgs.slice(0, TOP), { label: (o) => o.asname || `AS${o.asn}`, sub: (o) => `AS${o.asn}${o.cc ? " · " + o.cc : ""}`, link: (o) => NM.href("/netmon/connections", { asn: o.asn }) });
     NM.rank($("t-countries"), d.countries.filter((c) => c.cc !== "??").slice(0, TOP), { label: (c) => c.name, sub: (c) => `${fmtNum(c.servers)} servers · ${fmtNum(c.flows)} flows`,
       link: (c) => NM.href(`/netmon/countries/${c.cc}`) });

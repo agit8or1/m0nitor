@@ -3,6 +3,18 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.88 — 2026-12-21
+
+### Changed
+- **7-day NAT attribution is recomputed hourly instead of every 5 minutes.** The scan matches about 500 million flow
+  records (15–40 s and ~500 CPU-seconds per run); the background refresh repeated it every 5 minutes to move a 7-day
+  window by 5 minutes, costing more ClickHouse time than any page. Its window now ends on the last full hour and the
+  result is kept for that hour in its own cache (never dropped when the general query cache is cleared): about 12×
+  less of this work. 7-day Servers and Overview views say *shared-NAT upload per host as of HH:MM*; that part of a
+  host's upload can lag the rest of the row by up to an hour. 15-minute to 24-hour views, detection, findings, the
+  abuse list, feeds, onboarding, guided validation and the Coverage page are unchanged
+  (docs/nat-attribution.md → Limits).
+
 ## v1.87 — 2026-12-21
 
 ### Added

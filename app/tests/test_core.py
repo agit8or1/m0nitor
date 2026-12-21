@@ -1,5 +1,6 @@
 """Synthetic fixtures only; no production data."""
 import sqlite3
+import time
 
 import pytest
 
@@ -135,3 +136,44 @@ def test_failed_shared_query_fails_every_waiter_and_is_not_cached(cfg):
     out = _overlap(d, d.scope(range_key="24h"))
     assert d.ch.calls == 1 and len(out) == 4 and all(isinstance(x, RuntimeError) for x in out)
     assert not d._flights and not d._cache     # the next request runs the query again
+
+
+class _CountCH:
+    """Fake ClickHouse that records the window of each query and returns no rows."""
+    def __init__(self):
+        self.windows = []
+
+    def query(self, sql, params=None):
+        p = params or {}
+        self.windows.append((p.get("t0"), p.get("t1")))
+        return []
+
+
+def test_seven_day_nat_attribution_steps_hourly_and_runs_once_per_hour(cfg):
+    """The 7-day attribution scan (~500M flow records) ran every 5 minutes; its window now ends on the last full hour
+    and is computed once for that hour, whatever the page's 5-minute step (v1.88)."""
+    from netmon.dash import Dash, Scope
+    d = Dash(cfg, _CountCH())
+    d.quality_source = None
+    assert d.nat_ips(cfg["sites"]), "fixture needs a shared NAT address"
+    hour = (int(time.time()) // 3600 - 2) * 3600
+    span = 7 * 86400
+    for end in (hour, hour + 300, hour + 1800, hour + 3300):
+        att = d.nat_attribution(Scope(cfg["sites"], end - span, end, "7d"))
+        assert att["window"] == [hour - span, hour]
+    assert d.ch.windows == [(hour - span, hour)]           # one scan for the whole hour
+    d._cache.clear()                                       # the general cache is cleared when it grows past 500 entries
+    d.nat_attribution(Scope(cfg["sites"], hour + 600 - span, hour + 600, "7d"))
+    assert len(d.ch.windows) == 1                          # the hourly result lives in its own store
+    d.nat_attribution(Scope(cfg["sites"], hour + 3600 - span, hour + 3600, "7d"))
+    assert d.ch.windows[-1] == (hour + 3600 - span, hour + 3600)
+
+
+def test_shorter_windows_keep_their_own_nat_attribution_window(cfg):
+    from netmon.dash import Dash, Scope
+    d = Dash(cfg, _CountCH())
+    d.quality_source = None
+    hour = (int(time.time()) // 3600 - 2) * 3600
+    for rk, span in (("24h", 86400), ("1h", 3600), ("15m", 900)):
+        att = d.nat_attribution(Scope(cfg["sites"], hour + 120 - span, hour + 120, rk))
+        assert att["window"] == [hour + 120 - span, hour + 120]
