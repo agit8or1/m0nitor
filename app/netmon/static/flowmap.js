@@ -7,6 +7,9 @@
 const NMFlow = (() => {
   const { el, fmtBytes, fmtBps, fmtNum } = NM;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // the browser reports the operating system's "reduce motion" setting (Windows: Animation effects off; also many
+  // remote-desktop sessions): particles and pulses stay off, and the footer says why instead of looking broken
+  const MOTION_OFF = " · animation off: this device asks for reduced motion (Windows: Settings → Accessibility → Visual effects → Animation effects)";
   const WIN = { "15m": "the last 15 minutes", "1h": "the last hour", "6h": "the last 6 hours", "24h": "the last 24 hours", "7d": "the last 7 days" };
 
   function create(node, { onSelect } = {}) {
@@ -240,7 +243,7 @@ const NMFlow = (() => {
           el("span", { class: "item muted", text: "Line width & particles = volume" }));
       }
       const blkNote = last.blocksState === "unavailable" ? " · blocked sources: firewall logs not connected" : last.blocksState === "error" ? " · blocked sources unavailable" : "";
-      foot.textContent = `${shown.length} of ${d.countries.filter((x) => x.cc !== "??").length} places drawn · aggregated over ${WIN[d.scope && d.scope.range] || "the selected window"} — communication, not routes or real-time paths · country-level GeoIP${blkNote}`;
+      foot.textContent = `${shown.length} of ${d.countries.filter((x) => x.cc !== "??").length} places drawn · aggregated over ${WIN[d.scope && d.scope.range] || "the selected window"} — communication, not routes or real-time paths · country-level GeoIP${blkNote}${reduce && opts.particles ? MOTION_OFF : ""}`;
     }
 
     // ---- particles (canvas) ------------------------------------------------------------------------------------

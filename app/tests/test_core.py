@@ -79,3 +79,59 @@ def test_remote_partner_query_avoids_per_group_topk():
     from netmon import dash
     src = inspect.getsource(dash)
     assert "topKWeighted(1)({LOCAL_IP}" not in src and "argMax(" in dash.LOCAL_PEER
+
+
+class _SlowCH:
+    """Fake ClickHouse: each query blocks until released, so concurrent identical requests overlap."""
+    def __init__(self, fail=False):
+        import threading
+        self.calls, self.go, self.started, self.fail = 0, threading.Event(), threading.Event(), fail
+
+    def query(self, sql, params=None):
+        self.calls += 1
+        self.started.set()
+        assert self.go.wait(5)
+        if self.fail:
+            raise RuntimeError("Code: 159. TIMEOUT_EXCEEDED")
+        return [{"n": 1}]
+
+
+def _overlap(d, sc, n=4):
+    import threading
+    out = []
+
+    def run():
+        try:
+            out.append(d.q(sc, "SELECT count() AS n FROM flows WHERE x = 1"))
+        except Exception as ex:   # noqa: BLE001 - the test inspects what each caller got
+            out.append(ex)
+    ts = [threading.Thread(target=run) for _ in range(n)]
+    ts[0].start()
+    assert d.ch.started.wait(5)
+    for t in ts[1:]:
+        t.start()
+    import time
+    time.sleep(0.2)            # the others are now waiting on the first run
+    d.ch.go.set()
+    for t in ts:
+        t.join(5)
+    return out
+
+
+def test_identical_concurrent_queries_run_once(cfg):
+    """Background cache refreshes of several pages asked ClickHouse for the same 40-second NAT attribution scan at the
+    same moment (twice per window step); identical concurrent queries now share one run."""
+    from netmon.dash import Dash
+    d = Dash(cfg, _SlowCH())
+    out = _overlap(d, d.scope(range_key="24h"))
+    assert d.ch.calls == 1 and out == [[{"n": 1}]] * 4
+    assert not d._flights                      # nothing left behind for the next window
+    assert d.q(d.scope(range_key="24h"), "SELECT count() AS n FROM flows WHERE x = 1") == [{"n": 1}] and d.ch.calls == 1
+
+
+def test_failed_shared_query_fails_every_waiter_and_is_not_cached(cfg):
+    from netmon.dash import Dash
+    d = Dash(cfg, _SlowCH(fail=True))
+    out = _overlap(d, d.scope(range_key="24h"))
+    assert d.ch.calls == 1 and len(out) == 4 and all(isinstance(x, RuntimeError) for x in out)
+    assert not d._flights and not d._cache     # the next request runs the query again
