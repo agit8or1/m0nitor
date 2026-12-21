@@ -165,6 +165,10 @@ def test_seven_day_nat_attribution_steps_hourly_and_runs_once_per_hour(cfg):
     d._cache.clear()                                       # the general cache is cleared when it grows past 500 entries
     d.nat_attribution(Scope(cfg["sites"], hour + 600 - span, hour + 600, "7d"))
     assert len(d.ch.windows) == 1                          # the hourly result lives in its own store
+    for n in range(40):                                    # many other hour-long lookups (AS names, port names)
+        d.q(Scope(cfg["sites"], hour - span, hour, "7d"), "SELECT {n:UInt32} AS n", {"n": n}, ttl=3600)
+    d.nat_attribution(Scope(cfg["sites"], hour + 1200 - span, hour + 1200, "7d"))
+    assert len([w for w in d.ch.windows if w == (hour - span, hour)]) == 41   # attribution still cached (v1.89)
     d.nat_attribution(Scope(cfg["sites"], hour + 3600 - span, hour + 3600, "7d"))
     assert d.ch.windows[-1] == (hour + 3600 - span, hour + 3600)
 

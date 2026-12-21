@@ -3,6 +3,15 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.89 — 2026-12-21
+
+### Fixed
+- **7-day NAT attribution really is computed once per hour.** In v1.88 every query cached for an hour shared the
+  attribution's small long-lived store, so AS-name and port-name lookups (many keys, also cached for an hour) pushed
+  the attribution result out and the 7-day scan still ran about every 10 minutes (seen in the production query log:
+  20:23, 20:30, 20:40 for the same 20:00 window). Only NAT attribution uses that store now (`Dash.q(keep=True)`); the
+  lookups are back in the general cache. Regression test: 40 other hour-long lookups no longer evict it.
+
 ## v1.88 — 2026-12-21
 
 ### Changed
