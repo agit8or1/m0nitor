@@ -403,7 +403,8 @@ const NMMap = (() => {
       if (data.noteNode) fill(data.noteNode,
         el("p", { text: `Arcs: top ${shown.length} countries by ${st.dir === "both" ? "total" : st.dir + "bound"} volume, from ${home ? home.name : "the site"} to each country's centroid` +
           (shownP.length ? (data.points ? `, plus ${shownP.length} of this finding's remote endpoints at their own location. ` : `, plus the top ${shownP.length} regions of ${cname(homeCc)}. `) : ". ") +
-          "Line width = volume; teal = inbound, purple = outbound. Arcs show communication aggregated over the window — not routes, packets, or real-time paths." }),
+          "Line width = volume; teal = inbound, purple = outbound. Arcs show communication aggregated over the window — not routes, packets, or real-time paths." +
+          (reduce ? " Arc animation is off: this device asks for reduced motion (Windows: Settings → Accessibility → Visual effects → Animation effects)." : "") }),
         el("p", { text: "Countries are counted by country-level GeoIP (the database Akvorado uses) and drawn at their centroid. " +
           (pts.length ? `${data.points ? "Endpoints" : `In ${cname(homeCc)}, the busiest endpoints`} are placed by city-level GeoIP (DB-IP Lite) — usually the ISP's registered city, so approximate` +
             (data.home && !data.points && data.home.covered ? `; regions cover ${Math.round(data.home.covered * 100)}% of ${cname(homeCc)} bytes` +

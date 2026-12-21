@@ -114,10 +114,22 @@ def merge_pairs(ps, n=5):
     return [p for d in ("in", "out") for p in [x for x in out if x["dir"] == d][:n]]
 
 
+FLIGHT_WAIT_S = 60    # longer than ClickHouse may run one query (max_execution_time 45 s, netmon.core.ClickHouse.query)
+
+
+class Flight:
+    """One running ClickHouse query that identical concurrent requests wait for (Dash.q)."""
+    __slots__ = ("done", "rows", "error")
+
+    def __init__(self):
+        self.done, self.rows, self.error = threading.Event(), None, None
+
+
 class Dash:
     def __init__(self, cfg, ch):
         self.cfg, self.ch = cfg, ch
         self._cache, self._lock = {}, threading.Lock()
+        self._flights = {}             # query key -> Flight of the identical query already running (see q)
         self.quality_source = None     # callable -> recorded collection quality (netmon.onboarding), set by web
         from .rdns import RDNS
         self.rdns = RDNS(cfg)          # reverse DNS names for tooltips and endpoint tables
@@ -202,12 +214,34 @@ class Dash:
             hit = self._cache.get(key)
             if hit and now - hit[0] < ttl:
                 return hit[1]
-        rows = self.ch.query(sql, p)
-        with self._lock:
-            if len(self._cache) > 500:
-                self._cache.clear()
-            self._cache[key] = (now, rows)
-        return rows
+            fl = self._flights.get(key)
+            if fl is None:
+                fl = self._flights[key] = Flight()
+                owner = True
+            else:
+                owner = False
+        if not owner:
+            # The identical query is already running (background cache refreshes of the overview and servers pages,
+            # or two viewers): share its result instead of running it again; heavy scans otherwise ran twice at once.
+            if fl.done.wait(FLIGHT_WAIT_S):
+                if fl.error is not None:
+                    raise fl.error
+                return fl.rows
+            return self.ch.query(sql, p)     # the first run is stuck: never wait longer than a query may run
+        try:
+            fl.rows = self.ch.query(sql, p)
+        except Exception as ex:
+            fl.error = ex
+            raise
+        finally:
+            with self._lock:
+                self._flights.pop(key, None)
+                if fl.error is None:
+                    if len(self._cache) > 500:
+                        self._cache.clear()
+                    self._cache[key] = (now, fl.rows)
+            fl.done.set()
+        return fl.rows
 
     def table_for(self, sc: Scope):
         if sc.ip_level or sc.bucket < 300:

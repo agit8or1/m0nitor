@@ -3,6 +3,19 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.86 — 2026-12-21
+
+### Fixed
+- **Slow pages: identical heavy queries no longer run twice at the same time.** When a window stepped forward, the
+  background refreshes of the overview, servers and countries pages each asked ClickHouse for the same scans at the
+  same moment: the 7-day NAT attribution scan (about 40 s and 4 GiB each, close to the 45 s query limit) ran as two
+  copies every 5 minutes, and the 24-hour scans every 2 minutes. Identical concurrent dashboard queries now share one
+  run (`Dash.q`): the others wait for its result (at most 60 s, then run their own) and a failure is passed to every
+  waiter, never cached.
+- **Map animation explains itself when it is off.** When the browser reports the operating system's *reduce motion*
+  setting (Windows: Animation effects off; also many remote-desktop sessions), the overview arcs and the wallboard
+  flow-map particles stay still as before, and the map notes / flow-map footer now say why instead of looking broken.
+
 ## v1.85 — 2026-12-17
 
 ### Added
