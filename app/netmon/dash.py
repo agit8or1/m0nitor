@@ -118,7 +118,7 @@ def merge_pairs(ps, n=5):
     return [p for d in ("in", "out") for p in [x for x in out if x["dir"] == d][:n]]
 
 
-LONG_TTL, LONG_KEEP = 3600, 32   # Dash.q: entries cached this long live in their own small store
+LONG_KEEP = 32   # Dash.q(keep=True): NAT attribution results (one per firewall selection), oldest dropped first
 def attribution_scope(sc):
     """(scope, cache seconds) for NAT attribution: a window in NAT_ATTR_STEP ends on the last full step (7 days: hour)
     and is kept for that step; other windows are the page's own, cached 30 s."""
@@ -149,7 +149,7 @@ class Dash:
     def __init__(self, cfg, ch):
         self.cfg, self.ch = cfg, ch
         self._cache, self._lock = {}, threading.Lock()
-        self._long = {}                # results kept >= 1 hour (NAT_ATTR_STEP): never dropped when _cache is cleared
+        self._long = {}                # q(keep=True) results (NAT_ATTR_STEP): never dropped when _cache is cleared
         self._flights = {}             # query key -> Flight of the identical query already running (see q)
         self.quality_source = None     # callable -> recorded collection quality (netmon.onboarding), set by web
         from .rdns import RDNS
@@ -223,7 +223,10 @@ class Dash:
         for r in rows:
             r["fqdn"] = got.get((self.cfg.binat.get(r["server"], r["server"]), r["remote"]))
 
-    def q(self, sc: Scope, s: str, extra=None, ttl=10):
+    def q(self, sc: Scope, s: str, extra=None, ttl=10, keep=False):
+        """Rows of a flow query, cached for ttl seconds. keep=True: an expensive scan cached for a long step
+        (NAT_ATTR_STEP) in its own small store, so neither the general cache clear nor other long-lived lookups
+        (AS names, port names: many keys, ttl 3600) can push it out."""
         macros, fp = flow_predicates(self.cfg, sc.sites)
         sql = expand_flow_sql(s, macros)
         if "{t0:" in sql:   # bound to the scope window (not to now()): valid for as long as the window is current
@@ -231,7 +234,7 @@ class Dash:
         p = {**self.params(sc), **fp, **(extra or {})}
         key = (sql, json.dumps(p, sort_keys=True, default=str))
         now = time.time()
-        store = self._long if ttl >= LONG_TTL else self._cache
+        store = self._long if keep else self._cache
         with self._lock:
             hit = store.get(key)
             if hit and now - hit[0] < ttl:
@@ -566,7 +569,7 @@ class Dash:
             SELECT t.1 AS conf, t.2 AS host, ex, sum(t.3) AS nbytes, sum(if(t.1 = 'unanswered', syn_only, 0)) AS syn_n, count() AS groups
             FROM j ARRAY JOIN [(c0, h0, bytes), ('unanswered', '', syn_bytes)] AS t
             WHERE t.3 > 0 OR (t.1 = 'unanswered' AND syn_only > 0)
-            GROUP BY conf, host, ex""", {"nat": nat, "inets": inets, "capx": cap_exps}, ttl=step)
+            GROUP BY conf, host, ex""", {"nat": nat, "inets": inets, "capx": cap_exps}, ttl=step, keep=step > 30)
         out = {**empty, "hosts": [], "capped": {"bytes": 0, "reasons": []}, "limits": []}
         hosts, reasons = {}, []
         for r in rows:
