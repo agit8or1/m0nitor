@@ -418,6 +418,17 @@ const NM = (() => {
 
   function scopeDesc(sc) { const n = $("scopedesc"); if (n && sc) n.textContent = `${sc.describe} · ${fmtTime(sc.start, true)} → ${fmtTime(sc.end, true)} (${tz})`; }
 
+  // Map animation note with its switch (theme.js NMMotion). Only when the device asks for reduced motion (Windows
+  // "Animation effects" off, Remote Desktop sessions): says why the map is still, or that it animates anyway.
+  function motionNote(prefix = "", short = false) {
+    const M = window.NMMotion;
+    if (!M || !M.deviceAsks()) return "";
+    const on = M.forced(), b = el("button", { type: "button", text: on ? "Follow device setting" : "Animate anyway" });
+    b.addEventListener("click", () => M.set(!on));
+    const why = "This device asks for reduced motion (Windows Animation effects off, or a Remote Desktop session).";
+    return el("span", { class: "motion-note item", title: why }, prefix, short ? (on ? "Animation forced on" : "Animation off (device setting)")
+      : on ? "Animation on in this browser, although the device asks for reduced motion." : `Animation off: ${why[0].toLowerCase()}${why.slice(1)}`, b);
+  }
   document.addEventListener("DOMContentLoaded", () => { bindToolbar(); pollLive(); setInterval(pollLive, 10000); });
   // Back/forward can restore a page from the browser's memory cache with stale lists (e.g. a finding just acked): reload it
   window.addEventListener("pageshow", (ev) => { if (ev.persisted) location.reload(); });
@@ -425,5 +436,5 @@ const NM = (() => {
   document.addEventListener("submit", (ev) => { const m = ev.target.dataset && ev.target.dataset.confirm; if (m && !confirm(m)) ev.preventDefault(); });
   return { rdnsLine, el, $, fmtBytes, fmtBps, fmtNum, ago, fmtTime, tz, css, sev, scope, qs, href, setScope, onScope, every, loading, get, state, table, rank,
     legendInOut, pager, lineChart, cards, alertList, ackButton, meters, convTable, scopeDesc, ipCell, namer, onLive: (f) => liveL.push(f), live: () => live,
-    isPaused: () => paused };
+    isPaused: () => paused, motionNote };
 })();
