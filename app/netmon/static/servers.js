@@ -35,7 +35,8 @@
         el("td", { class: "num", text: h.last ? fmtTime(h.last, true) : "—" }))));
       if (!d.rows.length) tb.replaceChildren(el("tr", {}, el("td", { colspan: 9, class: "state empty", text: cat ? `No ${cat.toLowerCase()} devices in this scope` : "No internal devices in this scope" })));
       NM.pager($("pager"), d.page, d.per, d.total, (p) => { page = p; load(); });
-      $("srvnote").textContent = d.unattributed_nat_tx ? `${fmtBytes(d.unattributed_nat_tx)} uploaded via shared NAT (unattributed)` : "";
+      $("srvnote").textContent = [d.unattributed_nat_tx ? `${fmtBytes(d.unattributed_nat_tx)} uploaded via shared NAT (unattributed)` : "",
+        d.nat_as_of ? `shared-NAT upload per host as of ${fmtTime(d.nat_as_of, true)} (7-day attribution is recomputed hourly)` : ""].filter(Boolean).join(" · ");
     } catch (e) { tb.replaceChildren(el("tr", {}, el("td", { colspan: 9, class: "state error", text: e.message }))); }
   }
   document.querySelectorAll("#srv th[data-sort]").forEach((th) => { th.classList.add("clickable"); th.addEventListener("click", () => {

@@ -50,6 +50,11 @@ Fan-out findings on a shared NAT address apply the same idea per destination and
 destinations replied to, with counts. Destinations that never replied (true probes) are reported as not attributable.
 
 ## Limits
+- **7-day views are recomputed hourly.** Attribution over 7 days matches roughly half a billion flow records, so its
+  window ends on the last full hour and is computed once per hour (`NAT_ATTR_STEP` in `netmon/dash.py`); shorter
+  windows (15 min to 24 h) are unchanged. Shared-NAT upload per host on 7-day Servers / Overview views can therefore
+  lag the rest of the row by up to an hour, and those views say "as of HH:MM". Detection, findings, the abuse list,
+  feeds, onboarding, guided validation and the Coverage page do not use the 7-day attribution.
 - Unanswered connections cannot be attributed from flow records. Logging the LAN allow rule on the firewall would add
   pre-NAT records (cost: one log line per connection). That is optional and an operator decision.
 - If the firewall does not export LAN-side records (capture only on WAN, or pfSense softflowd), only 1:1 NAT and port

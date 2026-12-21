@@ -13,7 +13,7 @@ import json
 import os
 import threading
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .rdns import LIST_WAIT
 from .core import PROTO, expand_flow_sql, flow_predicates
@@ -38,6 +38,10 @@ PRESETS = {"15m": 900, "1h": 3600, "6h": 21600, "24h": 86400, "7d": 604800}
 # Window end rounding per preset (seconds). A query bound to the window is reusable for the window's whole life, so
 # long ranges (minutes of CPU over raw flows) are computed once per step instead of once per viewer and refresh.
 QUANTUM = {"15m": 10, "1h": 30, "6h": 60, "24h": 120, "7d": 300}
+# NAT attribution windows that step less often than the page (Dash.nat_attribution): the 7-day scan matches ~500M flow
+# records (~15-40 s, ~500 CPU-s); recomputing it every 5 minutes to move a 7-day window by 5 minutes cost more than any
+# page. Its window ends on the last full hour instead; the pages say "as of" (v1.88).
+NAT_ATTR_STEP = {"7d": 3600}
 MAX_SPAN = 31 * 86400
 MGMT_PORTS = {21, 22, 23, 3389, 5900, 8006, 8007, 10000, 2222, 9090}
 META = json.load(open(os.path.join(os.path.dirname(__file__), "static", "countries-meta.json")))
@@ -114,6 +118,22 @@ def merge_pairs(ps, n=5):
     return [p for d in ("in", "out") for p in [x for x in out if x["dir"] == d][:n]]
 
 
+LONG_TTL, LONG_KEEP = 3600, 32   # Dash.q: entries cached this long live in their own small store
+def attribution_scope(sc):
+    """(scope, cache seconds) for NAT attribution: a window in NAT_ATTR_STEP ends on the last full step (7 days: hour)
+    and is kept for that step; other windows are the page's own, cached 30 s."""
+    step = NAT_ATTR_STEP.get(sc.range_key)
+    if not step:
+        return sc, 30
+    end = sc.end // step * step
+    return replace(sc, start=end - (sc.end - sc.start), end=end), step
+
+
+def attribution_as_of(att, sc):
+    """End of the attribution window when it lags the page's window (7 days: up to an hour) and has bytes, else None."""
+    return att["window"][1] if att["window"][1] < sc.end and (att["total"] or att["hosts"]) else None
+
+
 FLIGHT_WAIT_S = 60    # longer than ClickHouse may run one query (max_execution_time 45 s, netmon.core.ClickHouse.query)
 
 
@@ -129,6 +149,7 @@ class Dash:
     def __init__(self, cfg, ch):
         self.cfg, self.ch = cfg, ch
         self._cache, self._lock = {}, threading.Lock()
+        self._long = {}                # results kept >= 1 hour (NAT_ATTR_STEP): never dropped when _cache is cleared
         self._flights = {}             # query key -> Flight of the identical query already running (see q)
         self.quality_source = None     # callable -> recorded collection quality (netmon.onboarding), set by web
         from .rdns import RDNS
@@ -210,8 +231,9 @@ class Dash:
         p = {**self.params(sc), **fp, **(extra or {})}
         key = (sql, json.dumps(p, sort_keys=True, default=str))
         now = time.time()
+        store = self._long if ttl >= LONG_TTL else self._cache
         with self._lock:
-            hit = self._cache.get(key)
+            hit = store.get(key)
             if hit and now - hit[0] < ttl:
                 return hit[1]
             fl = self._flights.get(key)
@@ -237,9 +259,12 @@ class Dash:
             with self._lock:
                 self._flights.pop(key, None)
                 if fl.error is None:
-                    if len(self._cache) > 500:
-                        self._cache.clear()
-                    self._cache[key] = (now, fl.rows)
+                    if len(store) > (LONG_KEEP if store is self._long else 500):
+                        if store is self._long:     # drop the oldest only: each entry is an expensive scan
+                            del store[min(store, key=lambda k: store[k][0])]
+                        else:
+                            store.clear()
+                    store[key] = (now, fl.rows)
             fl.done.set()
         return fl.rows
 
@@ -474,7 +499,7 @@ class Dash:
             h["kind"] = a.get("kind", "")
             h["category"] = category_of(h["kind"])
             h["in_bps"], h["out_bps"] = h["rx"] * 8 / sc.span, h["tx"] * 8 / sc.span
-        return {"servers": out, "unattributed_nat_tx": att["unattributed"], "nat_attribution": att}
+        return {"servers": out, "unattributed_nat_tx": att["unattributed"], "nat_attribution": att, "nat_as_of": attribution_as_of(att, sc)}
 
     def nat_ips(self, sites):
         """Shared outbound NAT addresses of these firewalls (each site's own list; the first site inherits the legacy
@@ -500,9 +525,10 @@ class Dash:
         result is no longer proof. Moved bytes are reported in "capped" with the reasons.
         The accounting boundary is unchanged (WAN egress bytes); this only says whose bytes they are."""
         from .onboarding import TIERS, cap_tier, caps
+        sc, step = attribution_scope(sc)
         nat = self.nat_ips(sc.sites)
         empty = {"hosts": [], **{t: 0 for t in TIERS}, "unanswered_flows": 0, "unattributed": 0, "total": 0, "nat_ips": nat,
-                 "capped": {"bytes": 0, "reasons": []}, "limits": []}
+                 "capped": {"bytes": 0, "reasons": []}, "limits": [], "window": [sc.start, sc.end]}
         if not nat:
             return empty
         if quality is None and self.quality_source:
@@ -540,7 +566,7 @@ class Dash:
             SELECT t.1 AS conf, t.2 AS host, ex, sum(t.3) AS nbytes, sum(if(t.1 = 'unanswered', syn_only, 0)) AS syn_n, count() AS groups
             FROM j ARRAY JOIN [(c0, h0, bytes), ('unanswered', '', syn_bytes)] AS t
             WHERE t.3 > 0 OR (t.1 = 'unanswered' AND syn_only > 0)
-            GROUP BY conf, host, ex""", {"nat": nat, "inets": inets, "capx": cap_exps}, ttl=30)
+            GROUP BY conf, host, ex""", {"nat": nat, "inets": inets, "capx": cap_exps}, ttl=step)
         out = {**empty, "hosts": [], "capped": {"bytes": 0, "reasons": []}, "limits": []}
         hosts, reasons = {}, []
         for r in rows:

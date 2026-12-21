@@ -312,8 +312,8 @@ def overview_traffic(sc):
     srv = r.pop("srv")
     sel = {s["id"] for s in sc.sites}
     locs = [l for l in site_locations() if l["id"] in sel]
-    return {**r, "counters": counter_series(sc), "home": home_regions(sc, locs, r["countries"]),
-            "servers": srv["servers"][:10], "server_count": len(srv["servers"]), "unattributed_nat_tx": srv["unattributed_nat_tx"]}
+    return {**r, "counters": counter_series(sc), "home": home_regions(sc, locs, r["countries"]), "servers": srv["servers"][:10],
+            "server_count": len(srv["servers"]), "unattributed_nat_tx": srv["unattributed_nat_tx"], "nat_as_of": srv.get("nat_as_of")}
 
 
 def servers_traffic(sc):
@@ -490,7 +490,7 @@ def api_servers(req: Request, page_: int = Query(1, alias="page"), sort: str = "
             h["public"] = [{"ip": x, "fw": cfg.fw_label(x), "rdns": rd.get(x)} for x in h["public"]]
             h["top_remote_rdns"] = rd.get(h["top_remote"]) if h.get("top_remote") else None
         return {"ok": True, "scope": scope, "rows": shown, "total": len(rows),
-                "page": p, "per": per_, "unattributed_nat_tx": d["unattributed_nat_tx"],
+                "page": p, "per": per_, "unattributed_nat_tx": d["unattributed_nat_tx"], "nat_as_of": d.get("nat_as_of"),
                 "categories": [{"name": c, "n": cats[c]} for c in CATEGORY_NAMES if cats.get(c)], "cat": cat}
     return guard(run)
 
