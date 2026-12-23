@@ -248,3 +248,9 @@ Report vulnerabilities privately — see [SECURITY.md](SECURITY.md). Every chang
 [MIT](LICENSE). Bundled third-party files keep their own licenses — see [NOTICE](NOTICE); notably
 `akvorado/config/*` remains AGPL-3.0. Country and ASN data: IPinfo (CC BY-SA 4.0); city data: DB-IP (CC BY 4.0);
 map shapes: Natural Earth.
+
+## Security assurance
+
+[![Security checks](https://github.com/agit8or1/m0nitor/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/agit8or1/m0nitor/actions/workflows/security.yml) [![Source security evidence](https://github.com/agit8or1/m0nitor/actions/workflows/msz-source-evidence.yml/badge.svg?branch=main)](https://github.com/agit8or1/m0nitor/actions/workflows/msz-source-evidence.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/agit8or1/m0nitor/badge)](https://scorecard.dev/viewer/?uri=github.com/agit8or1/m0nitor)
+
+See the [secure development standard](SECURITY-ASSURANCE.md), [vulnerability disclosure policy](SECURITY.md), and [CI evidence](https://github.com/agit8or1/m0nitor/actions). Workflow badges report actual runs, not a guarantee of security or certification. Source SBOMs and attestations apply to their identified source snapshot, not separate release binaries.
