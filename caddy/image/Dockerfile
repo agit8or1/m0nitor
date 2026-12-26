@@ -5,7 +5,7 @@
 # another dependency already requires, when that is higher); remove each once Caddy's own go.mod reaches it.
 # Refresh: docker compose build --pull caddy && docker compose up -d caddy
 # When upstream releases a fixed image, switch docker-compose.yml back to it and delete this directory.
-FROM golang:1.26.12-alpine@sha256:d34389256c71ba781b9caf896befc399bc5327885fe91de8d3edf449a6c04b2c AS build
+FROM golang:1.26.12-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe AS build
 RUN apk add --no-cache git && go install github.com/caddyserver/xcaddy/cmd/xcaddy@v0.4.7
 RUN xcaddy build v2.11.9 --output /caddy \
       --replace golang.org/x/net=golang.org/x/net@v0.65.0 \
