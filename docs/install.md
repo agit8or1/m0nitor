@@ -32,6 +32,10 @@ Ubuntu 24.04 with Docker Engine + compose plugin, ufw and rsyslog. Paths assume 
    Optional, for the capacity planner: `host/netmon-hostinfo` to `/usr/local/sbin/`, its `.service`/`.timer` to
    `/etc/systemd/system/`, `systemctl enable --now netmon-hostinfo.timer` (writes `data/hostinfo.json`: host NICs, CPU topology, disk models,
    container limits, Kafka volume size; read-only, every 5 minutes).
+   From v1.99, the helpers write `data/hostinfo.json` and `data/host-sites.status.json` with mode
+   `0600` for the app (UID and GID 10001). Update the installed helpers on upgrade. Existing files
+   keep their previous permissions until each helper next writes successfully. Check ownership
+   and mode after that write. A custom `NETMON_HOSTINFO` destination retains the caller's ownership.
 7. **ufw:** allow 22 and 443 from management networks only; the helper adds the per-device flow (2055, 4739, 6343) and syslog (5514) rules.
 8. **Firewall side:** [opnsense-setup.md](opnsense-setup.md). Then check the Coverage page.
 9. **2FA:** TOTP 2FA is optional by default (`require_2fa` is off). Enroll your own account, then click

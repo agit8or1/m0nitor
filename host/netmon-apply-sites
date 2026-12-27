@@ -14,6 +14,7 @@ Only regions this script owns are changed:
   caddy/Caddyfile                            the site line between "# BEGIN netmon-hosts" / "# END netmon-hosts":
                                              this monitor's IP + the FQDN set under Settings (only when an FQDN is set)
 """
+import contextlib
 import hashlib
 import ipaddress
 import json
@@ -21,6 +22,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 
 SRC = "/opt/netmon/data/host-sites.json"
@@ -328,12 +330,17 @@ def write_if_changed(path, text, mode=0o644):
 
 
 def status(**kw):
-    tmp = STATUS + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump({"applied_at": time.time(), **kw}, f)
-    os.chown(tmp, APP_UID, APP_UID)
-    os.chmod(tmp, 0o644)
-    os.replace(tmp, STATUS)
+    # Only the app needs this result. Transfer ownership on the open descriptor.
+    with tempfile.NamedTemporaryFile(mode="w", dir=os.path.dirname(STATUS), delete=False) as f:
+        try:
+            json.dump({"applied_at": time.time(), **kw}, f)
+            f.flush()
+            os.fchown(f.fileno(), APP_UID, APP_UID)
+            os.replace(f.name, STATUS)
+        except BaseException:
+            with contextlib.suppress(FileNotFoundError):
+                os.unlink(f.name)
+            raise
 
 
 def main():

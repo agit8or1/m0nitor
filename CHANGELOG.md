@@ -3,6 +3,13 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.99 — 2026-12-27
+
+### Security
+- The host helpers now write capacity snapshots and site status privately for the app.
+  They replace the previous file atomically and avoid predictable temporary paths.
+  Update both installed helpers to apply this change.
+
 ## v1.98 — 2026-12-27
 
 ### Security
