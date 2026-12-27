@@ -341,6 +341,7 @@ def search_saved_review(req: Request, sid: int):
         raise HTTPException(404)
     if row["detect"] not in ("proposed", "approved"):
         raise HTTPException(400, "this saved search is not a detection")
+    sid = int(row["id"])
     spec = N.validate(json.loads(row["spec"]), cfg)
     try:
         pv = N.review_preview(conn, cfg, ch, row)

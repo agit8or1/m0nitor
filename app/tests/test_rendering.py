@@ -43,3 +43,50 @@ def test_incident_status_and_preview_return_links(monkeypatch):
     preview = viewer.post("/netmon/search/ai/preview", data={"csrf": web.csrf_token(sid(viewer)), "q": question})
     assert preview.status_code == 200 and "<b>example</b>" not in preview.text
     assert f'href="{search_views.PATH}?q={quote(question)}">Cancel' in preview.text
+
+
+def test_search_link_round_trips_query_components():
+    from urllib.parse import parse_qs, urlsplit
+
+    text = """site/a & b="test" + #café"""
+    response = client("viewer1", VIEWPW).get("/netmon/search", params={"q": text})
+    assert response.status_code == 200
+    href = response.text.split('href="/netmon/search/flows?q=', 1)[1].split('"', 1)[0]
+    assert href == quote(text, safe="")
+    assert parse_qs(urlsplit("?q=" + href).query) == {"q": [text]}
+
+
+def test_rendered_ids_come_from_selected_records(monkeypatch):
+    from netmon import access, auth, search_views, wallboards
+    from test_web import ADMINPW, make_alert
+
+    class PaddedId(int):
+        """Select the real SQLite row but give the route argument a distinct spelling."""
+        def __format__(self, spec):
+            return "00" + str(int(self))
+
+    admin = client("admin", ADMINPW)
+    req = SimpleNamespace(cookies=admin.cookies, headers={}, url=SimpleNamespace(path="/netmon/"))
+    token = access.set_allowed(access.allowed())
+    try:
+        assert web.current(req)[1] == "admin" and req.cookies.get(auth.SESSION_COOKIE)
+        aid = make_alert()
+        bid = web.conn.execute("SELECT id FROM wallboards ORDER BY id LIMIT 1").fetchone()[0]
+        spec = dict(source="traffic", range="24h", country="RU", group="device")
+        saved = search_views.N.save(web.conn, "admin", "Review fixture", "", spec)
+        try:
+            search_views.N.propose(web.conn, saved, "admin", 3600, 1, "medium")
+            monkeypatch.setattr(search_views.N, "review_preview", lambda *args: dict(sampled=1, fires=0, per_day=0))
+            review = search_views.search_saved_review(req, PaddedId(saved)).body.decode()
+            edit = wallboards.wallboard_edit(req, PaddedId(bid)).body.decode()
+            finding = web.alert_view(req, PaddedId(aid)).body.decode()
+            for action in ("approve", "reject"):
+                assert f'action="/netmon/search/saved/{saved}/{action}"' in review
+            assert f'data-id="{bid}"' in edit and f'href="/netmon/api/wallboards/{bid}/export"' in edit
+            assert f'data-aid="{aid}"' in finding and f'action="/netmon/alert/{aid}/status"' in finding
+        finally:
+            web.conn.execute("DELETE FROM saved_searches WHERE id=?", (saved,))
+            web.conn.execute("DELETE FROM alerts WHERE id=?", (aid,))
+            web.conn.commit()
+    finally:
+        access.reset(token)

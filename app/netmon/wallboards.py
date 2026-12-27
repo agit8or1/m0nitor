@@ -365,6 +365,7 @@ def wallboard_view(req: Request, bid: int, kiosk: str = ""):
 def wallboard_edit(req: Request, bid: int):
     need_all_sites(req, "analyst", "Editing wallboards")
     b, _ = board(bid)
+    bid = int(b["id"])
     body = f"""<div class="wbe" id="wbedit" data-id="{bid}">
 <div class="wbe-bar"><input id="wbname" maxlength=60 aria-label="Wallboard name" class="wbe-name">
 <span class="seg" id="wbaspect" title="Shape of the screen the board is designed for">

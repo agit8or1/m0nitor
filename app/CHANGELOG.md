@@ -3,6 +3,12 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.95 — 2026-12-27
+
+### Security
+- Use the numeric ID of the selected record in detection reviews, the wallboard editor
+  and finding details. Encode the full search term as one query value and escape the link for HTML.
+
 ## v1.94 — 2026-12-27
 
 ### Security
