@@ -342,21 +342,22 @@ def search_saved_review(req: Request, sid: int):
     if row["detect"] not in ("proposed", "approved"):
         raise HTTPException(400, "this saved search is not a detection")
     sid = int(row["id"])
+    minutes = int(row["detect_interval_s"]) // 60
     spec = N.validate(json.loads(row["spec"]), cfg)
     try:
         pv = N.review_preview(conn, cfg, ch, row)
-        pv_html = (f"<p>Sampled {pv['sampled']} windows of {row['detect_interval_s'] // 60} min over the last 7 days: it would have fired in "
-                   f"<b>{pv['fires']}</b>; roughly <b>{pv['per_day']:.1f} finding(s) per day</b>.</p>"
+        pv_html = (f"<p>Sampled {e(pv['sampled'])} windows of {minutes} min over the last 7 days: it would have fired in "
+                   f"<b>{e(pv['fires'])}</b>; roughly <b>{pv['per_day']:.1f} finding(s) per day</b>.</p>"
                    + ("<p class='warnline'>That is noisy: raise the threshold or narrow the search.</p>" if pv["per_day"] > 5 else ""))
-    except Exception as ex:
-        pv_html = f"<p class='warnline'>Could not preview ({type(ex).__name__}).</p>"
+    except Exception:
+        pv_html = "<p class='warnline'>Could not preview this detection. Try again later.</p>"
     chips = "".join(f"<span class='tag'>{e(x)}</span> " for x in N.describe(spec, cfg) if not x.startswith(("last ", "from ")))
     act = (f"""<form method=post action="/netmon/search/saved/{sid}/approve" class="row">{csrf_field(req)}<label>Note<input name=note maxlength=200></label>
-<button>Approve: run every {row['detect_interval_s'] // 60} min</button></form>""" if row["detect"] == "proposed" else "")
+<button>Approve: run every {minutes} min</button></form>""" if row["detect"] == "proposed" else "")
     body = (tabs(INVESTIGATE_TABS, PATH) + f"""<section class="card"><div class="card-h"><h2>Review detection: {e(row['name'])}</h2></div>
 <p>Proposed by {e(row['proposed_by'] or '?')}{' on ' + e(fmt_local(row['proposed_at'])) if row['proposed_at'] else ''}.
-Raises a <b>{e(row['detect_severity'])}</b> finding when the search returns <b>{row['detect_threshold']}</b> or more results in a
-{row['detect_interval_s'] // 60}-minute window.</p><p>{chips}</p>{pv_html}
+Raises a <b>{e(row['detect_severity'])}</b> finding when the search returns <b>{e(row['detect_threshold'])}</b> or more results in a
+{minutes}-minute window.</p><p>{chips}</p>{pv_html}
 <p class="muted small">Findings follow the normal notification rules and exceptions. A search detection never blocks anything.</p>{act}
 <form method=post action="/netmon/search/saved/{sid}/reject" class="row">{csrf_field(req)}<label>Note<input name=note maxlength=200></label>
 <button class="ghost">{'Reject' if row['detect'] == 'proposed' else 'Stop this detection'}</button></form></section>""")

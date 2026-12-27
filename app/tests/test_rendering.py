@@ -78,6 +78,17 @@ def test_rendered_ids_come_from_selected_records(monkeypatch):
             search_views.N.propose(web.conn, saved, "admin", 3600, 1, "medium")
             monkeypatch.setattr(search_views.N, "review_preview", lambda *args: dict(sampled=1, fires=0, per_day=0))
             review = search_views.search_saved_review(req, PaddedId(saved)).body.decode()
+
+            monkeypatch.setattr(search_views.N, "review_preview", lambda *args: dict(sampled="<b>1</b>", fires="<b>0</b>", per_day=0))
+            counts = search_views.search_saved_review(req, saved).body.decode()
+            assert "&lt;b&gt;1&lt;/b&gt;" in counts and "&lt;b&gt;0&lt;/b&gt;" in counts
+
+            def unavailable(*args):
+                raise RuntimeError("private fixture detail")
+
+            monkeypatch.setattr(search_views.N, "review_preview", unavailable)
+            error = search_views.search_saved_review(req, saved).body.decode()
+            assert "Could not preview" in error and "RuntimeError" not in error and "private fixture detail" not in error
             edit = wallboards.wallboard_edit(req, PaddedId(bid)).body.decode()
             finding = web.alert_view(req, PaddedId(aid)).body.decode()
             for action in ("approve", "reject"):
@@ -87,6 +98,39 @@ def test_rendered_ids_come_from_selected_records(monkeypatch):
         finally:
             web.conn.execute("DELETE FROM saved_searches WHERE id=?", (saved,))
             web.conn.execute("DELETE FROM alerts WHERE id=?", (aid,))
+            web.conn.commit()
+    finally:
+        access.reset(token)
+
+
+def test_block_actions_use_selected_id_and_hide_site_errors():
+    from netmon import access
+    from test_web import ADMINPW
+
+    class PaddedId(int):
+        def __format__(self, spec):
+            return "00" + str(int(self))
+
+    admin = client("admin", ADMINPW)
+    req = SimpleNamespace(cookies=admin.cookies, headers={}, url=SimpleNamespace(path="/netmon/"))
+    token = access.set_allowed(access.allowed())
+    try:
+        block = web.conn.execute(
+            "INSERT INTO blocks(address,alias,reason,requested_by,requested_at,status,impact,site) VALUES (?,?,?,?,?,?,?,?)",
+            ("192.0.2.2", "fixture", "test", "admin", 1700000000, "pending", "[]", "site-a"),
+        ).lastrowid
+        try:
+            for status in ("pending", "applied"):
+                web.conn.execute("UPDATE blocks SET status=? WHERE id=?", (status, block))
+                body = web.block_view(req, PaddedId(block)).body.decode()
+                assert f'action="/netmon/block/{block}/remove"' in body
+                assert (f'action="/netmon/block/{block}/apply"' in body) == (status == "pending")
+                assert 'name="csrf"' in body
+            web.conn.execute("UPDATE blocks SET site=? WHERE id=?", ("missing-fixture", block))
+            error = web.block_view(req, PaddedId(block)).body.decode()
+            assert "no longer configured" in error and "missing-fixture" not in error
+        finally:
+            web.conn.execute("DELETE FROM blocks WHERE id=?", (block,))
             web.conn.commit()
     finally:
         access.reset(token)

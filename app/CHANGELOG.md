@@ -3,6 +3,12 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.96 — 2026-12-27
+
+### Security
+- Build block action links from the selected record. Escape detection counts
+  and keep internal error details out of review and block pages.
+
 ## v1.95 — 2026-12-27
 
 ### Security
