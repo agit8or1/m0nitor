@@ -31,6 +31,9 @@ decrypt, and any change to it is detected.
 - **Managed files (v1.91 and later)** require a real directory at `data/secrets/`. Use a directory
   or bind mount instead of a symbolic link. Startup migration skips symlink entries. Each UI write
   creates a private temporary file and atomically replaces one credential in this directory.
+  From v1.92, UI writes allow only the provider key (openai_api_key) or a valid site or device ID
+  followed by -block.key, -snmp or -snmpv3.json. Site deletion removes only -block.key and -snmp.
+  Explicit operator filenames remain supported by the sealing command.
 - **Operator files** in `secrets/` are mounted read-only, so seal them with a one-off container:
 
       cd /opt/netmon/app && docker compose run --rm --no-deps -v /opt/netmon/secrets:/seal netmon-app \

@@ -1482,13 +1482,12 @@ def delete_site(req: Request, sid: str, csrf: str = Form("")):
     u = need(req, "admin")
     check_csrf(req, csrf)
     sites = db_sites()
-    if not re.fullmatch(SITE_ID, sid) or not any(x["id"] == sid for x in sites):
+    selected = next((x for x in sites if x["id"] == sid), None)
+    if selected is None or not re.fullmatch(SITE_ID, selected["id"]):
         raise HTTPException(404)
     if len(sites) == 1:
         return RedirectResponse("/netmon/settings/sites?msg=" + quote("The last firewall cannot be deleted."), 303)
-    files = (f"{sid}-block.key", f"{sid}-snmp")
-    for name in files:
-        secretbox.managed_path(name)
+    files = secretbox.site_credential_names(selected["id"])
     put_sites([x for x in sites if x["id"] != sid], u)
     for name in files:
         secretbox.remove_file(name)

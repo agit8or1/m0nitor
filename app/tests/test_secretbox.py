@@ -227,3 +227,40 @@ def test_managed_delete_removes_only_requested_name(box, tmp_path):
     path.symlink_to(other)
     secretbox.remove_file("site-snmp")
     assert not path.is_symlink() and other.read_text() == "untouched"
+
+
+def test_managed_names_only_allow_application_credentials(box, tmp_path):
+    root = tmp_path / "secrets"
+    root.mkdir()
+    assert secretbox.site_credential_names("site-1") == ("site-1-block.key", "site-1-snmp")
+    with pytest.raises(ValueError):
+        secretbox.site_credential_names("../other")
+    for name in (".env", "master.key", "other.tmp", "site-snmp\n", "a" * 25 + "-snmp", "Site-block.key"):
+        path = root / name
+        path.write_text("preserve")
+        with pytest.raises(ValueError):
+            secretbox.write_file(str(path), "synthetic")
+        with pytest.raises(ValueError):
+            secretbox.remove_file(name)
+        assert path.read_text() == "preserve"
+    for name in ("openai_api_key", "a" * 24 + "-block.key", "1-2-snmp", "d1-snmpv3.json"):
+        path = secretbox.write_file(str(root / name), "synthetic")
+        assert secretbox.read_file(path) == "synthetic"
+    for name in ("openai_api_key", "d1-snmpv3.json"):
+        with pytest.raises(ValueError):
+            secretbox.remove_file(name)
+        assert (root / name).is_file()
+
+
+def test_replacement_rejects_non_leaf_before_opening_directory(box, tmp_path):
+    root = tmp_path / "secrets"
+    root.mkdir()
+    outside = tmp_path / "other"
+    outside.write_text("preserve")
+    for name in ("../other", str(outside), ".", "..", ""):
+        with pytest.raises(ValueError):
+            secretbox._replace_sealed(str(root), name, "synthetic")
+        assert outside.read_text() == "preserve"
+    assert not list(root.iterdir())
+    assert secretbox.seal_file(str(outside)) == "plaintext"
+    assert secretbox.read_file(str(outside)) == "preserve"

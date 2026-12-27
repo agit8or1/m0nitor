@@ -1617,7 +1617,7 @@
    "evidence": "production",
    "readiness": "ready",
    "since": "v1.26",
-   "note": "v1.90 tests decryption log privacy and truncated records. v1.91 adds synthetic checks for managed paths, atomic replacement, write failures and deletion. No new production validation."
+   "note": "v1.90 tests decryption log privacy and truncated records. v1.91 adds synthetic checks for managed paths, atomic replacement, write failures and deletion. v1.92 tests allowed credential names, site-only deletion and replacement boundaries. No new production validation."
   },
   {
    "id": "sec.mfa",

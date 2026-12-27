@@ -3,6 +3,13 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.92 — 2026-12-26
+
+### Security
+- Restrict UI writes to known credential filenames. Site deletion uses the stored site ID and
+  removes only the matching firewall key and SNMP community. Reject non-leaf replacement targets
+  before writing, including in the shared operator sealing helper.
+
 ## v1.91 — 2026-12-26
 
 ### Security

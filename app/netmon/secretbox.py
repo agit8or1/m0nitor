@@ -21,6 +21,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import secrets
 import sys
 import threading
@@ -192,10 +193,14 @@ def read_file(path):
 
 
 def managed_path(name: str) -> str:
-    """Accept only one filename in the app-owned credentials directory."""
-    leaf = os.path.basename(name)
-    if not leaf or leaf != name or leaf in (".", "..") or "\\" in leaf or "\x00" in leaf:
-        raise ValueError("Invalid credential filename")
+    """Restrict UI operations to the provider key or a valid site/device ID and known suffix."""
+    if name == "openai_api_key":
+        leaf = "openai_api_key"
+    else:
+        match = re.fullmatch(r"[a-z0-9][a-z0-9-]{0,23}-(?:block\.key|snmp|snmpv3\.json)", name)
+        if not match:
+            raise ValueError("Invalid credential filename")
+        leaf = match.group(0)
     if os.path.islink(SECRETS_DIR):
         raise ValueError("Invalid credential directory")
     return os.path.join(SECRETS_DIR, leaf)
@@ -203,6 +208,9 @@ def managed_path(name: str) -> str:
 
 def _replace_sealed(directory: str, name: str, value: str):
     """Keep creation, atomic replacement and failure cleanup on the same open directory."""
+    # Both the UI and operator CLI must supply a single relative component to dir_fd.
+    if not name or name in (".", "..") or "/" in name or "\x00" in name:
+        raise ValueError("Expected one filename")
     text = seal(value.strip(), file_purpose(name)) + "\n"
     root = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
@@ -225,16 +233,28 @@ def write_file(path, value: str) -> str:
     if os.fspath(path) != target:
         raise ValueError("Expected an app-managed credential path")
     os.makedirs(SECRETS_DIR, mode=0o700, exist_ok=True)
-    _replace_sealed(SECRETS_DIR, name, value)
+    _replace_sealed(SECRETS_DIR, os.path.basename(target), value)
     return target
 
 
+def site_credential_names(site_id: str) -> tuple[str, str]:
+    """Validate both names and the directory before the site record is removed."""
+    key = managed_path(f"{site_id}-block.key")
+    community = managed_path(f"{site_id}-snmp")
+    return os.path.basename(key), os.path.basename(community)
+
+
 def remove_file(name: str):
-    path = managed_path(name)
+    """Site deletion never removes provider keys, device profiles or operator files."""
+    match = re.fullmatch(r"[a-z0-9][a-z0-9-]{0,23}-(?:block\.key|snmp)", name)
+    if not match:
+        raise ValueError("Invalid site credential filename")
+    leaf = match.group(0)
+    managed_path(leaf)
     try:
         root = os.open(SECRETS_DIR, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
-            os.unlink(os.path.basename(path), dir_fd=root)
+            os.unlink(leaf, dir_fd=root)
         finally:
             os.close(root)
     except FileNotFoundError:

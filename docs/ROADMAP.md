@@ -9,7 +9,7 @@ Not commitments; items are ordered roughly by value within each category. m0nito
   <img src="dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 63%" width="880">
 </picture>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v1.91, roadmap as of 2026-12-26). 21 future-release items and 10 verification tasks are listed but not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v1.92, roadmap as of 2026-12-26). 21 future-release items and 10 verification tasks are listed but not counted.
 
 Related: [how progress is measured](roadmap-methodology.md) · [vendor compatibility matrix](vendor-compatibility.md) · [field validation](field-validation.md) · [changelog](../CHANGELOG.md) · machine-readable: [roadmap.json](roadmap.json), [dev-status.json](dev-status.json)
 
@@ -341,7 +341,7 @@ Future releases (not counted): Several collectors or ClickHouse shards for large
 
 | Item | Implementation | Testing | Ready | Since | Notes |
 |---|---|---|---|---|---|
-| Secrets sealed at rest (AES-256-GCM) <sub>`sec.secrets`</sub> | Implemented | Verified (production) | Ready | v1.26 | v1.90 tests decryption log privacy and truncated records. v1.91 adds synthetic checks for managed paths, atomic replacement, write failures and deletion. No new production validation. |
+| Secrets sealed at rest (AES-256-GCM) <sub>`sec.secrets`</sub> | Implemented | Verified (production) | Ready | v1.26 | v1.90 tests decryption log privacy and truncated records. v1.91 adds synthetic checks for managed paths, atomic replacement, write failures and deletion. v1.92 tests allowed credential names, site-only deletion and replacement boundaries. No new production validation. |
 | TOTP 2FA, optional or required; single use under concurrency <sub>`sec.mfa`</sub> | Implemented | Verified (production) | Ready | v1.40 |  |
 | Viewer, analyst and admin roles <sub>`sec.roles`</sub> | Implemented | Automated tests | Not yet | v1.05 | One admin account on the reference deployment. Tests: `test_web_roles.py`, `test_access.py`. |
 | Per-user firewall restrictions on every page and API <sub>`sec.site-restrict`</sub> | Implemented | Automated tests | Not yet | v1.53 | Tests: `test_access.py`. |
