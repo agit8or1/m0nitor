@@ -15,6 +15,14 @@ PERIODS = {"24h": 86400, "7d": 7 * 86400}
 STATE_CLS = {"normal": "s-good", "learning": "s-muted", "degraded": "s-warning", "down": "s-critical", "no data": "s-warning", "paused": "s-muted"}
 
 
+def _period(requested: str) -> tuple[str, int]:
+    """Use the same supported period for the heading, selector and query."""
+    for label, seconds in PERIODS.items():
+        if requested == label:
+            return label, seconds
+    return "24h", PERIODS["24h"]
+
+
 def _site(site):
     s = cfg.site(site) if site else None
     return s or cfg.sites[0]
@@ -34,7 +42,7 @@ def quality_page(req: Request, site: str = "", period: str = "24h", msg: str = "
     u, r = user_of(req)
     admin = ROLES[r] >= ROLES["admin"]
     s = _site(site.split(",")[0])
-    span = PERIODS.get(period, 86400)
+    period, span = _period(period)
     now = time.time()
     t0 = now - span
     ps = Q.probes(conn, s["id"])
@@ -79,9 +87,9 @@ def quality_page(req: Request, site: str = "", period: str = "24h", msg: str = "
             + (f"<p><b>Suspected cause:</b> {e(x['suspect'])} <span class='muted'>(because {e(x['why'])})</span></p>" if x["suspect"]
                else f"<p class='muted'>No suspected cause: {e(x['why'])}.</p>")
             + "</div></li>" for x in eps)
-        epc = f"<section class='card'><div class='card-h'><h2>Degraded periods ({period})</h2></div><ul class='qeps'>{lis}</ul></section>"
+        epc = f"<section class='card'><div class='card-h'><h2>Degraded periods ({e(period)})</h2></div><ul class='qeps'>{lis}</ul></section>"
     else:
-        epc = (f"<section class='card'><div class='card-h'><h2>Degraded periods ({period})</h2></div>"
+        epc = (f"<section class='card'><div class='card-h'><h2>Degraded periods ({e(period)})</h2></div>"
                "<p>None: no probe had two bad rounds in a row in this period.</p></section>")
     body = tabs(SETTINGS_TABS, "/netmon/quality") + banner + off + f"<section class='card'>{top}</section>" + intro + cur + epc + manage
     return page(req, "WAN / VPN quality", body, "/netmon/settings", scoped=False, subtitle="Latency, loss, DNS and HTTPS from the netmon server")
