@@ -3,6 +3,14 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.97 — 2026-12-27
+
+### Security
+- The demo keeps passwords out of seed logs and uses owner-only password and key files. See
+  docs/demo.md for local sign-in. Existing credentials are preserved when the seed job runs again.
+- Benchmark reports are written privately and replaced atomically. The app user receives reports
+  produced with sudo in the default directory for the capacity planner.
+
 ## v1.96 — 2026-12-27
 
 ### Security

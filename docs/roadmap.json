@@ -1527,7 +1527,7 @@
    "evidence": "lab",
    "readiness": "ready",
    "since": "v1.59",
-   "note": "Isolated bench stack, synthetic NetFlow v9; generator-bound."
+   "note": "Isolated bench stack, synthetic NetFlow v9; generator-bound. v1.97 adds synthetic report permission and replacement tests."
   },
   {
    "id": "perf.capacity",
@@ -1868,7 +1868,8 @@
    "implementation": "complete",
    "testing": "verified",
    "evidence": "lab",
-   "readiness": "ready"
+   "readiness": "ready",
+   "note": "v1.97 tests demo credential permissions, reuse and log privacy with temporary files. No new live validation."
   },
   {
    "id": "inst.migrations",

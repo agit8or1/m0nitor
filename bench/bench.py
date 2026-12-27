@@ -20,6 +20,7 @@ The file records hardware, versions, workload, duration, ingested vs dropped, th
 whether other workloads shared the host (results from a shared host are a lower bound).
 """
 import argparse
+import contextlib
 import json
 import os
 import platform
@@ -28,12 +29,14 @@ import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import flowgen  # noqa: E402
 
+DEFAULT_OUTPUT = "/opt/netmon/data/benchmarks"
 CH_IMAGE = "clickhouse/clickhouse-server:26.3"
 NAME = "m0nitor-bench-ch"
 VOLUME = "m0nitor-bench-ch-data"
@@ -124,9 +127,18 @@ def preflight(need_disk_gb, need_ram_gb, data_dir="/var/lib/docker"):
 def write(out_dir, res):
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, f"{res['scope']}-{time.strftime('%Y%m%d-%H%M%S', time.gmtime(res['ts']))}.json")
-    with open(path, "w") as f:
-        json.dump(res, f, indent=1)
-    os.chmod(path, 0o644)
+    # Write privately on the same filesystem. A failed dump leaves the previous result intact.
+    with tempfile.NamedTemporaryFile(mode="w", dir=out_dir, delete=False) as f:
+        try:
+            json.dump(res, f, indent=1)
+            f.flush()
+            if os.geteuid() == 0 and os.path.abspath(out_dir) == DEFAULT_OUTPUT:
+                os.fchown(f.fileno(), 10001, 10001)  # capacity planner in the application container
+            os.replace(f.name, path)
+        except BaseException:
+            with contextlib.suppress(FileNotFoundError):
+                os.unlink(f.name)
+            raise
     return path
 
 
@@ -421,7 +433,7 @@ def main():
     c.add_argument("--batch", type=int, default=100000, help="rows per INSERT")
     c.add_argument("--repeats", type=int, default=7)
     c.add_argument("--parse-seconds", type=float, default=10)
-    c.add_argument("--out", default="/opt/netmon/data/benchmarks")
+    c.add_argument("--out", default=DEFAULT_OUTPUT)
     p = sp.add_parser("pipeline")
     p.add_argument("--inlet", help="HOST:PORT (default: the inlet container's address on its network, port 2055)")
     p.add_argument("--clickhouse-container", required=True)
@@ -435,7 +447,7 @@ def main():
     p.add_argument("--settle", type=float, default=30)
     p.add_argument("--i-confirm-isolated-stack", action="store_true")
     p.add_argument("--allow-default-names", action="store_true")
-    p.add_argument("--out", default="/opt/netmon/data/benchmarks")
+    p.add_argument("--out", default=DEFAULT_OUTPUT)
     a = ap.parse_args()
     (component if a.mode == "component" else pipeline)(a)
 

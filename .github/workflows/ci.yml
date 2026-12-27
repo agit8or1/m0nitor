@@ -37,6 +37,8 @@ jobs:
           fetch-depth: 0             # roadmap reconciliation reads the pull request's commits
           persist-credentials: false
       - run: pipx run ruff==0.8.4 check app scripts
+      - name: Demo secret and benchmark file permissions (synthetic data)
+        run: python3 -m unittest -v scripts/test_output_permissions.py
       - name: Wallboard navigation regression (synthetic DOM)
         run: node --test scripts/test_wallboard_navigation.cjs
       - name: dependency pins match the lockfiles the image installs
