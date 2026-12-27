@@ -219,7 +219,14 @@ const WB = (() => {
     if (force === "light" || force === "dark") document.documentElement.dataset.theme = force;
     const sel = document.getElementById("wbsel");
     if (sel) { sel.replaceChildren(...def.boards.map((b) => el("option", { value: b.id, selected: b.id === def.id || null, text: b.name })));
-      sel.addEventListener("change", () => { location.href = `/netmon/wallboards/${sel.value}`; }); }
+      sel.addEventListener("change", () => {
+        // Build the URL from an authorized board, never from a DOM string.
+        const target = def.boards.find((b) => String(b.id) === sel.value);
+        if (target && Number.isSafeInteger(target.id) && target.id > 0) {
+          location.href = `/netmon/wallboards/${target.id}`;
+        }
+      });
+    }
     const fs = document.getElementById("wbfull"); if (fs) fs.addEventListener("click", () => node.requestFullscreen && node.requestFullscreen());
     const ck = document.getElementById("wbclock"); if (ck) { const t = () => { ck.textContent = `${new Date().toLocaleString()} (${NM.tz})`; }; t(); setInterval(t, 1000); }
     if (!node.dataset.preview) { render(def.layout); rotation(); }

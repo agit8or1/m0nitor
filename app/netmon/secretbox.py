@@ -120,8 +120,10 @@ class Box:
             raw = base64.urlsafe_b64decode(data + "=" * (-len(data) % 4))
         except (ValueError, binascii.Error):
             raise SecretError("malformed sealed value") from None
+        if len(raw) < 12 + 16:  # nonce and authentication tag, even for empty plaintext
+            raise SecretError("malformed sealed value")
         if kid not in self.keys:
-            raise SecretError(f"sealed with an unknown master key ({kid})")
+            raise SecretError("sealed with an unknown master key")
         try:
             return self.keys[kid].decrypt(raw[:12], raw[12:], b"netmon:" + purpose.encode()).decode()
         except InvalidTag:
@@ -166,8 +168,10 @@ def reveal(v, purpose: str):
         return v
     try:
         return box().unseal(v, purpose)
-    except SecretError as ex:
-        log.error("cannot decrypt %s: %s", purpose, ex)
+    except SecretError:
+        # Neither the purpose (user or file name) nor an exception derived from
+        # stored data belongs in the application log.
+        log.error("Cannot decrypt a sealed value. Check key availability and data integrity.")
         return None
 
 

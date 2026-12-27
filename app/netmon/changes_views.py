@@ -136,6 +136,7 @@ def config_change_page(req: Request, site: str, t: int):
     s = cfg.site(site)
     if not s:
         raise HTTPException(404)
+    site = s["id"]  # use the resolved firewall for both the query and rendered links
     rows = ch.query("""SELECT toUInt32(ts) AS t, app, substring(message, 1, 600) AS m FROM netmon.sys_events WHERE site = {s:String}
         AND app = 'audit' AND ts >= toDateTime({t0:UInt32}) AND ts <= toDateTime({t1:UInt32}) ORDER BY ts LIMIT 50""",
                     {"s": site, "t0": int(t) - 120, "t1": int(t) + 120})

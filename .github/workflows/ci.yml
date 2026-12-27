@@ -37,6 +37,8 @@ jobs:
           fetch-depth: 0             # roadmap reconciliation reads the pull request's commits
           persist-credentials: false
       - run: pipx run ruff==0.8.4 check app scripts
+      - name: Wallboard navigation regression (synthetic DOM)
+        run: node --test scripts/test_wallboard_navigation.cjs
       - name: dependency pins match the lockfiles the image installs
         run: python3 scripts/dep_snapshot.py --check
       - name: development status is current (docs/roadmap.json -> generated files)

@@ -135,6 +135,7 @@ def identity_page(req: Request, iid: int, msg: str = ""):
     x = conn.execute("SELECT * FROM identities WHERE id=? AND site_ok(site)", (iid,)).fetchone()
     if not x:
         raise HTTPException(404)
+    iid = int(x["id"])
     if x["status"] == "merged":
         to = idn.resolve(conn, iid)
         undo = (f"<form method=post action='/netmon/identities/{iid}/unmerge' class='inline'>{csrf_field(req)}<button>Undo merge</button></form>"

@@ -345,6 +345,7 @@ def _theme_attr(lay):
 def wallboard_view(req: Request, bid: int, kiosk: str = ""):
     u, r = user_of(req)
     b, lay = board(bid)
+    bid = int(b["id"])
     data = f'data-id="{bid}" data-theme-force="{lay["theme"]}" style="--wbscale:{lay["scale"] / 100}"'
     if kiosk:
         scr = "".join(f'<script src="/netmon/static/{s}?v={ASSET_V}"></script>' for s in ("common.js",) + SCRIPTS)
