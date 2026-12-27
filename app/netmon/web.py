@@ -1402,9 +1402,9 @@ def block_view(req: Request, bid: int):
         raise HTTPException(404)
     try:
         bsite = blk.site_of_block(cfg, b)
-    except blk.BlockError as ex:
-        return page(req, f"Block #{bid}", f"<div class='banner bad'>{e(ex)}</div>", "/netmon/security", scoped=False)
-    fw = blk.enforcer(bsite)
+    except blk.BlockError:
+        return page(req, "Block unavailable", "<div class='banner bad'>The firewall is no longer configured.</div>", "/netmon/security", scoped=False)
+    bid, fw = int(b["id"]), blk.enforcer(bsite)
     pv = blk.preview(cfg, b["address"], bsite, b["alias"])
     imp = json.loads(b["impact"] or "[]")
     trs = "".join(f"<tr><td>{e(i['dir'])}</td><td>{e(i['asset'])}</td><td>{e(i['ports'])}</td><td class='num'>{e(i['flows'])}</td>"
