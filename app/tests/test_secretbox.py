@@ -157,3 +157,131 @@ def test_truncated_envelope_returns_none(box):
         payload = base64.urlsafe_b64encode(bytes(size)).decode().rstrip("=")
         assert secretbox.reveal(f"{prefix}.{kid}.{payload}", "channel") is None
     assert secretbox.reveal(secretbox.seal("", "channel"), "channel") == ""
+
+
+def test_managed_secret_names_and_root(box, tmp_path):
+    from netmon import admin
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    for name in ("../outside/site-snmp", str(outside / "site-snmp"), "sub/site-snmp", "a\\site-snmp", ".", "..", ""):
+        with pytest.raises(ValueError):
+            admin.write_secret(name, "synthetic")
+    with pytest.raises(ValueError):
+        secretbox.write_file(str(outside / "site-snmp"), "synthetic")
+    (tmp_path / "secrets").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(ValueError):
+        admin.write_secret("site-snmp", "synthetic")
+    assert not list(outside.iterdir())
+
+
+def test_managed_write_ignores_predictable_temp_and_preserves_original_on_error(box, tmp_path, monkeypatch):
+    from netmon import admin
+    root = tmp_path / "secrets"
+    root.mkdir()
+    other = tmp_path / "other"
+    other.write_text("untouched")
+    (root / "site-snmp.tmp").symlink_to(other)
+    path = admin.write_secret("site-snmp", "original")
+    assert other.read_text() == "untouched"
+    assert os.stat(path).st_mode & 0o777 == 0o600
+    assert secretbox.read_file(path) == "original"
+
+    def failed_replace(*args, **kwargs):
+        raise OSError("synthetic failure")
+
+    monkeypatch.setattr(os, "replace", failed_replace)
+    with pytest.raises(OSError):
+        admin.write_secret("site-snmp", "replacement")
+    assert secretbox.read_file(path) == "original"
+    assert sorted(p.name for p in root.iterdir()) == ["site-snmp", "site-snmp.tmp"]
+
+
+def test_invalid_site_id_cannot_delete_secrets_or_change_sites(box, tmp_path, monkeypatch):
+    from fastapi import HTTPException
+    from netmon import admin
+    sid = "../other"
+    target = tmp_path / "other-snmp"
+    target.write_text("untouched")
+    (tmp_path / "secrets").mkdir()
+    monkeypatch.setattr(admin, "need", lambda *_: "synthetic")
+    monkeypatch.setattr(admin, "check_csrf", lambda *_: None)
+    monkeypatch.setattr(admin, "db_sites", lambda: [{"id": sid}, {"id": "keep"}])
+    monkeypatch.setattr(admin, "put_sites", lambda *_: pytest.fail("invalid deletion"))
+    with pytest.raises(HTTPException) as exc:
+        admin.delete_site(None, sid, "synthetic")
+    assert exc.value.status_code == 404
+    assert target.read_text() == "untouched"
+
+
+def test_managed_delete_removes_only_requested_name(box, tmp_path):
+    root = tmp_path / "secrets"
+    path = root / "site-snmp"
+    secretbox.write_file(str(path), "synthetic")
+    other = tmp_path / "other"
+    other.write_text("untouched")
+    with pytest.raises(ValueError):
+        secretbox.remove_file("../other")
+    secretbox.remove_file("site-snmp")
+    assert not path.exists()
+    secretbox.remove_file("site-snmp")  # already gone
+    path.symlink_to(other)
+    secretbox.remove_file("site-snmp")
+    assert not path.is_symlink() and other.read_text() == "untouched"
+
+
+def test_managed_names_only_allow_application_credentials(box, tmp_path):
+    root = tmp_path / "secrets"
+    root.mkdir()
+    assert secretbox.site_credential_names("site-1") == ("site-1-block.key", "site-1-snmp")
+    with pytest.raises(ValueError):
+        secretbox.site_credential_names("../other")
+    for name in (".env", "master.key", "other.tmp", "site-snmp\n", "a" * 25 + "-snmp", "Site-block.key"):
+        path = root / name
+        path.write_text("preserve")
+        with pytest.raises(ValueError):
+            secretbox.write_file(str(path), "synthetic")
+        with pytest.raises(ValueError):
+            secretbox.remove_file(name)
+        assert path.read_text() == "preserve"
+    for name in ("openai_api_key", "a" * 24 + "-block.key", "1-2-snmp", "d1-snmpv3.json"):
+        path = secretbox.write_file(str(root / name), "synthetic")
+        assert secretbox.read_file(path) == "synthetic"
+    for name in ("openai_api_key", "d1-snmpv3.json"):
+        with pytest.raises(ValueError):
+            secretbox.remove_file(name)
+        assert (root / name).is_file()
+
+
+def test_replacement_rejects_non_leaf_before_opening_directory(box, tmp_path):
+    root = tmp_path / "secrets"
+    root.mkdir()
+    outside = tmp_path / "other"
+    outside.write_text("preserve")
+    for name in ("../other", str(outside), ".", "..", ""):
+        with pytest.raises(ValueError):
+            secretbox._replace_sealed(str(root), name, "synthetic")
+        assert outside.read_text() == "preserve"
+    assert not list(root.iterdir())
+    assert secretbox.seal_file(str(outside)) == "plaintext"
+    assert secretbox.read_file(str(outside)) == "preserve"
+
+
+def test_replace_uses_exact_leaf_and_never_follows_destination(box, tmp_path):
+    root = tmp_path / "secrets"
+    root.mkdir()
+    outside = tmp_path / "secrets-extra"
+    outside.mkdir()
+    target = outside / "site-snmp"
+    target.write_text("preserve")
+    with pytest.raises(ValueError):
+        secretbox._replace_sealed("", "site-snmp", "synthetic")
+    for name in ("../secrets-extra/site-snmp", "child/../site-snmp", "site\x00-snmp"):
+        with pytest.raises(ValueError):
+            secretbox._replace_sealed(str(root), name, "synthetic")
+    assert not list(root.iterdir())
+    destination = root / "site-snmp"
+    destination.symlink_to(target)
+    secretbox.write_file(str(destination), "synthetic")
+    assert not destination.is_symlink()
+    assert secretbox.read_file(destination) == "synthetic"
+    assert target.read_text() == "preserve"

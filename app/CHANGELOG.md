@@ -3,6 +3,29 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.93 — 2026-12-27
+
+### Security
+- Validate the normalized credential destination against its parent before atomic replacement.
+  Require an explicit directory and a single filename. Test replacement of a symbolic link
+  without modifying its target, sibling paths and names containing directory components.
+
+## v1.92 — 2026-12-26
+
+### Security
+- Restrict UI writes to known credential filenames. Site deletion uses the stored site ID and
+  removes only the matching firewall key and SNMP community. Reject non-leaf replacement targets
+  before writing, including in the shared operator sealing helper.
+
+## v1.91 — 2026-12-26
+
+### Security
+- App-managed credential writes and deletions are confined to one filename in the secrets directory.
+  Use a real directory for data/secrets. Migration skips symbolic links. Sealing now uses an exclusive
+  temporary file with owner-only permissions and replaces the original atomically. The command-line
+  tool still accepts explicit operator-managed files.
+- Investigation search now bounds the IPv6 candidate matcher before validating addresses and networks.
+
 ## v1.90 — 2026-12-26
 
 ### Security

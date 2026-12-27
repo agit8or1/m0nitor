@@ -24,6 +24,8 @@ GROUPS_FOR = {"traffic": {"none", "device", "remote", "port", "country", "asn"},
               "firewall": {"none", "device", "remote", "port"}, "findings": {"none", "device", "rule"}}
 SEVERITIES = ["low", "medium", "high", "critical"]
 MAX_LIMIT = 200
+# At most eight groups of four hex digits and seven separators in an IPv6 address.
+ADDRESS_TOKEN = re.compile(r"(?<![\w.:])(?:\d{1,3}(?:\.\d{1,3}){3}(?:/\d{1,2})?|[0-9a-f]{0,4}:[0-9a-f:]{1,38}(?:/\d{1,3})?)(?![\w.:])")
 FIELDS = ("source", "range", "from", "to", "sites", "device", "remote", "country", "asn", "org", "port", "proto", "direction",
           "measure", "domain", "action", "severity", "rule", "min_bytes", "group", "limit")
 SERVICE_WORDS = {"rdp": ("tcp", 3389), "ssh": ("tcp", 22), "smb": ("tcp", 445), "telnet": ("tcp", 23), "smtp": ("tcp", 25), "http": ("tcp", 80),
@@ -303,7 +305,7 @@ def parse(question, cfg, now=None, tz=None):
             spec["severity"] = "high"
             use("serious")
     # addresses and names ----------------------------------------------------------------------------------------
-    for tok in re.findall(r"(?<![\w.:])(?:\d{1,3}(?:\.\d{1,3}){3}(?:/\d{1,2})?|[0-9a-f]*:[0-9a-f:]+(?:/\d{1,3})?)(?![\w.:])", low):
+    for tok in ADDRESS_TOKEN.findall(low):
         try:
             net = ipaddress.ip_network(tok, strict=False)
         except ValueError:

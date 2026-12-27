@@ -21,6 +21,8 @@ import hashlib
 import json
 import logging
 import os
+import re
+import secrets
 import sys
 import threading
 
@@ -190,13 +192,84 @@ def read_file(path):
     return reveal(text, file_purpose(path))
 
 
+def managed_path(name: str) -> str:
+    """Restrict UI operations to the provider key or a valid site/device ID and known suffix."""
+    if name == "openai_api_key":
+        leaf = "openai_api_key"
+    else:
+        match = re.fullmatch(r"[a-z0-9][a-z0-9-]{0,23}-(?:block\.key|snmp|snmpv3\.json)", name)
+        if not match:
+            raise ValueError("Invalid credential filename")
+        leaf = match.group(0)
+    if os.path.islink(SECRETS_DIR):
+        raise ValueError("Invalid credential directory")
+    return os.path.join(SECRETS_DIR, leaf)
+
+
+def _replace_sealed(directory: str, name: str, value: str):
+    """Keep creation, atomic replacement and failure cleanup on the same open directory."""
+    # Validate the final destination here, including direct callers. Resolve the
+    # directory lexically, never the last entry: rename must replace a symlink
+    # itself and must not write to the file it points to.
+    if not directory:
+        raise ValueError("Expected a credential directory")
+    parent = os.path.abspath(directory)
+    destination = os.path.abspath(os.path.join(parent, name))
+    if not destination.startswith(os.path.join(parent, "")):
+        raise ValueError("Credential outside directory")
+    leaf = os.path.basename(destination)
+    if not leaf or leaf != name or "\x00" in leaf:
+        raise ValueError("Expected one filename")
+    text = seal(value.strip(), file_purpose(leaf)) + "\n"
+    root = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        tmp = secrets.token_hex(16) + ".tmp"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=root)
+        try:
+            with os.fdopen(fd, "w") as f:
+                f.write(text)
+            os.replace(tmp, leaf, src_dir_fd=root, dst_dir_fd=root)
+        except BaseException:
+            os.unlink(tmp, dir_fd=root)
+            raise
+    finally:
+        os.close(root)
+
+
 def write_file(path, value: str) -> str:
-    os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
-    fd = os.open(path + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as f:
-        f.write(seal(value.strip(), file_purpose(path)) + "\n")
-    os.replace(path + ".tmp", path)
-    return path
+    name = os.path.basename(path)
+    target = managed_path(name)
+    if os.fspath(path) != target:
+        raise ValueError("Expected an app-managed credential path")
+    os.makedirs(SECRETS_DIR, mode=0o700, exist_ok=True)
+    _replace_sealed(SECRETS_DIR, os.path.basename(target), value)
+    return target
+
+
+def site_credential_names(site_id: str) -> tuple[str, str]:
+    """Validate both names and the directory before the site record is removed."""
+    key = managed_path(f"{site_id}-block.key")
+    community = managed_path(f"{site_id}-snmp")
+    return os.path.basename(key), os.path.basename(community)
+
+
+def remove_file(name: str):
+    """Site deletion never removes provider keys, device profiles or operator files."""
+    match = re.fullmatch(r"[a-z0-9][a-z0-9-]{0,23}-(?:block\.key|snmp)", name)
+    if not match:
+        raise ValueError("Invalid site credential filename")
+    leaf = match.group(0)
+    managed_path(leaf)
+    try:
+        root = os.open(SECRETS_DIR, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            os.unlink(leaf, dir_fd=root)
+        finally:
+            os.close(root)
+    except FileNotFoundError:
+        return  # Optional credentials may never have been set.
+    except OSError:
+        log.error("Could not remove a managed credential after site deletion.")
 
 
 def _file_state(path):
@@ -217,7 +290,12 @@ def seal_file(path) -> str:
     """Seal a plaintext file in place, or re-seal one made with an old key. Returns the state it was in."""
     st = _file_state(path)
     if st in ("plaintext", "stale"):
-        write_file(path, read_file(path) or "")
+        value = read_file(path)
+        if value is None:
+            return "unreadable"
+        # The operator CLI also seals explicitly named files outside the app directory.
+        directory, name = os.path.split(path)
+        _replace_sealed(directory or ".", name, value)
     return st
 
 
@@ -240,10 +318,12 @@ def _value_state(v, purpose):
 
 def _data_files():
     try:
-        names = sorted(os.listdir(SECRETS_DIR))
+        if os.path.islink(SECRETS_DIR):
+            raise ValueError("Invalid credential directory")
+        with os.scandir(SECRETS_DIR) as entries:
+            return sorted(e.path for e in entries if not e.name.endswith(".tmp") and e.is_file(follow_symlinks=False))
     except OSError:
         return []
-    return [os.path.join(SECRETS_DIR, n) for n in names if not n.endswith(".tmp") and os.path.isfile(os.path.join(SECRETS_DIR, n))]
 
 
 def migrate(conn) -> dict:

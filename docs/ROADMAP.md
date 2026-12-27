@@ -9,7 +9,7 @@ Not commitments; items are ordered roughly by value within each category. m0nito
   <img src="dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 63%" width="880">
 </picture>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v1.90, roadmap as of 2026-12-26). 21 future-release items and 10 verification tasks are listed but not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v1.93, roadmap as of 2026-12-27). 21 future-release items and 10 verification tasks are listed but not counted.
 
 Related: [how progress is measured](roadmap-methodology.md) · [vendor compatibility matrix](vendor-compatibility.md) · [field validation](field-validation.md) · [changelog](../CHANGELOG.md) · machine-readable: [roadmap.json](roadmap.json), [dev-status.json](dev-status.json)
 
@@ -272,7 +272,7 @@ Future releases (not counted): Learned baselines for the other rules (they use t
 |---|---|---|---|---|---|
 | Incidents: related findings grouped with a timeline <sub>`inc.correlation`</sub> | Implemented | Verified (production) | Ready | v1.43 |  |
 | Assign, resolve, dismiss and reopen incidents <sub>`inc.workflow`</sub> | Implemented | Verified (production) | Ready | v1.51 |  |
-| Plain-English, read-only investigation search <sub>`inc.search`</sub> | Implemented | Verified (staging) | Ready | v1.49 |  |
+| Plain-English, read-only investigation search <sub>`inc.search`</sub> | Implemented | Verified (staging) | Ready | v1.49 | v1.91 bounds address matching with synthetic IPv4, IPv6, prefix and malformed-input checks. |
 | Preview-first AI analysis with pseudonymized evidence <sub>`inc.ai`</sub> | Implemented | Verified (production) | Ready | v1.05 |  |
 | Configuration-change evidence page <sub>`inc.config-evidence`</sub> | Implemented | Verified (production) | Ready | v1.42 |  |
 | Incident export (report for a ticket or customer) <sub>`inc.export`</sub> | Substantially implemented | Automated tests | Not yet |  | Evidence export as JSON per incident (analyst role, audited). A formatted report for a ticket or customer is not built. Tests: `test_incidents.py`. |
@@ -341,7 +341,7 @@ Future releases (not counted): Several collectors or ClickHouse shards for large
 
 | Item | Implementation | Testing | Ready | Since | Notes |
 |---|---|---|---|---|---|
-| Secrets sealed at rest (AES-256-GCM) <sub>`sec.secrets`</sub> | Implemented | Verified (production) | Ready | v1.26 | v1.90 adds synthetic regression checks for decryption log privacy and truncated records. No new production validation. |
+| Secrets sealed at rest (AES-256-GCM) <sub>`sec.secrets`</sub> | Implemented | Verified (production) | Ready | v1.26 | v1.90 tests decryption log privacy and truncated records. v1.91 adds synthetic checks for managed paths, atomic replacement, write failures and deletion. v1.92 tests allowed credential names, site-only deletion and replacement boundaries. v1.93 checks normalized destinations and symlink replacement. No new production validation. |
 | TOTP 2FA, optional or required; single use under concurrency <sub>`sec.mfa`</sub> | Implemented | Verified (production) | Ready | v1.40 |  |
 | Viewer, analyst and admin roles <sub>`sec.roles`</sub> | Implemented | Automated tests | Not yet | v1.05 | One admin account on the reference deployment. Tests: `test_web_roles.py`, `test_access.py`. |
 | Per-user firewall restrictions on every page and API <sub>`sec.site-restrict`</sub> | Implemented | Automated tests | Not yet | v1.53 | Tests: `test_access.py`. |
