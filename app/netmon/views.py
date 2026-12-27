@@ -1052,7 +1052,7 @@ def country_page(req: Request, cc: str):
 @app.get("/netmon/search", response_class=HTMLResponse)
 def search_page(req: Request, q: str = ""):
     body = (f"""<section class="card"><div class="card-h"><h2>Results for “{e(q)}”</h2></div><div id="results" data-q="{e(q)}"></div>"""
-            f"""<p class="muted small">Looking for traffic, DNS lookups or findings? <a href="/netmon/search/flows?q={quote(q)}">Ask it as a question</a>
+            f"""<p class="muted small">Looking for traffic, DNS lookups or findings? <a href="/netmon/search/flows?q={e(quote(q, safe=''))}">Ask it as a question</a>
 (Investigate → Search).</p></section>""")
     return page(req, "Search", body, "", ("search.js",))
 

@@ -836,7 +836,7 @@ def alert_view(req: Request, aid: int, back: str = ""):
     a = conn.execute("SELECT * FROM alerts WHERE id=? AND site_ok(site)", (aid,)).fetchone()
     if not a:
         raise HTTPException(404)
-    q = json.loads(a["query"] or "{}")
+    aid, q = int(a["id"]), json.loads(a["query"] or "{}")
     lis = lambda xs: "".join(f"<li>{e(x)}</li>" for x in json.loads(xs or "[]"))  # noqa: E731
     back = safe_next(back) if back else list_return(req)
     actions = ""
