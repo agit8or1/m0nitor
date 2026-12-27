@@ -139,3 +139,21 @@ def test_cli_seal_in_place(box, tmp_path, capsys):
     assert "sealed" in capsys.readouterr().out
     assert "k:s" not in f.read_text() and secretbox.read_file(str(f)) == "k:s"
     assert secretbox.main(["seal", str(f)]) == 0                    # second run: already sealed, unchanged
+
+
+def test_failed_reveal_keeps_identifiers_out_of_logs(box, caplog):
+    token = secretbox.seal("synthetic value", "channel")
+    prefix, _, payload = token.split(".")
+    caplog.clear()
+    assert secretbox.reveal(f"{prefix}.synthetic-id.{payload}", "totp:synthetic-user") is None
+    assert any(record.levelname == "ERROR" for record in caplog.records)
+    assert all(marker not in caplog.text for marker in ("synthetic-id", "synthetic-user", payload))
+
+
+def test_truncated_envelope_returns_none(box):
+    token = secretbox.seal("synthetic value", "channel")
+    prefix, kid, _ = token.split(".")
+    for size in (0, 1, 11, 12, 27):
+        payload = base64.urlsafe_b64encode(bytes(size)).decode().rstrip("=")
+        assert secretbox.reveal(f"{prefix}.{kid}.{payload}", "channel") is None
+    assert secretbox.reveal(secretbox.seal("", "channel"), "channel") == ""

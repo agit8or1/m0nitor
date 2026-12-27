@@ -226,6 +226,7 @@ def _lab(site, ip, iid):
 def hunt_result(req: Request, rid: int, msg: str = ""):
     u, r = user_of(req)
     x = _run(rid)
+    rid = int(x["id"])
     spec = json.loads(x["spec"])
     can = ROLES[r] >= ROLES["analyst"]
     head = (f"<p class='small'>Period {e(fmt_local(spec['t0']))} → {e(fmt_local(spec['t1']))} · firewalls "

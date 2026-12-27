@@ -125,3 +125,12 @@ def test_legacy_layouts_gain_new_fields():
     web.conn.commit()
     _, lay = W.board(_bid("Legacy"))
     assert lay["theme"] == "auto" and lay["scale"] == 100 and lay["widgets"][0]["opts"] == {"dir": "both", "shade": "bytes"}
+
+
+def test_kiosk_uses_the_resolved_board_id(monkeypatch):
+    monkeypatch.setattr(W, "user_of", lambda req: ("test", "viewer"))
+    layout = W.clean_layout({})
+    monkeypatch.setattr(W, "board", lambda bid: ({"id": 7, "name": "A & B"}, layout))
+    html = W.wallboard_view(None, "untrusted-route-value", kiosk="1").body.decode()
+    assert 'data-id="7"' in html and 'href="/netmon/wallboards/7"' in html
+    assert "untrusted-route-value" not in html and "A &amp; B" in html

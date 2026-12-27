@@ -3,6 +3,14 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.90 — 2026-12-26
+
+### Security
+- Wallboard selection now navigates only to a positive integer ID in the board list returned by the server.
+  The application, hunt, identity, wallboard and configuration change views use IDs from resolved records.
+- Failed decryption no longer logs the purpose or raw exception. Truncated sealed records fail closed
+  even when the stored nonce is too short for the cryptography library.
+
 ## v1.89 — 2026-12-21
 
 ### Fixed

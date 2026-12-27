@@ -119,6 +119,7 @@ def app_detail(req: Request, aid: int, period: str = "7d", graph: int = 0, msg: 
         a = A.get(conn, aid)
     except ValueError:
         raise HTTPException(404)
+    aid = int(a["id"])
     span = A.PERIODS.get(period, 7 * 86400)
     s = _site(a["site"])
     banner = f"<div class='banner'>{e(msg)}</div>" if msg else ""
