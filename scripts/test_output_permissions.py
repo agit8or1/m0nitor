@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import runpy
 import stat
 import sys
 import tempfile
@@ -97,3 +98,67 @@ class OutputPermissions(unittest.TestCase):
             bench.write(str(self.root), {"ts": 0, "scope": "pipeline"})
             handoff.assert_called_once()
             self.assertEqual(handoff.call_args.args[1:], (10001, 10001))
+
+
+class HostOutputPermissions(unittest.TestCase):
+    """Only use synthetic inputs. Do not run host commands or change real ownership."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.path = self.root / "snapshot.json"
+        helpers = Path(__file__).resolve().parents[1] / "host"
+        self.sites = runpy.run_path(str(helpers / "netmon-apply-sites"))["status"]
+        self.info = runpy.run_path(str(helpers / "netmon-hostinfo"))["main"]
+        self.sites.__globals__["STATUS"] = str(self.path)
+        self.info.__globals__.update(OUT=str(self.path), DEFAULT_OUT=str(self.path), run=Mock(return_value=""),
+                                     lscpu=Mock(return_value={}), nics=Mock(return_value=[]), disks=Mock(return_value=[]),
+                                     containers=Mock(return_value=[]), kafka=Mock(return_value={}))
+
+    def test_private_replacement_and_owner(self):
+        for writer, field in ((self.info, "nics"), (self.sites, "applied_at")):
+            with self.subTest(field=field):
+                old = os.umask(0)
+                try:
+                    self.path.unlink(missing_ok=True)
+                    self.path.write_text("{}")
+                    with patch.object(os, "geteuid", return_value=0), patch.object(os, "fchown") as handoff, patch.object(os, "chown"):
+                        writer()
+                finally:
+                    os.umask(old)
+                self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), 0o600)
+                self.assertIn(field, json.loads(self.path.read_text()))
+                handoff.assert_called_once()
+                self.assertEqual(handoff.call_args.args[1:], (10001, 10001))
+
+    def test_symlinks_are_never_followed(self):
+        target = self.root / "other"
+        target.write_text('{"sample": 1}')
+        legacy = self.root / "snapshot.json.tmp"
+        legacy.symlink_to(target)
+        for writer in (self.info, self.sites):
+            self.path.symlink_to(target)
+            with patch.object(os, "fchown"), patch.object(os, "chown"):
+                writer()
+            self.assertEqual(target.read_text(), '{"sample": 1}')
+            self.assertFalse(self.path.is_symlink())
+            self.assertTrue(legacy.is_symlink())
+            self.path.unlink()
+        self.info.__globals__["nics"].assert_called_once_with({})
+
+    def test_failed_handoff_preserves_previous_result(self):
+        self.path.write_text("{}")
+        for writer in (self.info, self.sites):
+            with patch.object(os, "geteuid", return_value=0), patch.object(os, "fchown", side_effect=PermissionError), \
+                    patch.object(os, "chown", side_effect=PermissionError), self.assertRaises(PermissionError):
+                writer()
+            self.assertEqual(self.path.read_text(), "{}")
+            self.assertEqual(set(self.root.iterdir()), {self.path})
+
+    def test_custom_hostinfo_path_keeps_caller_ownership(self):
+        self.info.__globals__["DEFAULT_OUT"] = str(self.root / "default")
+        with patch.object(os, "geteuid", return_value=0), patch.object(os, "fchown") as handoff:
+            self.info()
+        handoff.assert_not_called()
+        self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), 0o600)
