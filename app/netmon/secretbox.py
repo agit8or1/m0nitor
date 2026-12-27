@@ -21,6 +21,7 @@ import hashlib
 import json
 import logging
 import os
+import secrets
 import sys
 import threading
 
@@ -190,13 +191,56 @@ def read_file(path):
     return reveal(text, file_purpose(path))
 
 
+def managed_path(name: str) -> str:
+    """Accept only one filename in the app-owned credentials directory."""
+    leaf = os.path.basename(name)
+    if not leaf or leaf != name or leaf in (".", "..") or "\\" in leaf or "\x00" in leaf:
+        raise ValueError("Invalid credential filename")
+    if os.path.islink(SECRETS_DIR):
+        raise ValueError("Invalid credential directory")
+    return os.path.join(SECRETS_DIR, leaf)
+
+
+def _replace_sealed(directory: str, name: str, value: str):
+    """Keep creation, atomic replacement and failure cleanup on the same open directory."""
+    text = seal(value.strip(), file_purpose(name)) + "\n"
+    root = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        tmp = secrets.token_hex(16) + ".tmp"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=root)
+        try:
+            with os.fdopen(fd, "w") as f:
+                f.write(text)
+            os.replace(tmp, name, src_dir_fd=root, dst_dir_fd=root)
+        except BaseException:
+            os.unlink(tmp, dir_fd=root)
+            raise
+    finally:
+        os.close(root)
+
+
 def write_file(path, value: str) -> str:
-    os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
-    fd = os.open(path + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as f:
-        f.write(seal(value.strip(), file_purpose(path)) + "\n")
-    os.replace(path + ".tmp", path)
-    return path
+    name = os.path.basename(path)
+    target = managed_path(name)
+    if os.fspath(path) != target:
+        raise ValueError("Expected an app-managed credential path")
+    os.makedirs(SECRETS_DIR, mode=0o700, exist_ok=True)
+    _replace_sealed(SECRETS_DIR, name, value)
+    return target
+
+
+def remove_file(name: str):
+    path = managed_path(name)
+    try:
+        root = os.open(SECRETS_DIR, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            os.unlink(os.path.basename(path), dir_fd=root)
+        finally:
+            os.close(root)
+    except FileNotFoundError:
+        return  # Optional credentials may never have been set.
+    except OSError:
+        log.error("Could not remove a managed credential after site deletion.")
 
 
 def _file_state(path):
@@ -217,7 +261,12 @@ def seal_file(path) -> str:
     """Seal a plaintext file in place, or re-seal one made with an old key. Returns the state it was in."""
     st = _file_state(path)
     if st in ("plaintext", "stale"):
-        write_file(path, read_file(path) or "")
+        value = read_file(path)
+        if value is None:
+            return "unreadable"
+        # The operator CLI also seals explicitly named files outside the app directory.
+        directory, name = os.path.split(path)
+        _replace_sealed(directory or ".", name, value)
     return st
 
 
@@ -240,10 +289,12 @@ def _value_state(v, purpose):
 
 def _data_files():
     try:
-        names = sorted(os.listdir(SECRETS_DIR))
+        if os.path.islink(SECRETS_DIR):
+            raise ValueError("Invalid credential directory")
+        with os.scandir(SECRETS_DIR) as entries:
+            return sorted(e.path for e in entries if not e.name.endswith(".tmp") and e.is_file(follow_symlinks=False))
     except OSError:
         return []
-    return [os.path.join(SECRETS_DIR, n) for n in names if not n.endswith(".tmp") and os.path.isfile(os.path.join(SECRETS_DIR, n))]
 
 
 def migrate(conn) -> dict:

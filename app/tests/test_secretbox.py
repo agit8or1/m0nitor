@@ -157,3 +157,73 @@ def test_truncated_envelope_returns_none(box):
         payload = base64.urlsafe_b64encode(bytes(size)).decode().rstrip("=")
         assert secretbox.reveal(f"{prefix}.{kid}.{payload}", "channel") is None
     assert secretbox.reveal(secretbox.seal("", "channel"), "channel") == ""
+
+
+def test_managed_secret_names_and_root(box, tmp_path):
+    from netmon import admin
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    for name in ("../outside/site-snmp", str(outside / "site-snmp"), "sub/site-snmp", "a\\site-snmp", ".", "..", ""):
+        with pytest.raises(ValueError):
+            admin.write_secret(name, "synthetic")
+    with pytest.raises(ValueError):
+        secretbox.write_file(str(outside / "site-snmp"), "synthetic")
+    (tmp_path / "secrets").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(ValueError):
+        admin.write_secret("site-snmp", "synthetic")
+    assert not list(outside.iterdir())
+
+
+def test_managed_write_ignores_predictable_temp_and_preserves_original_on_error(box, tmp_path, monkeypatch):
+    from netmon import admin
+    root = tmp_path / "secrets"
+    root.mkdir()
+    other = tmp_path / "other"
+    other.write_text("untouched")
+    (root / "site-snmp.tmp").symlink_to(other)
+    path = admin.write_secret("site-snmp", "original")
+    assert other.read_text() == "untouched"
+    assert os.stat(path).st_mode & 0o777 == 0o600
+    assert secretbox.read_file(path) == "original"
+
+    def failed_replace(*args, **kwargs):
+        raise OSError("synthetic failure")
+
+    monkeypatch.setattr(os, "replace", failed_replace)
+    with pytest.raises(OSError):
+        admin.write_secret("site-snmp", "replacement")
+    assert secretbox.read_file(path) == "original"
+    assert sorted(p.name for p in root.iterdir()) == ["site-snmp", "site-snmp.tmp"]
+
+
+def test_invalid_site_id_cannot_delete_secrets_or_change_sites(box, tmp_path, monkeypatch):
+    from fastapi import HTTPException
+    from netmon import admin
+    sid = "../other"
+    target = tmp_path / "other-snmp"
+    target.write_text("untouched")
+    (tmp_path / "secrets").mkdir()
+    monkeypatch.setattr(admin, "need", lambda *_: "synthetic")
+    monkeypatch.setattr(admin, "check_csrf", lambda *_: None)
+    monkeypatch.setattr(admin, "db_sites", lambda: [{"id": sid}, {"id": "keep"}])
+    monkeypatch.setattr(admin, "put_sites", lambda *_: pytest.fail("invalid deletion"))
+    with pytest.raises(HTTPException) as exc:
+        admin.delete_site(None, sid, "synthetic")
+    assert exc.value.status_code == 404
+    assert target.read_text() == "untouched"
+
+
+def test_managed_delete_removes_only_requested_name(box, tmp_path):
+    root = tmp_path / "secrets"
+    path = root / "site-snmp"
+    secretbox.write_file(str(path), "synthetic")
+    other = tmp_path / "other"
+    other.write_text("untouched")
+    with pytest.raises(ValueError):
+        secretbox.remove_file("../other")
+    secretbox.remove_file("site-snmp")
+    assert not path.exists()
+    secretbox.remove_file("site-snmp")  # already gone
+    path.symlink_to(other)
+    secretbox.remove_file("site-snmp")
+    assert not path.is_symlink() and other.read_text() == "untouched"

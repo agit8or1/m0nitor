@@ -847,7 +847,6 @@ from . import devices, vendors
 
 HOST_JSON = os.path.join(DATA_DIR, "host-sites.json")
 HOST_STATUS = os.path.join(DATA_DIR, "host-sites.status.json")
-SECRETS = os.path.join(DATA_DIR, "secrets")
 
 
 def _ip_or_none(v):
@@ -904,7 +903,7 @@ sync_sites()
 
 def write_secret(name, value):
     """Store a credential in data/secrets, sealed with the master key (netmon.secretbox)."""
-    return secretbox.write_file(os.path.join(SECRETS, name), value)
+    return secretbox.write_file(secretbox.managed_path(name), value)
 
 
 def site_health():
@@ -1483,16 +1482,16 @@ def delete_site(req: Request, sid: str, csrf: str = Form("")):
     u = need(req, "admin")
     check_csrf(req, csrf)
     sites = db_sites()
-    if not any(x["id"] == sid for x in sites):
+    if not re.fullmatch(SITE_ID, sid) or not any(x["id"] == sid for x in sites):
         raise HTTPException(404)
     if len(sites) == 1:
         return RedirectResponse("/netmon/settings/sites?msg=" + quote("The last firewall cannot be deleted."), 303)
+    files = (f"{sid}-block.key", f"{sid}-snmp")
+    for name in files:
+        secretbox.managed_path(name)
     put_sites([x for x in sites if x["id"] != sid], u)
-    for f in (f"{sid}-block.key", f"{sid}-snmp"):
-        try:
-            os.remove(os.path.join(SECRETS, f))
-        except OSError:
-            pass
+    for name in files:
+        secretbox.remove_file(name)
     audit(conn, u, "site_deleted", {"site": sid})
     return RedirectResponse("/netmon/settings/sites?msg=" + quote(f"Deleted {sid}. Its senders are removed from the host access lists; "
                                                                   "past alerts and data stay."), 303)

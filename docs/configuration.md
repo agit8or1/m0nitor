@@ -28,6 +28,9 @@ decrypt, and any change to it is detected.
 - **Upgrade from v1.25 or earlier:** at the first start, plaintext values are sealed in place (the log shows
   `secrets at rest: {...}` counts). Versions before v1.26 cannot read sealed values, so to roll back restore the
   pre-upgrade backup of `netmon.db` and `data/secrets/`.
+- **Managed files (v1.91 and later)** require a real directory at `data/secrets/`. Use a directory
+  or bind mount instead of a symbolic link. Startup migration skips symlink entries. Each UI write
+  creates a private temporary file and atomically replaces one credential in this directory.
 - **Operator files** in `secrets/` are mounted read-only, so seal them with a one-off container:
 
       cd /opt/netmon/app && docker compose run --rm --no-deps -v /opt/netmon/secrets:/seal netmon-app \

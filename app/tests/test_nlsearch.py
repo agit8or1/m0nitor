@@ -222,3 +222,11 @@ def test_propose_review_approve_pages(monkeypatch):
     assert web.conn.execute("SELECT detect, reviewed_by FROM saved_searches WHERE id=?", (row["id"],)).fetchone()[:] == ("approved", "admin")
     assert "detection: every 60 min" in an.get(search_views.PATH).text
     assert ad.post(f"/netmon/search/saved/{row['id']}/reject", data={"csrf": dt, "note": "done"}, follow_redirects=False).status_code == 303
+
+
+def test_address_token_bounds(cfg):
+    for ip in ("2001:db8::7", "2001:db8::/32", "2001:0db8:0000:0000:0000:0000:0000:0001", "192.0.2.0/24"):
+        spec, _ = P(cfg, "traffic to " + ip)
+        assert spec["remote"] == ip
+    spec, _ = P(cfg, "a" * 200 + ":1 then 192.0.2.9")
+    assert spec["remote"] == "192.0.2.9"
