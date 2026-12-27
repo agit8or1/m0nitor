@@ -9,7 +9,7 @@ Not commitments; items are ordered roughly by value within each category. m0nito
   <img src="dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 63%" width="880">
 </picture>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v1.96, roadmap as of 2026-12-27). 21 future-release items and 10 verification tasks are listed but not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v1.97, roadmap as of 2026-12-27). 21 future-release items and 10 verification tasks are listed but not counted.
 
 Related: [how progress is measured](roadmap-methodology.md) · [vendor compatibility matrix](vendor-compatibility.md) · [field validation](field-validation.md) · [changelog](../CHANGELOG.md) · machine-readable: [roadmap.json](roadmap.json), [dev-status.json](dev-status.json)
 
@@ -324,7 +324,7 @@ Future releases (not counted): Opt-in check of open ports on your own published 
 
 | Item | Implementation | Testing | Ready | Since | Notes |
 |---|---|---|---|---|---|
-| End-to-end pipeline benchmark: no loss up to 48,207 flows/s <sub>`perf.pipeline`</sub> | Implemented | Verified (lab) | Ready | v1.59 | Isolated bench stack, synthetic NetFlow v9; generator-bound. |
+| End-to-end pipeline benchmark: no loss up to 48,207 flows/s <sub>`perf.pipeline`</sub> | Implemented | Verified (lab) | Ready | v1.59 | Isolated bench stack, synthetic NetFlow v9; generator-bound. v1.97 adds synthetic report permission and replacement tests. |
 | Capacity planner from the server's own measurements <sub>`perf.capacity`</sub> | Implemented | Verified (production) | Ready | v1.28 |  |
 | Overview and Countries load in seconds (per-IP caches, bounded scans) <sub>`perf.overview`</sub> | Implemented | Verified (production) | Ready | v1.60 |  |
 | Interactive ClickHouse queries ahead of background work <sub>`perf.priority`</sub> | Implemented | Verified (production) | Ready | v1.60 |  |
@@ -376,7 +376,7 @@ Future releases (not counted): Import firewalls and sites from an OPNsense fleet
 | Item | Implementation | Testing | Ready | Since | Notes |
 |---|---|---|---|---|---|
 | Documented install, upgrade, rollback, backup, restore and uninstall <sub>`inst.manual`</sub> | Implemented | Verified (production) | Ready | v1.05 | The reference deployment was built with these steps. |
-| Demo stack with synthetic data <sub>`inst.demo`</sub> | Implemented | Verified (lab) | Ready |  |  |
+| Demo stack with synthetic data <sub>`inst.demo`</sub> | Implemented | Verified (lab) | Ready |  | v1.97 tests demo credential permissions, reuse and log privacy with temporary files. No new live validation. |
 | Backward-compatible schema migrations (v5 → v13 kept every row) <sub>`inst.migrations`</sub> | Implemented | Verified (production) | Ready | v1.50 |  |
 | Version, changelog, image tag and release tag kept consistent by tests <sub>`inst.versioning`</sub> | Implemented | Verified (ci) | Ready | v1.05 |  |
 | Installer script for a fresh host <sub>`inst.installer`</sub> | Not started | Not tested | Not yet |  | Carried over from the previous roadmap. |

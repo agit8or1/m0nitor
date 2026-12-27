@@ -2,7 +2,9 @@
 
 `bench/` holds the benchmark harness. It runs only when an operator starts it. It uses synthetic data only, from
 documentation (RFC 5737) and private address ranges. Results are written as JSON to `/opt/netmon/data/benchmarks/`,
-and the [capacity planner](capacity-planning.md) lists them there.
+and the [capacity planner](capacity-planning.md) lists them there. New reports are owner-only.
+When run with sudo at the default destination, the harness gives the report to the app user
+(UID 10001). A custom output directory keeps the invoking user's ownership.
 
 Only measured results are published on this page, with the hardware, versions and conditions they were measured
 under.

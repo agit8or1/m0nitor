@@ -21,6 +21,7 @@ import json
 import os
 import random
 import secrets
+import stat
 import sys
 import time
 
@@ -452,6 +453,25 @@ def generate(t0, t1, rng, live_from):
     return len(flows)
 
 
+def private_secret(name, generate):
+    """Create a private demo secret once. Upgrade older volumes without rotating credentials."""
+    path = os.path.join(SECRETS, name)
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o400)
+    except FileExistsError:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or not info.st_size:
+                raise OSError("Invalid demo secret file")
+            os.fchmod(fd, 0o400)
+        finally:
+            os.close(fd)
+    else:
+        with os.fdopen(fd, "w") as fh:
+            fh.write(generate())
+
+
 def write_files():
     os.makedirs(DATA, exist_ok=True)
     with open(os.path.join(DATA, "geoip.csv"), "w") as fh:
@@ -459,16 +479,8 @@ def write_files():
         for b in BLOCKS:
             fh.write(f"{b['net']},{b['cc']}\n")
     os.makedirs(SECRETS, exist_ok=True)
-    pw_file = os.path.join(SECRETS, "admin_password")
-    if not os.path.exists(pw_file):
-        with open(pw_file, "w") as fh:
-            fh.write(secrets.token_urlsafe(18))
-        os.chmod(pw_file, 0o640)
-    key_file = os.path.join(SECRETS, "master.key")   # secrets at rest (netmon.secretbox); demo-only key, own volume
-    if not os.path.exists(key_file):
-        fd = os.open(key_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400)
-        with os.fdopen(fd, "w") as fh:
-            fh.write(base64.b64encode(os.urandom(32)).decode())
+    private_secret("admin_password", lambda: secrets.token_urlsafe(18))
+    private_secret("master.key", lambda: base64.b64encode(os.urandom(32)).decode())
 
 
 def seed_db():
@@ -506,8 +518,8 @@ def main():
             for d in (DATA, SECRETS, os.path.dirname(os.environ.get("NETMON_DB", "/data/netmon.db"))):
                 for root, dirs, files in os.walk(d):
                     for x in [root] + [os.path.join(root, f) for f in files]:
-                        os.chown(x, 10001, 10001)
-        print(f"admin password: {open(os.path.join(SECRETS, 'admin_password')).read()}  (user admin)", flush=True)
+                        os.chown(x, 10001, 10001, follow_symlinks=False)
+        print("Demo ready. See docs/demo.md for local admin sign-in.", flush=True)
     elif cmd == "feed":
         rng = random.Random()
         last = int(time.time()) - 60

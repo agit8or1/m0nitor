@@ -3,7 +3,11 @@
 A self-contained instance with **synthetic data only** — no firewall, no OpenAI, no notification services.
 
     docker compose -f demo/docker-compose.yml up -d --build
-    docker compose -f demo/docker-compose.yml logs seed | grep "admin password"
+    docker compose -f demo/docker-compose.yml exec -T app cat /run/demo/admin_password
+
+Run the second command only in a private terminal after the app starts. The seed job no longer
+prints the password to logs. Restarting the seed job restricts existing secret files to their owner
+without changing their contents. Earlier logs may still contain the original demo password.
 
 What it runs: its own ClickHouse and SQLite (separate volumes, project name `m0nitor-demo`), a one-shot `seed`
 that creates the schema and four days of history, a `feeder` that appends one minute of traffic every minute, and
