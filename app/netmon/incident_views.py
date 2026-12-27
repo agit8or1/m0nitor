@@ -99,8 +99,8 @@ def incidents_page(req: Request, status: str = "active", mine: int = 0, msg: str
     seg = "".join(f"<a class='{'on' if k == status else ''}' href='/netmon/incidents?status={k}{'&mine=1' if mine else ''}'>{e(v)}</a>"
                   for k, v in (("active", "Open & investigating"), ("open", "Open"), ("investigating", "Investigating"),
                                ("resolved", "Resolved"), ("all", "All")))
-    mine_link = (f"<a href='/netmon/incidents?status={status}'>Everyone's</a>" if mine else
-                 f"<a href='/netmon/incidents?status={status}&mine=1'>Assigned to me</a>")
+    mine_link = (f"<a href='/netmon/incidents?status={e(status)}'>Everyone's</a>" if mine else
+                 f"<a href='/netmon/incidents?status={e(status)}&amp;mine=1'>Assigned to me</a>")
     can = ROLES[r] >= ROLES["analyst"]
     back = f"/netmon/incidents?status={status}" + ("&mine=1" if mine else "")
     cards = ""
@@ -181,6 +181,7 @@ def _config_changes(site, t0, t1):
 def incident_page(req: Request, iid: int, msg: str = ""):
     u, r = user_of(req)
     i = _visible(iid)
+    iid = int(i["id"])  # Build links and actions from the authorized record.
     s = cfg.site(i["site"]) or {}
     fs = inc.members(conn, iid)   # only findings of firewalls this user may see
     can = ROLES[r] >= ROLES["analyst"]

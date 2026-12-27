@@ -144,6 +144,9 @@ def test_pages_roles_escaping_and_export_audit():
     assert v.get(f"/netmon/incidents/{iid}/export.json").status_code == 403
     assert v.post(f"/netmon/incidents/{iid}/update", data={"note": "x", "csrf": web.csrf_token(sid(v))}).status_code == 403
     an = client("analyst1", ANALYSTPW)
+    detail = an.get(f"/netmon/incidents/00{iid}").text
+    for action in ("update", "add", "merge"):
+        assert f'action="/netmon/incidents/{iid}/{action}"' in detail
     tok = web.csrf_token(sid(an))
     assert an.post(f"/netmon/incidents/{iid}/update", data={"status": "investigating", "assignee": "analyst1", "note": EVIL, "csrf": tok},
                    follow_redirects=False).status_code == 303

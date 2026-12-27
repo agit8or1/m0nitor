@@ -1671,6 +1671,7 @@
   },
   {
    "id": "sec.web",
+   "note": "v1.94 adds synthetic regression tests for report intervals, incident links and search previews. Prior validation does not cover these changes.",
    "category": "security",
    "title": "CSRF protection, escaping and TLS front end",
    "release": "current",

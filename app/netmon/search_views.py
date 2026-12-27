@@ -271,7 +271,7 @@ async def search_ai_preview(req: Request):
 Model: <b>{e(pv['model'])}</b>. AI requests today: {pv['used_today']} of {pv['limit']}. The answer is only a set of filters, which
 netmon checks and shows to you; it never becomes a database query by itself.</p>
 """ + (f"""<form method=post action="/netmon/search/ai/run" class="row">{csrf_field(req)}<input type=hidden name=q value="{e(q)}">
-<input type=hidden name=digest value="{e(pv['digest'])}"><button>Send</button> <a href="{PATH}?q={quote(q)}">Cancel</a></form>""" if left > 0 else
+<input type=hidden name=digest value="{e(pv['digest'])}"><button>Send</button> <a href="{PATH}?q={e(quote(q))}">Cancel</a></form>""" if left > 0 else
            "<p class='warnline'>The daily AI request limit is reached. Use the filters instead.</p>") + "</section>")
     return page(req, "Search · AI preview", body, "/netmon/investigations", scoped=False)
 
