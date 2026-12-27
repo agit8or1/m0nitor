@@ -9,7 +9,7 @@ Not commitments; items are ordered roughly by value within each category. m0nito
   <img src="dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 63%" width="880">
 </picture>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v1.99, roadmap as of 2026-12-27). 21 future-release items and 10 verification tasks are listed but not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v2.00, roadmap as of 2026-12-27). 21 future-release items and 10 verification tasks are listed but not counted.
 
 Related: [how progress is measured](roadmap-methodology.md) · [vendor compatibility matrix](vendor-compatibility.md) · [field validation](field-validation.md) · [changelog](../CHANGELOG.md) · machine-readable: [roadmap.json](roadmap.json), [dev-status.json](dev-status.json)
 
@@ -85,7 +85,7 @@ A feature is not incomplete because it is untested: that shows in the second and
 | IPFIX on 2055 and 4739 <sub>`col.ipfix`</sub> | Implemented | Automated tests | Not yet | v1.05 | Synthetic decoder tests only; no IPFIX exporter has been checked. Tests: `test_flowdiag.py`. |
 | sFlow v5 on 6343 <sub>`col.sflow`</sub> | Implemented | Automated tests | Not yet | v1.05 | Synthetic decoder tests only; no sFlow agent has been checked. Tests: `test_flowdiag.py`. |
 | Export check: templates, sequence gaps, duplicates, clock drift and sampling (flowdiag --record) <sub>`col.flowdiag`</sub> | Implemented | Automated tests | Not yet | v1.59 | Tested on synthetic packets; the recorded export check has not been published for a real exporter. Tests: `test_flowdiag.py`. |
-| Collector ports open only to registered device addresses <sub>`col.host-acl`</sub> | Implemented | Verified (production) | Ready |  | Host firewall rendered from the configured sites (netmon-apply-sites). v1.99 tests owner-only status writes in scripts/test_output_permissions.py with synthetic files only. |
+| Collector ports open only to registered device addresses <sub>`col.host-acl`</sub> | Implemented | Verified (production) | Ready |  | Host firewall rendered from the configured sites (netmon-apply-sites). v1.99 tests owner-only status writes in scripts/test_output_permissions.py with synthetic files only. v2.00 adds synthetic tests for configuration permissions and Caddy rollback. No live validation. |
 | Several firewalls and sites in one installation <sub>`col.multi-site`</sub> | Implemented | Automated tests | Not yet | v1.41 | Tests and the demo use several sites; the reference deployment has one firewall. Tests: `test_sites.py`, `test_access.py`. |
 | Several LAN interfaces per firewall (physical, VLAN, bridge) <sub>`col.multi-lan`</sub> | Implemented | Automated tests | Not yet | v1.68 | Requested in issue #18. The reference deployment has one LAN interface; multi-LAN is tested with synthetic data and the query shape was checked against ClickHouse. Tests: `test_lan_interfaces.py`. |
 
