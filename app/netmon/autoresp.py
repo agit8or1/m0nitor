@@ -25,6 +25,21 @@ def back(msg, frag=""):
     return RedirectResponse(f"{BASE}?msg={quote(msg)}{frag}", 303)
 
 
+def _rule_status(req, site, admin, p, live, unreadable):
+    r = live.get(p["key"])
+    if not p["exists"]:
+        state, ctl = "<span class='sev s-muted'>○ to create</span>", ""
+    elif p["key"] in unreadable:
+        state, ctl = "<span class='sev s-serious'>status unavailable</span>", ""
+    elif r is None:
+        state, ctl = "<span class='sev s-serious'>✕ missing or renamed on the firewall</span>", ""
+    else:
+        state = "<span class='sev s-good'>● enabled</span>" if r["enabled"] else "<span class='sev s-muted'>○ disabled</span>"
+        ctl = (f"<form method=post action='{BASE}/rule/{e(site['id'])}/{e(p['key'])}' class='inline'>{csrf_field(req)}"
+               f"<input type=hidden name=enabled value='{0 if r['enabled'] else 1}'><button>{'Disable' if r['enabled'] else 'Enable'}</button></form>") if admin else ""
+    return state, ctl
+
+
 def fw_card(req, site, admin):
     fw = blk.enforcer(site)
     st = respond.fw_state(conn, site["id"])
@@ -36,12 +51,12 @@ def fw_card(req, site, admin):
         return f"<section class='card'>{head}<p class='warnline'>No API key for this firewall (Settings → Firewalls &amp; sites).</p></section>"
     plan = fw.plan(st)
     live = {}
-    err = ""
+    unreadable = set()
     for key, uuid in (st.get("rules") or {}).items():
         try:
             live[key] = fw.rule(uuid)
-        except Exception as ex:
-            err = str(ex)[:200]
+        except Exception:
+            unreadable.add(key)
     rows = ""
     for p in plan:
         if p["kind"] != "rule":
@@ -49,19 +64,11 @@ def fw_card(req, site, admin):
             rows += (f"<tr><td>{e(p['kind'])}</td><td><code>{e(p['name'])}</code></td><td class='small'>{e(p.get('detail', ''))}</td>"
                      f"<td>{badge}</td><td></td></tr>")
             continue
-        r = live.get(p["key"])
-        if not p["exists"]:
-            state, ctl = "<span class='sev s-muted'>○ to create</span>", ""
-        elif r is None:
-            state, ctl = "<span class='sev s-serious'>✕ missing or renamed on the firewall</span>", ""
-        else:
-            state = "<span class='sev s-good'>● enabled</span>" if r["enabled"] else "<span class='sev s-muted'>○ disabled</span>"
-            ctl = (f"<form method=post action='{BASE}/rule/{e(site['id'])}/{e(p['key'])}' class='inline'>{csrf_field(req)}"
-                   f"<input type=hidden name=enabled value='{0 if r['enabled'] else 1}'><button>{'Disable' if r['enabled'] else 'Enable'}</button></form>") if admin else ""
+        state, ctl = _rule_status(req, site, admin, p, live, unreadable)
         rows += (f"<tr><td>rule</td><td>{e(p['name'])}</td><td class='small'>{e(p['detail'])}</td><td>{state}</td><td>{ctl}</td></tr>")
     missing = [p for p in plan if not p["exists"] or (p["kind"] == "rule" and live.get(p["key"]) is None)]
     setup = ""
-    if missing and admin:
+    if missing and admin and not unreadable:
         setup = f"""<form method=post action="{BASE}/setup/{e(site['id'])}" class="stackform wide">{csrf_field(req)}
 <p>This creates only the objects marked <i>to create</i> (and re-creates netmon rules that were deleted). It edits nothing else: your rules,
 aliases and their order stay as they are. Floating quick rules are evaluated before every interface rule, so the four netmon rules
@@ -70,7 +77,7 @@ take effect ahead of your WAN rules; their aliases start empty and can hold exte
 <div class="row"><button class="primary">Create on {e(site['name'])}</button></div></form>"""
     when = f"Set up {fmt_ts(st['setup_at'])} by {st.get('setup_by')}" if st.get("setup_at") else "Not set up yet"
     return f"""<section class="card" id="fw-{e(site['id'])}">{head}
-{f"<div class='banner bad'>Could not read rules: {e(err)}</div>" if err else ''}
+{"<div class='banner bad'>Could not read all firewall rules. Check connectivity and API permissions before retrying setup.</div>" if unreadable else ''}
 <div class="wrap"><table class="tbl"><thead><tr><th>Kind</th><th>Name</th><th>Definition</th><th>State</th><th></th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="note">{e(when)}. netmon changes a rule only if its UUID is recorded here and its description still starts with “{blk.OWN_PREFIX}”.
 Disabling “manual blocks” rules stops enforcing approved manual blocks; disabling “auto-response” rules stops enforcing automatic ones
@@ -96,7 +103,9 @@ def response_page(req: Request, msg: str = ""):
     dec = " · ".join(f"{v} {k.replace('_', ' ')}" for k, v in (last.get("decisions") or {}).items())
     status = (f"Last run {fmt_ts(last['ts'])}: {last.get('candidates', 0)} candidate(s){' · ' + dec if dec else ''}"
               f"{' · ' + str(last['expired']) + ' expired' if last.get('expired') else ''}" if last.get("ts") else "Not run yet (starts 90 s after the app).")
-    errs = "".join(f"<li>{e(x)}</li>" for x in last.get("errors") or [])
+    # Old state can contain raw upstream messages. Never render them in the browser.
+    errors = last.get("errors") or []
+    errs = f"<li>{len(errors)} evaluation error(s). Check firewall access and data sources.</li>" if errors else ""
     warn = ""
     if s["mode"] == "on" and not all(ok for ok, _ in ready.values()):
         warn = "<div class='banner warn'>Mode is On, but " + "; ".join(f"{e(cfg.site(k)['name'])}: {e(w)}" for k, (ok, w) in ready.items() if not ok) + ".</div>"
@@ -206,9 +215,9 @@ async def response_setup(req: Request, sid: str):
     except Exception as ex:
         if getattr(ex, "state", None):
             put_setting(conn, f"response:fw:{sid}", {**ex.state, "setup_at": time.time(), "setup_by": u}, u)
-        audit(conn, u, "response_setup_failed", {"site": sid, "error": str(ex)[:300], "done": getattr(ex, "done", [])})
-        made = "; ".join(getattr(ex, "done", []) or [])
-        return back(f"Setup stopped: {str(ex)[:300]}" + (f" (already created and recorded: {made})" if made else ""), f"#fw-{sid}")
+        audit(conn, u, "response_setup_failed", {"site": sid, "error": "firewall setup failed", "done": getattr(ex, "done", [])})
+        made = len(getattr(ex, "done", []) or [])
+        return back(f"Setup stopped. {made} object(s) recorded. Check firewall access before retrying.", f"#fw-{sid}")
     new.update(setup_at=time.time(), setup_by=u)
     put_setting(conn, f"response:fw:{sid}", new, u)
     audit(conn, u, "response_setup", {"site": sid, "done": done, "objects": new})
@@ -226,8 +235,8 @@ async def response_rule(req: Request, sid: str, key: str):
     on = form.get("enabled") == "1"
     try:
         res = blk.enforcer(site).toggle(respond.fw_state(conn, sid), key, on)
-    except Exception as ex:
-        return back(f"Not changed: {str(ex)[:300]}", f"#fw-{sid}")
+    except Exception:
+        return back("Rule change not confirmed. Verify the current state and firewall permissions.", f"#fw-{sid}")
     audit(conn, u, "response_rule_toggled", {"site": sid, "rule": key, "enabled": on})
     return back(f"Rule {key} {res.lower()} and applied on {site['name']}.", f"#fw-{sid}")
 

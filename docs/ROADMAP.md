@@ -9,7 +9,7 @@ Not commitments; items are ordered roughly by value within each category. m0nito
   <img src="dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 63%" width="880">
 </picture>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v1.97, roadmap as of 2026-12-27). 21 future-release items and 10 verification tasks are listed but not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v1.98, roadmap as of 2026-12-27). 21 future-release items and 10 verification tasks are listed but not counted.
 
 Related: [how progress is measured](roadmap-methodology.md) · [vendor compatibility matrix](vendor-compatibility.md) · [field validation](field-validation.md) · [changelog](../CHANGELOG.md) · machine-readable: [roadmap.json](roadmap.json), [dev-status.json](dev-status.json)
 
@@ -289,7 +289,7 @@ Future releases (not counted): Learned baselines for the other rules (they use t
 | Maintenance windows mute notifications <sub>`al.maintenance`</sub> | Implemented | Automated tests | Not yet | v1.05 | Tests: `test_web.py`. |
 | Approval-gated blocking through m0nitor's own alias <sub>`al.block`</sub> | Implemented | Verified (production) | Ready | v1.05 |  |
 | Auto-response in dry-run mode <sub>`al.autoresp-dry`</sub> | Implemented | Verified (production) | Ready | v1.05 | Decisions are logged on the reference deployment. |
-| Auto-response enforcing blocks <sub>`al.autoresp-live`</sub> | Implemented | Automated tests | Not yet | v1.05 | Off on the reference deployment. Tests: `test_respond.py`. |
+| Auto-response enforcing blocks <sub>`al.autoresp-live`</sub> | Implemented | Automated tests | Not yet | v1.05 | Off on the reference deployment. v1.98 adds synthetic tests for failed rule reads, setup recovery and exception privacy. Tests: `test_respond.py`, `test_rendering.py`. |
 | Health notifications (off by default) <sub>`al.health`</sub> | Implemented | Automated tests | Not yet |  | health.py raises one alert per failing source check and sends recovery notices when health notifications are enabled (off by default). Tests: `test_health_dns.py`. |
 
 ## Wallboards and reporting

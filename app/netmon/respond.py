@@ -78,7 +78,7 @@ def ensure_objects(conn, site, user="auto-response"):
     except blk.BlockError as ex:
         if getattr(ex, "state", None):
             put_setting(conn, f"response:fw:{site['id']}", {**st, **ex.state}, user)
-        audit(conn, user, "response_setup_failed", {"site": site["id"], "error": str(ex)[:300], "done": getattr(ex, "done", [])})
+        audit(conn, user, "response_setup_failed", {"site": site["id"], "error": "firewall setup failed", "done": getattr(ex, "done", [])})
         raise
     if done or not st.get("setup_at"):
         new.update(setup_at=time.time(), setup_by=user)
@@ -244,8 +244,8 @@ class Responder:
             try:
                 ensure_objects(self.conn, site)
                 ok, why = ready(self.conn, site)
-            except Exception as ex:
-                why = f"could not create netmon firewall objects: {str(ex)[:150]}"
+            except Exception:
+                why = "could not create netmon firewall objects"
         if not ok:
             self.log(site, c, "skipped", f"not enforced: {why}", now=now)
             return "skipped"
@@ -256,17 +256,17 @@ class Responder:
         addr, alias = c["address"], fw.auto_alias
         try:
             ok, res = fw.add(addr, alias)
-        except Exception as ex:
-            ok, res = False, {"error": str(ex)}
+        except Exception:
+            ok, res = False, {}
         if not ok:
-            self.log(site, c, "error", f"firewall did not confirm: {str(res)[:200]}", now=now)
+            self.log(site, c, "error", "firewall did not confirm the block", now=now)
             return "error"
         killed = 0
         if s["kill_states"] and isinstance(fw, blk.OPNsense):
             try:
                 killed = fw.kill_states(addr)
-            except Exception as ex:
-                res = {**res, "kill_states_error": str(ex)[:200]}
+            except Exception:
+                res = {**res, "kill_states_error": "state removal not confirmed"}
         exp = now + float(s["ttl_hours"]) * 3600
         cur = self.conn.execute(
             "INSERT INTO blocks(address,alias,reason,requested_by,requested_at,status,approved_by,applied_at,result,impact,site,auto,trigger,expires_at) "
@@ -302,8 +302,8 @@ class Responder:
             try:
                 site = blk.site_of_block(self.cfg, b)
                 res = blk.enforcer(site).delete(b["address"], b["alias"])
-            except Exception as ex:
-                audit(self.conn, "auto-response", "block_expiry_failed", {"id": b["id"], "error": str(ex)[:200]})
+            except Exception:
+                audit(self.conn, "auto-response", "block_expiry_failed", {"id": b["id"], "error": "removal not confirmed"})
                 continue
             self.conn.execute("UPDATE blocks SET status='expired', removed_by='auto-response (expired)', removed_at=?, result=? WHERE id=?",
                               (now, json.dumps(res, default=str)[:4000], b["id"]))
@@ -326,8 +326,8 @@ class Responder:
                     made = ensure_objects(self.conn, site)
                     if made:
                         summary.setdefault("repaired", []).extend(f"{site['id']}: {x}" for x in made)
-                except Exception as ex:
-                    summary["errors"].append(f"{site['id']}/setup: {str(ex)[:200]}")
+                except Exception:
+                    summary["errors"].append(f"{site['id']}/setup: check firewall access")
         for site in self.cfg.sites:
             for key, fn in (("bruteforce", self.t_bruteforce), ("ids", self.t_ids), ("flood", self.t_flood)):
                 t = s["triggers"][key]
@@ -335,15 +335,15 @@ class Responder:
                     continue
                 try:
                     cands = fn(site, t, now)
-                except Exception as ex:
-                    summary["errors"].append(f"{site['id']}/{key}: {str(ex)[:200]}")
+                except Exception:
+                    summary["errors"].append(f"{site['id']}/{key}: trigger evaluation failed")
                     continue
                 summary["candidates"] += len(cands)
                 for c in cands:
                     try:
                         d = self.decide(site, c, s, now, dry=force_dry)
-                    except Exception as ex:
-                        summary["errors"].append(f"{c['address']}: {str(ex)[:200]}")
+                    except Exception:
+                        summary["errors"].append(f"{site['id']}/{key}: could not evaluate candidate")
                         d = "error"
                     summary["decisions"][d] = summary["decisions"].get(d, 0) + 1
         return summary

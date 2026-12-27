@@ -134,3 +134,85 @@ def test_block_actions_use_selected_id_and_hide_site_errors():
             web.conn.commit()
     finally:
         access.reset(token)
+
+
+def test_auto_response_distinguishes_unreadable_from_missing(monkeypatch):
+    from netmon import autoresp as view
+
+    class Firewall:
+        enabled, vendor = True, "OPNsense"
+
+        def plan(self, state):
+            return [dict(kind="rule", key="auto_in", name="fixture", detail="automatic", exists=True)]
+
+        def rule(self, uuid):
+            raise RuntimeError("private upstream detail")
+
+    fw = Firewall()
+    monkeypatch.setattr(view.blk, "OPNsense", Firewall)
+    monkeypatch.setattr(view.blk, "enforcer", lambda site: fw)
+    monkeypatch.setattr(view.respond, "fw_state", lambda *args: {"rules": {"auto_in": "fixture-id"}})
+    monkeypatch.setattr(view, "csrf_field", lambda req: "fixture-csrf")
+    site = {"id": "fixture", "name": "Synthetic"}
+    for admin in (False, True):
+        card = view.fw_card(None, site, admin)
+        assert "private upstream detail" not in card and "Could not read" in card
+        assert "missing or renamed" not in card and "/setup/" not in card
+    monkeypatch.setattr(fw, "rule", lambda uuid: None)
+    card = view.fw_card(None, site, True)
+    assert "missing or renamed" in card and "/setup/fixture" in card and "fixture-csrf" in card
+    monkeypatch.setattr(fw, "rule", lambda uuid: {"enabled": True})
+    assert "/rule/fixture/auto_in" in view.fw_card(None, site, True)
+    assert "/rule/" not in view.fw_card(None, site, False)
+
+
+def test_auto_response_errors_keep_progress_private(monkeypatch):
+    import asyncio
+    from netmon import autoresp as view
+
+    class Firewall:
+        def setup(self, state):
+            error = view.blk.BlockError("private upstream detail")
+            error.state, error.done = {"category": "stored-id"}, ["created category"]
+            raise error
+
+        def toggle(self, state, key, on):
+            raise RuntimeError("private upstream detail")
+
+    async def form():
+        return {"csrf": "fixture", "confirm": "1", "enabled": "1"}
+
+    site = {"id": "fixture", "name": "Synthetic"}
+    saved, events, checks = [], [], []
+    monkeypatch.setattr(view, "cfg", SimpleNamespace(site=lambda sid: site))
+    monkeypatch.setattr(view, "need_all_sites", lambda req, role, where: "admin")
+    monkeypatch.setattr(view, "check_csrf", lambda req, token: checks.append(token))
+    monkeypatch.setattr(view, "put_setting", lambda db, key, data, user: saved.append(data))
+    monkeypatch.setattr(view, "audit", lambda db, user, event, data: events.append((event, data)))
+    monkeypatch.setattr(view.blk, "OPNsense", Firewall)
+    monkeypatch.setattr(view.blk, "enforcer", lambda s: Firewall())
+    monkeypatch.setattr(view.respond, "fw_state", lambda *args: {})
+    req = SimpleNamespace(form=form)
+    setup = asyncio.run(view.response_setup(req, "fixture"))
+    toggle = asyncio.run(view.response_rule(req, "fixture", "auto_in"))
+    assert checks == ["fixture", "fixture"] and saved[0]["category"] == "stored-id"
+    assert events[0][0] == "response_setup_failed" and events[0][1]["done"] == ["created category"]
+    assert "private upstream detail" not in str(events)
+    for response in (setup, toggle):
+        assert response.status_code == 303 and "private" not in response.headers["location"]
+        assert response.headers["location"].endswith("#fw-fixture")
+
+
+def test_response_summary_omits_trigger_exceptions(monkeypatch):
+    from netmon import respond
+
+    def unavailable(*args):
+        raise RuntimeError("private query detail")
+
+    responder = respond.Responder(SimpleNamespace(sites=[{"id": "fixture"}]), web.conn, None)
+    monkeypatch.setattr(respond, "settings", lambda conn: respond.DEFAULTS)
+    for name in ("t_bruteforce", "t_ids", "t_flood"):
+        monkeypatch.setattr(responder, name, unavailable)
+    result = responder.run_once(force_dry=True)
+    assert result["errors"] and "fixture/" in str(result["errors"])
+    assert "private query detail" not in str(result) and result["candidates"] == 0
