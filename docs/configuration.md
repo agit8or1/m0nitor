@@ -33,7 +33,8 @@ decrypt, and any change to it is detected.
   creates a private temporary file and atomically replaces one credential in this directory.
   From v1.92, UI writes allow only the provider key (openai_api_key) or a valid site or device ID
   followed by -block.key, -snmp or -snmpv3.json. Site deletion removes only -block.key and -snmp.
-  Explicit operator filenames remain supported by the sealing command.
+  The sealing command accepts explicit operator paths. A managed write replaces a symbolic
+  link at the destination without writing through it.
 - **Operator files** in `secrets/` are mounted read-only, so seal them with a one-off container:
 
       cd /opt/netmon/app && docker compose run --rm --no-deps -v /opt/netmon/secrets:/seal netmon-app \

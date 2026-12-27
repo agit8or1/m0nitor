@@ -208,10 +208,19 @@ def managed_path(name: str) -> str:
 
 def _replace_sealed(directory: str, name: str, value: str):
     """Keep creation, atomic replacement and failure cleanup on the same open directory."""
-    # Both the UI and operator CLI must supply a single relative component to dir_fd.
-    if not name or name in (".", "..") or "/" in name or "\x00" in name:
+    # Validate the final destination here, including direct callers. Resolve the
+    # directory lexically, never the last entry: rename must replace a symlink
+    # itself and must not write to the file it points to.
+    if not directory:
+        raise ValueError("Expected a credential directory")
+    parent = os.path.abspath(directory)
+    destination = os.path.abspath(os.path.join(parent, name))
+    if not destination.startswith(os.path.join(parent, "")):
+        raise ValueError("Credential outside directory")
+    leaf = os.path.basename(destination)
+    if not leaf or leaf != name or "\x00" in leaf:
         raise ValueError("Expected one filename")
-    text = seal(value.strip(), file_purpose(name)) + "\n"
+    text = seal(value.strip(), file_purpose(leaf)) + "\n"
     root = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         tmp = secrets.token_hex(16) + ".tmp"
@@ -219,7 +228,7 @@ def _replace_sealed(directory: str, name: str, value: str):
         try:
             with os.fdopen(fd, "w") as f:
                 f.write(text)
-            os.replace(tmp, name, src_dir_fd=root, dst_dir_fd=root)
+            os.replace(tmp, leaf, src_dir_fd=root, dst_dir_fd=root)
         except BaseException:
             os.unlink(tmp, dir_fd=root)
             raise

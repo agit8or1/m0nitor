@@ -3,6 +3,13 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.93 — 2026-12-27
+
+### Security
+- Validate the normalized credential destination against its parent before atomic replacement.
+  Require an explicit directory and a single filename. Test replacement of a symbolic link
+  without modifying its target, sibling paths and names containing directory components.
+
 ## v1.92 — 2026-12-26
 
 ### Security

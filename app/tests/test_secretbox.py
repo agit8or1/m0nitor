@@ -264,3 +264,24 @@ def test_replacement_rejects_non_leaf_before_opening_directory(box, tmp_path):
     assert not list(root.iterdir())
     assert secretbox.seal_file(str(outside)) == "plaintext"
     assert secretbox.read_file(str(outside)) == "preserve"
+
+
+def test_replace_uses_exact_leaf_and_never_follows_destination(box, tmp_path):
+    root = tmp_path / "secrets"
+    root.mkdir()
+    outside = tmp_path / "secrets-extra"
+    outside.mkdir()
+    target = outside / "site-snmp"
+    target.write_text("preserve")
+    with pytest.raises(ValueError):
+        secretbox._replace_sealed("", "site-snmp", "synthetic")
+    for name in ("../secrets-extra/site-snmp", "child/../site-snmp", "site\x00-snmp"):
+        with pytest.raises(ValueError):
+            secretbox._replace_sealed(str(root), name, "synthetic")
+    assert not list(root.iterdir())
+    destination = root / "site-snmp"
+    destination.symlink_to(target)
+    secretbox.write_file(str(destination), "synthetic")
+    assert not destination.is_symlink()
+    assert secretbox.read_file(destination) == "synthetic"
+    assert target.read_text() == "preserve"
