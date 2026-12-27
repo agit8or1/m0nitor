@@ -220,3 +220,15 @@ def test_exception_subject_prefix_wildcard():
     assert not exception_matches(x, "ids_alert", "10.40.0.74", "2029022|192.0.2.163", 1.0)
     assert not exception_matches(x, "ids_alert", "203.0.113.179", "2000328|192.0.2.163", 1.0)
     assert not exception_matches({**x, "expires_at": 0.5}, "ids_alert", "10.40.0.74", "2000328|1.2.3.4", 1.0)
+
+
+def test_failed_add_keeps_remote_details_out_of_decisions(r, cfg, conn, monkeypatch):
+    def unavailable(*args):
+        raise RuntimeError("private upstream detail")
+
+    for add in (unavailable, lambda *args: (False, {"error": "private upstream detail"})):
+        monkeypatch.setattr(r.fw, "add", add)
+        assert r.block(cfg.sites[0], cand(), respond.settings(conn), 1000.0) == "error"
+    rows = list(conn.execute("SELECT decision, reason FROM response_log"))
+    assert len(rows) == 2 and all(status == "error" and "private" not in why for status, why in rows)
+    assert conn.execute("SELECT count(*) FROM blocks").fetchone()[0] == 0

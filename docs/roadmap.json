@@ -1382,11 +1382,12 @@
    "implementation": "complete",
    "testing": "automated",
    "tests": [
-    "app/tests/test_respond.py"
+    "app/tests/test_respond.py",
+    "app/tests/test_rendering.py"
    ],
    "readiness": "not_ready",
    "since": "v1.05",
-   "note": "Off on the reference deployment."
+   "note": "Off on the reference deployment. v1.98 adds synthetic tests for failed rule reads, setup recovery and exception privacy."
   },
   {
    "id": "al.health",

@@ -3,6 +3,14 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v1.98 — 2026-12-27
+
+### Security
+- Auto-response no longer returns firewall or query exception details in rule cards, setup and
+  toggle redirects, or new evaluation errors. Partial setup progress is still recorded.
+- Rules that could not be read show an unavailable status. The setup form stays hidden until
+  the status can be checked, so a failed lookup is not presented as a deleted rule.
+
 ## v1.97 — 2026-12-27
 
 ### Security
