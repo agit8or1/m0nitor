@@ -557,3 +557,39 @@ def test_login_page_does_not_name_the_firewall():
     r = client().get("/login")
     assert r.status_code == 200 and "Sign in" in r.text
     assert "Network monitoring for" not in r.text and web.e(web.cfg["exporter"]) not in r.text
+
+
+def test_return_route_boundaries():
+    for invalid in ("/docs-other", "/visualize2", "/api/v0/consolex", "/netmon/../login",
+                    "/netmon/%2E./settings", "/netmon/%252e%252e/login", "/netmon/a%2f..%2fb",
+                    "/netmon/%5cother", "/docs/%250dheader", "/docs/%FF", "/docs/%252525252e", "/netmon/a\nb", "/netmon/\x7f"):
+        assert web.safe_next(invalid) == "/", invalid
+    for valid in ("/docs", "/docs/api", "/visualize?range=1h", "/api/v0/console/flows",
+                  "/netmon/servers/fe80::1", "/netmon/search?q=..%2Flogs#filters",
+                  "/netmon/security?status=open&site=a", "/netmon/items/caf%C3%A9"):
+        assert web.safe_next(valid) == valid
+
+
+def test_login_return_destinations():
+    for nxt, expected in [("/docs-copy", "/"), ("/netmon/%2e%2e/login", "/"),
+                          ("/netmon/security?status=open#items", "/netmon/security?status=open#items")]:
+        response = client().post("/login", data={"username": "admin", "password": ADMINPW, "next": nxt},
+                                 follow_redirects=False)
+        assert response.status_code == 303 and response.headers["location"] == expected
+
+
+def test_mfa_revalidates_stored_destination():
+    from unittest.mock import patch
+    with (patch.object(web, "audit"), patch.object(web.auth, "pending_mfa", return_value={"username": "tester"}),
+          patch.object(web.auth, "throttled", return_value=False), patch.object(web.auth, "complete_mfa") as complete):
+        for target, expected in [("//outside.invalid", "/"), ("/netmon/security", "/netmon/security")]:
+            complete.return_value = "ok", {"method": "totp", "next": target, "token": "synthetic-token"}
+            response = client().post("/login/2fa", data={"code": "000000"}, follow_redirects=False)
+            assert response.status_code == 303 and response.headers["location"] == expected
+            assert response.cookies.get(auth.SESSION_COOKIE) == "synthetic-token"
+
+
+def test_triage_handles_malformed_referer():
+    from types import SimpleNamespace
+    req = SimpleNamespace(headers={"referer": "https://[invalid/netmon/security", "host": "testserver"})
+    assert web.list_return(req) == "/netmon/security"

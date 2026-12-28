@@ -26,6 +26,7 @@ from .core import (CH_PRIORITY, DATA_DIR, EXPECTED_KEY, INTERACTIVE, ClickHouse,
                    load_config, put_setting, safe_set_state, set_state, supervise)
 from .dash import Dash
 from .detect import Detector, fmt_ts, human_bytes
+from .navigation import safe_next
 from .notify import Notifier
 from .counters import Poller, init as counters_init
 
@@ -362,16 +363,6 @@ LOGIN_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 
 # post-login destinations: this app and the Akvorado console. Anything else (stale bookmarks, scanners probing
 # /wp-admin etc.) lands on the overview instead of Akvorado's "Not found!".
-NEXT_PREFIXES = ("/netmon/", "/visualize", "/docs", "/api/v0/console")  # plus "/" (overview)
-
-
-def safe_next(n: str) -> str:
-    ok = n.startswith("/") and not n.startswith("//") and "\\" not in n
-    if n in ("/netmon", "/netmon/"):
-        return "/"
-    return n if ok and (n == "/" or n.startswith(NEXT_PREFIXES)) else "/"
-
-
 @app.get("/login", response_class=HTMLResponse)
 def login_page(next: str = "/", error: str = ""):
     msg = {"bad": "Invalid username or password.", "slow": "Too many attempts. Try again in 15 minutes."}.get(error, "")
@@ -384,7 +375,7 @@ def _issue_session(req, username, nxt, method, token=None):
     """Set the session cookie; creates the session unless the caller already did (second-factor step)."""
     token = token or auth.create_session(conn, username, client_ip(req), req.headers.get("user-agent", ""))
     audit(conn, username, "login", {"ip": client_ip(req), "method": method})
-    r = RedirectResponse(nxt, 303)
+    r = RedirectResponse(safe_next(nxt), 303)
     r.set_cookie(auth.SESSION_COOKIE, token, max_age=auth.SESSION_TTL, httponly=True, secure=True, samesite="lax", path="/")
     r.delete_cookie("netmon_mfa", path="/login")
     return r
@@ -819,7 +810,10 @@ def candidate_peers(a):
 def list_return(req: Request) -> str:
     """Where triage should land afterwards: the list the finding was opened from (same-origin Referer), else Security."""
     from urllib.parse import urlsplit
-    ref = urlsplit(req.headers.get("referer", ""))
+    try:
+        ref = urlsplit(req.headers.get("referer", ""))
+    except ValueError:
+        return "/netmon/security"
     path = ref.path + (f"?{ref.query}" if ref.query else "")
     if ref.netloc != req.headers.get("host", "") or not ref.path or ref.path.startswith("/netmon/alert/"):
         return "/netmon/security"

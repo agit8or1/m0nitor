@@ -3,6 +3,13 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.08 — 2026-12-28
+
+### Security
+- Check return paths again after two-factor login and restrict them to known routes.
+  Reject lookalike routes, traversal and control characters while keeping valid
+  filters and fragments. Malformed referrers now fall back to the Security list.
+
 ## v2.07 — 2026-12-28
 
 ### Security
