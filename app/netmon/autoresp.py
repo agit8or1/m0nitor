@@ -21,8 +21,12 @@ DECISION = {"blocked": ("critical", "■ blocked"), "would_block": ("warning", "
             "error": ("serious", "✕ error")}
 
 
-def back(msg, frag=""):
-    return RedirectResponse(f"{BASE}?msg={quote(msg)}{frag}", 303)
+def back(msg, *, site=None, log=False):
+    """Use a local route and encode the configured firewall ID as one fragment."""
+    anchor = "#log" if log else ""
+    if site is not None:
+        anchor = "#fw-" + quote(site["id"], safe="")
+    return RedirectResponse(BASE + "?msg=" + quote(msg, safe="") + anchor, 303)
 
 
 def _rule_status(req, site, admin, p, live, unreadable):
@@ -192,8 +196,8 @@ async def response_save(req: Request):
     old = respond.settings(conn)["mode"]
     try:
         new = respond.save_settings(conn, {k: form.get(k) for k in form.keys()}, u)
-    except ValueError as ex:
-        return back(f"Not saved: {ex}")
+    except ValueError:
+        return back("Not saved. Check the mode, numeric limits, allowlist addresses and ports.")
     note = f" Mode changed from {MODES[old][0]} to {MODES[new['mode']][0]}." if old != new["mode"] else ""
     return back("Saved." + note)
 
@@ -217,11 +221,11 @@ async def response_setup(req: Request, sid: str):
             put_setting(conn, f"response:fw:{sid}", {**ex.state, "setup_at": time.time(), "setup_by": u}, u)
         audit(conn, u, "response_setup_failed", {"site": sid, "error": "firewall setup failed", "done": getattr(ex, "done", [])})
         made = len(getattr(ex, "done", []) or [])
-        return back(f"Setup stopped. {made} object(s) recorded. Check firewall access before retrying.", f"#fw-{sid}")
+        return back(f"Setup stopped. {made} object(s) recorded. Check firewall access before retrying.", site=site)
     new.update(setup_at=time.time(), setup_by=u)
     put_setting(conn, f"response:fw:{sid}", new, u)
     audit(conn, u, "response_setup", {"site": sid, "done": done, "objects": new})
-    return back(("Created: " + "; ".join(done)) if done else "Everything already existed.", f"#fw-{sid}")
+    return back(("Created: " + "; ".join(done)) if done else "Everything already existed.", site=site)
 
 
 @app.post(BASE + "/rule/{sid}/{key}")
@@ -236,9 +240,9 @@ async def response_rule(req: Request, sid: str, key: str):
     try:
         res = blk.enforcer(site).toggle(respond.fw_state(conn, sid), key, on)
     except Exception:
-        return back("Rule change not confirmed. Verify the current state and firewall permissions.", f"#fw-{sid}")
+        return back("Rule change not confirmed. Verify the current state and firewall permissions.", site=site)
     audit(conn, u, "response_rule_toggled", {"site": sid, "rule": key, "enabled": on})
-    return back(f"Rule {key} {res.lower()} and applied on {site['name']}.", f"#fw-{sid}")
+    return back(f"Rule {key} {res.lower()} and applied on {site['name']}.", site=site)
 
 
 @app.post(BASE + "/evaluate")
@@ -252,4 +256,4 @@ async def response_evaluate(req: Request):
     res = r.run_once(force_dry=True)
     audit(conn, u, "response_evaluated", {k: v for k, v in res.items() if k != "ts"})
     dec = ", ".join(f"{v} {k.replace('_', ' ')}" for k, v in res["decisions"].items()) or "no new decisions"
-    return back(f"Evaluated: {res['candidates']} candidate(s) — {dec}." + (f" Errors: {'; '.join(res['errors'])[:300]}" if res["errors"] else ""), "#log")
+    return back(f"Evaluated: {res['candidates']} candidate(s) — {dec}." + (f" Errors: {'; '.join(res['errors'])[:300]}" if res["errors"] else ""), log=True)

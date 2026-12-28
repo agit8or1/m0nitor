@@ -74,8 +74,8 @@ def summary_html(req, limit=12):
             r = evaluate_cached(s, _monitor_addr(req))
         except HTTPException:
             raise
-        except Exception as ex:
-            rows += f"<tr><td>{e(s['name'])}</td><td colspan=5 class='small'>not evaluated: {e(str(ex)[:160])}</td></tr>"
+        except Exception:
+            rows += f"<tr><td>{e(s['name'])}</td><td colspan=5 class='small'>not evaluated: check the data sources</td></tr>"
             continue
         cells = "".join(f"<td><span class='sev s-{ST[v['state']][0]}' title='{e(v['evidence'])}'>{e(ST[v['state']][1])}</span></td>"
                         for v in r["sources"].values())
@@ -103,8 +103,8 @@ def onboarding_page(req: Request, site: str = "", msg: str = ""):
         err = ""
     except HTTPException:
         raise
-    except Exception as ex:          # ClickHouse down: say so instead of showing sources as missing
-        r, err = None, str(ex)[:300]
+    except Exception:                # ClickHouse down: say so instead of showing sources as missing
+        r, err = None, "check connectivity and database health"
     sitesel = ("<form method=get class=row><label>Firewall<select name=site>" + "".join(
         f"<option value='{e(x['id'])}' {'selected' if x['id'] == s['id'] else ''}>{e(x['name'])}</option>" for x in cfg.sites)
         + "</select></label><button>Test</button></form>") if len(cfg.sites) > 1 else ""

@@ -98,8 +98,8 @@ def probe(site):
             fw._call(m, path, data=data if m == "POST" else None, params=data if m == "GET" else None)
             out.append((row, "ok"))
         except Exception as ex:
-            msg = str(ex)
-            out.append((row, "denied" if "403" in msg else f"error: {msg[:100]}"))
+            denied = isinstance(ex, blk.BlockError) and str(ex).startswith("OPNsense HTTP 403:")
+            out.append((row, "denied" if denied else "could not verify"))
     return out
 
 
@@ -121,6 +121,18 @@ def table_html(e, results=None):
     return f"<div class='wrap'><table class='tbl'><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>"
 
 
+def _summary(e, results):
+    missing = [row[0] for row, status in results or [] if status == "denied"]
+    summary = ""
+    if missing:
+        summary += f"<p class='warnline'>Missing: {e(', '.join(missing))}. The features listed for them do not work until granted.</p>"
+    if any(status not in ("ok", "denied") for _, status in results or []):
+        summary += "<p class='warnline'>Some privileges could not be verified. Check connectivity before changing permissions.</p>"
+    if results and not summary:
+        summary = "<p class='ok'>All privileges granted.</p>"
+    return summary
+
+
 def register(app, cfg, need, page, e, tabs_fn, tabs_list):
     @app.get("/netmon/settings/permissions", response_class=HTMLResponse)
     def permissions_page(req: Request, check: str = ""):
@@ -140,14 +152,11 @@ def register(app, cfg, need, page, e, tabs_fn, tabs_list):
                     results = probe(site)
                 except HTTPException:
                     raise
-                except Exception as ex:
-                    note = f"<p class='warnline'>Check failed: {e(str(ex)[:160])}</p>"
+                except Exception:
+                    note = "<p class='warnline'>Check failed. Verify firewall connectivity and API configuration.</p>"
                 if results is None and not note:
                     note = "<p class='muted small'>No API key configured for this firewall (Settings → Firewalls &amp; sites → Connection settings).</p>"
-            missing = [r[0][0] for r in (results or []) if r[1] != "ok"]
-            summary = ("" if results is None else
-                       "<p class='ok'>All privileges granted.</p>" if not missing else
-                       f"<p class='warnline'>Missing: {e(', '.join(missing))}. The features listed for them do not work until granted.</p>")
+            summary = _summary(e, results)
             sections.append(f"<h3>{e(site['name'])} · OPNsense</h3>{note}{summary}{table_html(e, results)}")
         body = f"""{tabs_fn(tabs_list, "/netmon/settings/permissions")}
 <section class="card"><div class="card-h"><h2>Firewall API permissions</h2>
