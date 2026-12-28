@@ -3,6 +3,13 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.01 — 2026-12-28
+
+### Security
+- Dashboard queries, filters, AI requests and health panels now show brief error
+  messages without internal exception details. Firewall policies still indicate
+  whether the data comes from a live read, a previous read or a snapshot.
+
 ## v2.00 — 2026-12-27
 
 ### Security

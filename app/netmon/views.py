@@ -40,8 +40,8 @@ def scope_of(req: Request, **over):
         return dash.scope(site=p.get("site", "all"), range_key=p.get("range", "15m"), start=p.get("from"), end=p.get("to"),
                           cc=p.get("cc", ""), host=p.get("host", ""), asn=p.get("asn", ""), port=p.get("port", ""),
                           rip=p.get("rip", ""))
-    except ValueError as ex:
-        raise HTTPException(400, str(ex))
+    except ValueError:
+        raise HTTPException(400, "Invalid dashboard filter or time range.") from None
 
 
 def guard(fn):
@@ -49,8 +49,8 @@ def guard(fn):
         return fn()
     except HTTPException:
         raise
-    except Exception as ex:
-        return JSONResponse({"ok": False, "error": str(ex)[:400]}, status_code=503)
+    except Exception:
+        return JSONResponse({"ok": False, "error": "Dashboard data unavailable. Check the filters and try again."}, status_code=503)
 
 
 def open_alerts():
@@ -380,8 +380,8 @@ def _roll_refresh(shape, sc, fn, extra):
     CH_PRIORITY.set(BACKGROUND)    # the viewer already has the previous step: do not compete with pages
     try:
         _roll_compute(shape, sc, fn, extra)
-    except Exception as ex:   # the next request computes it on demand
-        print(f"refresh {shape[0]} {sc.range_key}: {str(ex)[:200]}", flush=True)
+    except Exception:   # the next request computes it on demand
+        print(f"Refresh failed for {shape[0]} {sc.range_key}", flush=True)
     finally:
         with _ROLL_LOCK:
             _ROLL_BUSY.discard(shape)
@@ -584,8 +584,8 @@ def warm_loop(ranges=("24h", "7d"), pause=20):
         for rk in ranges:
             try:
                 warm_once(rk, last)
-            except Exception as ex:   # never affects pages: they compute on demand as before
-                print(f"cache warm-up {rk}: {str(ex)[:200]}", flush=True)
+            except Exception:   # never affects pages: they compute on demand as before
+                print(f"Cache warm-up failed for {rk}", flush=True)
         time.sleep(pause)
 
 
@@ -593,8 +593,8 @@ def block_stats(sc):
     """Logged firewall block events per country for the scope (never fails the page: errors come back as a state)."""
     try:
         return blocks().public(blocks().stats(sc.sites, sc.start, sc.end))
-    except Exception as ex:
-        return {"state": "error", "error": str(ex)[:200], "countries": {}, "coverage": []}
+    except Exception:
+        return {"state": "error", "error": "Block statistics unavailable.", "countries": {}, "coverage": []}
 
 
 def policy_sites(sites):
@@ -603,8 +603,8 @@ def policy_sites(sites):
     for s in sites:
         try:
             v = geo_policy(s)
-        except Exception as ex:
-            v = {"unknown": True, "error": str(ex)[:160], "blocked_in": {}, "blocked_out": {}, "rules": []}
+        except Exception:
+            v = {"unknown": True, "blocked_in": {}, "blocked_out": {}, "rules": []}
         out.append({"site": s["id"], "name": s["name"], "unknown": bool(v.get("unknown")), "live": bool(v.get("live")),
                     "verified_at": v.get("verified_at"), "blocked_in": sorted(v["blocked_in"]), "blocked_out": sorted(v["blocked_out"]),
                     "rules": [{"interface": r.get("interface"), "sequence": r.get("sequence"), "side": r.get("side"), "description": r.get("description", "")}
@@ -675,18 +675,18 @@ def geo_policy(site=None):
                  "source": f"read live from {site['name']} (OPNsense API, read-only)"}
             from .core import set_state
             set_state(conn, skey, v)
-        except Exception as ex:
+        except Exception:
             v, _ = get_state(conn, skey, None)
             if v:
-                v = {**v, "live": False, "error": str(ex)[:200], "source": f"last successful read (firewall unreachable now: {str(ex)[:120]})"}
+                v = {**v, "live": False, "error": "Live firewall policy unavailable.", "source": "last successful read (live policy unavailable)"}
             elif not first:
                 v = {"alias": alias, "alias_enabled": False, "countries": [], "rules": [], "aliases": [], "live": False, "unknown": True,
-                     "error": str(ex)[:200], "verified_at": None, "source": f"policy of {site['name']} could not be read: {str(ex)[:120]}"}
+                     "error": "Live firewall policy unavailable.", "verified_at": None, "source": f"policy of {site['name']} could not be read"}
             else:
                 p = cfg.get("geoip_policy", {})
                 r = p.get("rule", {})
                 rules = [{**r, "side": "source", "negated": False, "description": ""}] if r else []
-                v = {"alias": alias, "alias_enabled": True, "countries": p.get("countries", []), "live": False, "error": str(ex)[:200],
+                v = {"alias": alias, "alias_enabled": True, "countries": p.get("countries", []), "live": False, "error": "Live firewall policy unavailable.",
                      "rules": rules, "aliases": [{"name": alias, "enabled": True, "rules": rules, "countries": p.get("countries", [])}],
                      "verified_at": p.get("verified_at"), "source": "config.yaml snapshot (firewall not reachable)"}
         # a country is blocked in a direction when an enabled alias sits on an enabled block/reject rule:
@@ -1226,8 +1226,8 @@ def api_ai_send(req: Request, digest: str = Form(...), csrf: str = Form("")):
     _, _, pv, kind, target = hit
     try:
         result, usage = ai.send(u, pv)
-    except Exception as ex:
-        return JSONResponse({"ok": False, "error": str(ex)[:300]}, status_code=400)
+    except Exception:
+        return JSONResponse({"ok": False, "error": "AI analysis failed. Check provider settings and usage limits."}, status_code=400)
     cur = conn.execute("INSERT INTO investigations(ts,user,kind,target,digest,model,result,usage) VALUES (?,?,?,?,?,?,?,?)",
                        (time.time(), u, kind, target, digest, pv["model"], json.dumps(result), json.dumps(usage)))
     conn.commit()
@@ -1262,8 +1262,8 @@ def settings_page(req: Request):
     try:
         coll = dash.collection(sc)
         ch_ok, ch_err = True, ""
-    except Exception as ex:
-        coll, ch_ok, ch_err = {"first": None, "last": None, "age": None, "flows_5m": 0}, False, str(ex)[:200]
+    except Exception:
+        coll, ch_ok, ch_err = {"first": None, "last": None, "age": None, "flows_5m": 0}, False, "Collection query failed."
     st = detector_status()
     disk = os.statvfs("/data")
     disk_pct = 100 * (1 - disk.f_bavail / disk.f_blocks)
@@ -1274,7 +1274,7 @@ def settings_page(req: Request):
             ok = v and v.get("ok")
             snmp_rows += (f"<tr><td>{e(s['name'])}</td><td>{e(name)}</td><td>{sev_ok(ok)}</td>"
                           f"<td class='num'>{e(fmt_ts(ts)) if ts else 'never'}</td><td>{e((v or {}).get('speed_mbps', '—'))} Mb/s port speed</td>"
-                          f"<td>{e((v or {}).get('error') or '')}</td></tr>")
+                          f"<td>{'SNMP poll failed.' if (v or {}).get('error') else ''}</td></tr>")
     age = coll["age"]
     from .admin import SETTINGS_TABS, sources, tabs
     S = sources()
@@ -1283,7 +1283,7 @@ def settings_page(req: Request):
 <tr><td>Export delay</td><td>{sev_ok(None, 'Recommended change') if cfg['exporter_active_timeout'] > 300 else sev_ok(True)}</td><td>short flows ≤ ~15 s (inactive timeout); long connections are reported every {cfg['exporter_active_timeout'] // 60} min (active timeout).
 {'Not a failure, but long transfers show up late and as spikes — set OPNsense NetFlow active timeout to 120 s (<a href="/netmon/settings/integrations">how</a>).' if cfg['exporter_active_timeout'] > 300 else ''}</td></tr>
 <tr><td>ClickHouse</td><td>{sev_ok(ch_ok)}</td><td>{e(ch_err or 'reachable (read-only queries)')}</td></tr>
-<tr><td>Detector</td><td>{sev_ok(not st['errors'] and st['last_run'] and time.time() - st['last_run'] < 900)}</td><td>last run {e(fmt_ts(st['last_run'])) if st['last_run'] else 'never'} · baseline {st['learning_days']:.1f}/{st['baseline_days']} days {e('; '.join(st['errors']))}</td></tr>
+<tr><td>Detector</td><td>{sev_ok(not st['errors'] and st['last_run'] and time.time() - st['last_run'] < 900)}</td><td>last run {e(fmt_ts(st['last_run'])) if st['last_run'] else 'never'} · baseline {st['learning_days']:.1f}/{st['baseline_days']} days · errors {len(st['errors'])}</td></tr>
 <tr><td>Disk (monitor VM)</td><td>{sev_ok(disk_pct < 85)}</td><td>{disk_pct:.0f}% used</td></tr>
 <tr><td>Firewall logs</td><td>{src_badge(S['fw'], 'Not connected')}</td><td>{f"last {fmt_ts(S['fw']['last'])} · {S['fw']['blocks24']:,} blocks / 24 h" if S['fw']['last'] else 'blocked/denied counts unavailable — <a href="/netmon/settings/integrations">set up remote syslog</a>'}</td></tr>
 <tr><td>Suricata IDS</td><td>{src_badge(S['ids'], 'Not connected')}</td><td>{f"last alert {fmt_ts(S['ids']['last'])} · {S['ids']['alerts24']} / 24 h" if S['ids']['last'] else 'not enabled on OPNsense — <a href="/netmon/settings/integrations">set up</a>'}</td></tr>

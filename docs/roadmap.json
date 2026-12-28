@@ -1,7 +1,7 @@
 {
  "$comment": "The authoritative m0nitor roadmap and feature inventory. Each feature records implementation, testing, readiness and release separately; see docs/roadmap-methodology.md. scripts/dev_status.py validates it and generates docs/ROADMAP.md, ROADMAP.md, docs/vendor-compatibility.md, docs/dev-status.json, the status cards, the badges and the README status block. Change an item in the same commit as the work, then run python3 scripts/dev_status.py.",
  "schema": 2,
- "asOf": "2026-12-27",
+ "asOf": "2026-12-28",
  "categories": [
   {
    "id": "collection",
@@ -1673,7 +1673,7 @@
   },
   {
    "id": "sec.web",
-   "note": "v1.94 adds synthetic regression tests for report intervals, incident links and search previews. v1.95 covers saved detection, wallboard and finding identifiers and search query encoding. v1.96 covers block actions and detection review output. Prior validation does not cover these changes.",
+   "note": "v1.94 adds synthetic regression tests for report intervals, incident links and search previews. v1.95 covers saved detection, wallboard and finding identifiers and search query encoding. v1.96 covers block actions and detection review output. v2.01 adds synthetic dashboard error privacy tests for filters, data queries, policy fallbacks, AI and health panels. Prior validation does not cover these changes.",
    "category": "security",
    "title": "CSRF protection, escaping and TLS front end",
    "release": "current",
