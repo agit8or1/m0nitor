@@ -225,7 +225,7 @@ def _ip(v, what, required=False):
 def build_device(cfg, form, prev=None):
     prev = prev or {}
     did = prev.get("id") or (form.get("did") or "").strip()
-    if not re.match(SITE_ID, did):
+    if not re.fullmatch(SITE_ID, did):
         raise ValueError("device id: lowercase letters, digits and '-', up to 24 characters")
     taken = {s["id"] for s in cfg.sites} | {s.get("exporter") for s in cfg.sites}
     if not prev and (did in taken or any(d["id"] == did for d in additional(cfg))):
@@ -330,6 +330,23 @@ def build_snmp(form, prev, did):
 
 
 # ---- pages --------------------------------------------------------------------------------------------------------
+def _device_path(app, did):
+    # Restrict even previously stored IDs to one route segment.
+    if not re.fullmatch(SITE_ID, did):
+        raise HTTPException(404, "no such device")
+    return str(app.url_path_for("device_page", did=did))
+
+
+def _snmp_status(d):
+    from .counters import snmp_get
+    # Device replies and command errors must stay out of history and access logs.
+    try:
+        snmp_get(d["snmp"]["host"], d["snmp"], [".1.3.6.1.2.1.1.1.0", ".1.3.6.1.2.1.1.3.0"])
+        return "SNMP OK. Read device description and uptime."
+    except Exception:
+        return "SNMP failed. Check connectivity, credentials and read access."
+
+
 def register(app):
     from .admin import SETTINGS_TABS, ago_txt, export_host_sites, host_status, monitor_address, tabs
     from .web import cfg, check_csrf, conn, csrf_field, dash, e, need, page, user_of
@@ -515,15 +532,15 @@ more telemetry this device can export.</p></section>
         try:
             d = build_device(cfg, form, prev)
         except ValueError as ex:
-            back = f"/netmon/settings/devices/{did}" if did else "/netmon/settings/devices"
+            back = _device_path(app, did) if did else "/netmon/settings/devices"
             return RedirectResponse(back + "?msg=" + _q(f"Not saved: {ex}") + ("" if did else "#add"), 303)
         devs = [x for x in devs if x["id"] != d["id"]] + [d]
         put_setting(conn, DEV_KEY, devs, u)
         apply_devices(cfg, conn)
         export_host_sites()
         audit(conn, u, "device_saved", {k: d[k] for k in ("id", "site", "vendor", "exporter_ip", "syslog_source", "flows")})
-        return RedirectResponse(f"/netmon/settings/devices/{d['id']}?msg=" + _q("Saved. The host access lists update within seconds; "
-                                                                               "status turns active when data arrives."), 303)
+        message = "Saved. The host access lists update within seconds; status turns active when data arrives."
+        return RedirectResponse(_device_path(app, d["id"]) + "?msg=" + _q(message), 303)
 
     @app.post("/netmon/settings/devices/add")
     async def add_device(req: Request):
@@ -553,13 +570,8 @@ more telemetry this device can export.</p></section>
         d = device(cfg, did)
         if not d or not d.get("snmp"):
             raise HTTPException(404, "no SNMP configured")
-        from .counters import snmp_get
-        try:
-            descr, up = snmp_get(d["snmp"]["host"], d["snmp"], [".1.3.6.1.2.1.1.1.0", ".1.3.6.1.2.1.1.3.0"])
-            res = f"SNMP OK: {descr[:120]} (uptime {up})"
-        except Exception as ex:
-            res = f"SNMP failed: {str(ex)[:200]}"
-        return RedirectResponse(f"/netmon/settings/devices/{did}?msg=" + _q(res), 303)
+        back = _device_path(app, d["id"])
+        return RedirectResponse(back + "?msg=" + _q(_snmp_status(d)), 303)
 
     @app.get("/netmon/api/devices")
     def api_devices(req: Request):

@@ -3,6 +3,13 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.11 — 2026-12-28
+
+### Security
+- Keep device descriptions, uptime values and SNMP error details out of browser
+  history and access logs. The device test still reports success or failure.
+  Build the return path from a validated device ID and the registered device route.
+
 ## v2.10 — 2026-12-28
 
 ### Security
