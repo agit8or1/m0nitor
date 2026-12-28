@@ -3,6 +3,13 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.09 — 2026-12-28
+
+### Security
+- Keep private error details out of search results, redirects and saved search
+  actions. Show the block status and change preview without raw firewall responses.
+  Check the firewall state before retrying a failed block or removal.
+
 ## v2.08 — 2026-12-28
 
 ### Security

@@ -1383,8 +1383,8 @@ def request_block(req: Request, address: str = Form(...), reason: str = Form(...
         if alert_id.isdigit() and not conn.execute("SELECT 1 FROM alerts WHERE id=? AND site_ok(site)", (int(alert_id),)).fetchone():
             alert_id = ""        # not a finding this user can see: the request is not linked to it
         bid = blk.request_block(conn, det, u, address, reason, int(alert_id) if alert_id.isdigit() else None, sites)
-    except blk.BlockError as ex:
-        return page(req, "Block refused", f"<div class='banner bad'>{e(address)}: {e(ex)}</div>", "/netmon/security", scoped=False)
+    except blk.BlockError:
+        return page(req, "Block refused", "<div class='banner bad'>Check the address, allowed range, reason and firewall selection.</div>", "/netmon/security", scoped=False)
     return RedirectResponse(f"/netmon/block/{bid}", 303)
 
 
@@ -1415,7 +1415,7 @@ Type the address to confirm: <input name=confirm required> <button class="primar
 <button>Remove block (rollback)</button></form></div>"""
     return page(req, f"Block #{bid}: {b['address']}", f"""<div class="card"><dl class="facts">
 <dt>Firewall</dt><dd>{e(bsite['name'])} ({e(fw.vendor)})</dd><dt>Status</dt><dd>{e(b['status'])}</dd><dt>Requested</dt><dd>{e(b['requested_by'])} at {e(fmt_ts(b['requested_at']))}</dd>
-<dt>Reason</dt><dd>{e(b['reason'])}</dd><dt>Result</dt><dd>{e(b['result'] or '—')}</dd></dl>
+<dt>Reason</dt><dd>{e(b['reason'])}</dd></dl>
 <h3>Exact change</h3><pre>{e(pv['api_call'])}</pre><p>{e(pv['effect'])}</p>
 <h3>Existing connections</h3><p>{e(pv['existing_states'])}</p><h3>Rollback</h3><p>{e(pv['rollback'])}</p></div>
 <div class="card"><div class="card-h"><h2>Traffic with this address in the last 7 days</h2><span class="muted small">what the block would have affected</span></div>
@@ -1432,8 +1432,8 @@ def block_apply(req: Request, bid: int, confirm: str = Form(...), csrf: str = Fo
         raise HTTPException(400, "confirmation does not match address")
     try:
         blk.apply_block(conn, cfg, u, bid)
-    except blk.BlockError as ex:
-        return page(req, "Block failed", f"<div class='banner bad'>{e(ex)}</div>", "/netmon/security", scoped=False)
+    except blk.BlockError:
+        return page(req, "Block failed", "<div class='banner bad'>Check the block and firewall state before retrying.</div>", "/netmon/security", scoped=False)
     return RedirectResponse(f"/netmon/block/{bid}", 303)
 
 
@@ -1443,8 +1443,8 @@ def block_remove(req: Request, bid: int, csrf: str = Form("")):
     check_csrf(req, csrf)
     try:
         blk.remove_block(conn, cfg, u, bid)
-    except blk.BlockError as ex:
-        return page(req, "Remove failed", f"<div class='banner bad'>{e(ex)}</div>", "/netmon/security", scoped=False)
+    except blk.BlockError:
+        return page(req, "Remove failed", "<div class='banner bad'>Verify removal on the firewall before retrying.</div>", "/netmon/security", scoped=False)
     return RedirectResponse(f"/netmon/block/{bid}", 303)
 
 
