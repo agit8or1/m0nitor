@@ -1720,6 +1720,7 @@
   },
   {
    "id": "sec.repo",
+   "note": "v2.06 separates read-only snapshot generation from submission. Offline regression tests cover permissions and both lockfiles. Live submission requires a main run.",
    "category": "security",
    "title": "Secret scanning, push protection and dependency advisories",
    "kind": "tooling",
