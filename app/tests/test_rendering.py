@@ -315,6 +315,8 @@ def test_inventory_message_precedes_fragment():
     assert back_to("/netmon/settings/inventory#add?x", "a&b").headers["location"] == "/netmon/settings/inventory?msg=a%26b#add?x"
     assert back_to("/netmon/servers?q=a#labels", "ok").headers["location"] == "/netmon/servers?q=a&msg=ok#labels"
     assert back_to("//example.invalid", "ok").headers["location"] == "/?msg=ok"
+    reply = back_to("/netmon/servers?site=a&msg=old&site=b&m%73g=stale#labels", "new result")
+    assert reply.headers["location"] == "/netmon/servers?site=a&site=b&msg=new%20result#labels"
 
 
 def test_cancel_redirects_use_local_records():
