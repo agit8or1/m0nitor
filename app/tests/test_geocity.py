@@ -45,7 +45,8 @@ def test_refresh_keeps_trying_politely_and_skips_a_fresh_file(conn, tmp_path):
         calls.append(url)
         raise OSError("offline")
     st = geocity.refresh(conn, now=1_790_000_000, fetch=boom, path=path)
-    assert not st["ok"] and "offline" in st["error"] and len(calls) == 2   # this month, then last month
+    assert not st["ok"] and "offline" not in st["error"] and len(calls) == 2   # this month, then last month
+    assert st["error"] == "; ".join(f"{ym}: city database refresh failed" for ym in geocity._months(1_790_000_000))
     assert not os.path.exists(path) and not os.path.exists(path + ".part")
     geocity.refresh(conn, now=1_790_000_000 + 60, fetch=boom, path=path)
     assert len(calls) == 2   # no retry storm within RETRY_SECONDS

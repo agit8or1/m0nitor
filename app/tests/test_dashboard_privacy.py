@@ -191,3 +191,77 @@ class DashboardPrivacy(unittest.TestCase):
         self.assertEqual(saved["pred"], {"cpu": 3})
         self.assertTrue(saved["error"])
         self.assertNotIn(MARKER, str(saved))
+
+
+class GeoPrivacy(unittest.TestCase):
+    def test_database_errors_and_health_page_omit_details(self):
+        from netmon import geoblocks, geocity
+        country = geoblocks.Geo(path="/" + MARKER)
+        with (patch.object(country, "_reader", side_effect=OSError(MARKER)),
+              patch.object(geocity.GEO, "_reader", side_effect=OSError(MARKER)),
+              patch.object(views, "blocks", return_value=SimpleNamespace(geo=country))):
+            for source in (geocity.GEO, country):
+                result = source.provenance()
+                self.assertIsNone(result["database"])
+                self.assertTrue(result["error"])
+                self.assertNotIn(MARKER, str(result))
+            self.assertEqual(country.cc("192.0.2.9"), "")
+            self.assertNotIn(MARKER, country.error)
+            self.assertNotIn(MARKER, views.geo_sources())
+            self.assertIn("no city database", views.geo_sources())
+
+    def test_metadata_failure_and_valid_attribution(self):
+        from netmon import geoblocks, geocity
+        meta = SimpleNamespace(database_type="fixture", build_epoch=86400)
+        for source in (geocity.CityGeo(), geoblocks.Geo(path="/" + MARKER)):
+            reader = Mock()
+            reader.metadata.side_effect = [ValueError(MARKER), meta]
+            with patch.object(source, "_reader", return_value=reader):
+                unavailable = source.provenance()
+                self.assertIsNone(unavailable["database"])
+                self.assertNotIn(MARKER, str(unavailable))
+                result = source.provenance()
+                self.assertEqual((result["database"], result["built"]), ("fixture", "1970-01-02"))
+                self.assertNotIn(MARKER, str(result))
+                if isinstance(source, geocity.CityGeo):
+                    self.assertEqual(result["attribution"], geocity.ATTRIBUTION)
+
+    def test_refresh_state_omits_transport_errors_and_keeps_old_database(self):
+        import os
+        import tempfile
+        from pathlib import Path
+        from netmon import geocity
+        with (tempfile.TemporaryDirectory() as tmp, patch.object(geocity, "set_state") as save,
+              patch.object(geocity, "get_state", return_value=(None, 0))):
+            path = Path(tmp) / "city.mmdb"
+            path.write_bytes(b"last good fixture")
+            os.utime(path, (1, 1))
+            fetch = Mock(side_effect=OSError(MARKER))
+            st = geocity.refresh(None, now=1790000000, fetch=fetch, path=str(path))
+            self.assertEqual(fetch.call_count, 2)
+            self.assertTrue(st["ok"] and st["error"])
+            self.assertNotIn(MARKER, str(st))
+            self.assertNotIn(MARKER, str(save.call_args))
+            self.assertEqual(path.read_bytes(), b"last good fixture")
+
+    def test_rule_list_failure_stays_unknown_in_cache(self):
+        from netmon import geoblocks
+        enforcer = Mock(side_effect=RuntimeError(MARKER))
+        blocks = geoblocks.Blocks(None, None, None, enforcer)
+        for _ in range(2):
+            rules = blocks.rules({"id": "fixture"})
+            self.assertFalse(rules["known"])
+            self.assertTrue(rules["error"])
+            self.assertNotIn(MARKER, str(rules))
+        enforcer.assert_called_once()
+
+    def test_legacy_refresh_error_is_private_during_backoff(self):
+        from netmon import geocity
+        previous = {"tried": 1790000000, "ok": False, "error": MARKER}
+        with patch.object(geocity, "get_state", return_value=(previous, 0)):
+            fetch = Mock()
+            st = geocity.refresh(None, now=1790000060, fetch=fetch, path="missing.mmdb")
+            fetch.assert_not_called()
+            self.assertTrue(st["error"])
+            self.assertFalse(st["ok"])
+            self.assertNotIn(MARKER, str(st))

@@ -68,12 +68,12 @@ class CityGeo:
     def provenance(self):
         try:
             r = self._reader()
-        except Exception as ex:
-            return {"database": None, "error": str(ex)[:160], "attribution": ATTRIBUTION}
-        if not r:
-            return {"database": None, "attribution": ATTRIBUTION}
-        m = r.metadata()
-        return {"database": m.database_type, "built": time.strftime("%Y-%m-%d", time.gmtime(m.build_epoch)), "attribution": ATTRIBUTION}
+            if not r:
+                return {"database": None, "attribution": ATTRIBUTION}
+            m = r.metadata()
+            return {"database": m.database_type, "built": time.strftime("%Y-%m-%d", time.gmtime(m.build_epoch)), "attribution": ATTRIBUTION}
+        except Exception:
+            return {"database": None, "error": "Check the city database file and its permissions.", "attribution": ATTRIBUTION}
 
 
 GEO = CityGeo()
@@ -89,6 +89,9 @@ def refresh(conn, now=None, fetch=None, path=None):
     """Download when due (self-limiting; safe to call every minute). Returns the stored state."""
     now, path = now or time.time(), path or DB_PATH
     st = get_state(conn, STATE, None)[0] or {}
+    # Previous versions stored raw exceptions. Never return them during backoff.
+    if st.get("error") and not st.get("private_errors"):
+        st = dict(st, error="Previous city database refresh failed.")
     try:
         if now - os.path.getmtime(path) < REFRESH_DAYS * 86400:
             return st
@@ -111,12 +114,12 @@ def refresh(conn, now=None, fetch=None, path=None):
             os.replace(tmp, path)
             st.update(ok=True, month=ym, updated=now, error=None)
             break
-        except Exception as ex:
-            errors.append(f"{ym}: {str(ex)[:160]}")
+        except Exception:
+            errors.append(f"{ym}: city database refresh failed")
             if os.path.exists(tmp):
                 os.remove(tmp)
     else:
-        st.update(ok=os.path.exists(path), error="; ".join(errors))
+        st.update(ok=os.path.exists(path), error="; ".join(errors), private_errors=True)
     set_state(conn, STATE, st)
     return st
 

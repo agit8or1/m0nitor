@@ -9,7 +9,7 @@ Not commitments; items are ordered roughly by value within each category. m0nito
   <img src="dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 63%" width="880">
 </picture>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v2.04, roadmap as of 2026-12-28). 21 future-release items and 10 verification tasks are listed but not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v2.05, roadmap as of 2026-12-28). 21 future-release items and 10 verification tasks are listed but not counted.
 
 Related: [how progress is measured](roadmap-methodology.md) · [vendor compatibility matrix](vendor-compatibility.md) · [field validation](field-validation.md) · [changelog](../CHANGELOG.md) · machine-readable: [roadmap.json](roadmap.json), [dev-status.json](dev-status.json)
 
@@ -187,10 +187,10 @@ Future releases (not counted): Blocking adapters for other vendors (`ven.enforce
 | Item | Implementation | Testing | Ready | Since | Notes |
 |---|---|---|---|---|---|
 | Country and ASN lookup (IPinfo) <sub>`geo.country-asn`</sub> | Implemented | Verified (production) | Ready | v1.05 |  |
-| City-level placement (DB-IP) <sub>`geo.city`</sub> | Implemented | Verified (production) | Ready | v1.05 |  |
+| City-level placement (DB-IP) <sub>`geo.city`</sub> | Implemented | Verified (production) | Ready | v1.05 | v2.05: City metadata and refresh errors omit backend details. Synthetic checks in app/tests/test_dashboard_privacy.py. |
 | World map: arcs, zoom, tooltips with WAN address or alias, LAN hosts and reverse DNS <sub>`geo.map`</sub> | Implemented | Verified (production) | Ready | v1.05 |  |
 | Live GeoIP policy from OPNsense: policy vs. enforcement <sub>`geo.policy`</sub> | Implemented | Verified (production) | Ready | v1.05 |  |
-| Logged blocks by country over 7 days <sub>`geo.blocks`</sub> | Implemented | Verified (production) | Ready | v1.61 |  |
+| Logged blocks by country over 7 days <sub>`geo.blocks`</sub> | Implemented | Verified (production) | Ready | v1.61 | v2.05: Country database paths and rule lookup errors stay private. Synthetic checks in app/tests/test_dashboard_privacy.py. |
 
 Future releases (not counted): GeoIP policy read from other vendors (`geo.policy-vendors`).
 
