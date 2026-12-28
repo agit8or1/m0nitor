@@ -15,6 +15,32 @@ PATH = "/netmon/search/flows"
 SPEC_KEYS = [k for k in N.FIELDS if k not in ("sites",)]
 
 
+# Return only application-owned advice. A SpecError can also carry input or service details.
+_PUBLIC_HINTS = (
+    "unknown kind of data", "from/to must be times", "the end of the period must be after its start",
+    "unknown period", "unknown firewall", "device must be an internal address", "unknown country",
+    "network owner (AS) must be a number", "AS number out of range", "organization name too short",
+    "port must be a number", "port out of range", "protocol must be tcp, udp or icmp", "unknown direction",
+    "measure must be received or sent", "sent volume is for internet traffic", "not a domain name",
+    "action must be block or pass", "unknown severity", "unknown finding type", "minimum volume must be a number",
+    "minimum volume must be positive", "limit must be a number", "give the search a name",
+    "volume sent cannot be tied to this device: it shares its public address with others. Search what it received instead.",
+    "the question changed after the preview: preview again", "AI is not configured",
+    "the daily AI request limit is reached; use the filters instead", "the AI answer was not usable; use the filters instead",
+    "a search over findings cannot itself raise findings", "run it every 15 minutes to 24 hours",
+    "the threshold must be 1 or more results", "severity must be low, medium or high",
+    "only a proposed detection can be approved", "another admin must review a detection you proposed",
+)
+
+
+def _hint(error, default="Check the filters, grouping and time range, then try again."):
+    if isinstance(error, N.SpecError):
+        for hint in _PUBLIC_HINTS:
+            if error.args == (hint,):
+                return hint
+    return default
+
+
 def _ai():
     from .ai import AI
     return AI(cfg, conn)
@@ -186,7 +212,7 @@ def search_flows_page(req: Request, q: str = "", f: str = "", saved: int = 0, ai
     try:
         spec = N.validate(spec_in, cfg)
     except N.SpecError as ex:
-        body = (tabs(INVESTIGATE_TABS, PATH) + banner + top + f"<div class='banner warn'>{e(str(ex))}</div>"
+        body = (tabs(INVESTIGATE_TABS, PATH) + banner + top + f"<div class='banner warn'>{e(_hint(ex))}</div>"
                 + _filters_form({k: v for k, v in spec_in.items() if k in N.FIELDS}) + saved_card)
         return page(req, "Search", body, "/netmon/investigations", scoped=False)
     chips = "".join(f"<span class='tag'>{e(x)}</span> " for x in N.describe(spec, cfg))
@@ -203,9 +229,9 @@ def search_flows_page(req: Request, q: str = "", f: str = "", saved: int = 0, ai
                                 + json.dumps({k: v for k, v in (res.get("params") or {}).items() if not k.startswith("fd_")}, default=str))
         meta = f"<p class='muted small'>{len(res['rows'])} row(s) in {res['ms']} ms. {e(res['note'])}</p>"
     except N.SpecError as ex:
-        table, tech, meta = f"<div class='banner warn'>{e(str(ex))}</div>", "", ""
-    except Exception as ex:
-        table, tech, meta = empty_state("unavailable", f" The data could not be read ({type(ex).__name__}). Try a shorter period."), "", ""
+        table, tech, meta = f"<div class='banner warn'>{e(_hint(ex))}</div>", "", ""
+    except Exception:
+        table, tech, meta = empty_state("unavailable", " The data could not be read. Try a shorter period."), "", ""
     save = "" if not meta else (f"""<details class="tech"><summary>Save this search</summary><form method=post action="/netmon/search/save" class="row">{csrf_field(req)}
 <input type=hidden name=question value="{e(question)}"><input type=hidden name=spec value="{e(json.dumps({k: v for k, v in spec.items() if not k.startswith('_')}))}">
 <label>Name<input name=name maxlength=80 required></label>{'<label><input type=checkbox name=shared value=1> Share with everyone</label>' if analyst else ''}
@@ -285,7 +311,7 @@ async def search_ai_run(req: Request):
     try:
         spec = N.ai_interpret(_ai(), u, q, str(f.get("digest", "")))
     except N.SpecError as ex:
-        return RedirectResponse(f"{PATH}?q={quote(q)}&msg={quote(str(ex))}", 303)
+        return RedirectResponse(f"{PATH}?q={quote(q)}&msg={quote(_hint(ex))}", 303)
     return RedirectResponse(f"{PATH}?{_qs(spec)}&ai=1&q={quote(q)}", 303)
 
 
@@ -299,7 +325,7 @@ async def search_save(req: Request):
         shared = bool(f.get("shared")) and ROLES[r] >= ROLES["analyst"]
         sid = N.save(conn, u, str(f.get("name", "")), str(f.get("question", "")), spec, shared)
     except (N.SpecError, ValueError) as ex:
-        raise HTTPException(400, str(ex))
+        raise HTTPException(400, _hint(ex))
     return RedirectResponse(f"{PATH}?saved={sid}&msg={quote('Saved.')}", 303)
 
 
@@ -312,8 +338,8 @@ async def search_saved_delete(req: Request, sid: int):
         N.delete(conn, sid, u, admin=ROLES[r] >= ROLES["admin"])
     except N.SpecError:
         raise HTTPException(404)
-    except PermissionError as ex:
-        raise HTTPException(403, str(ex))
+    except PermissionError:
+        raise HTTPException(403, "Only the owner or an admin can delete this search.")
     return RedirectResponse(f"{PATH}?msg={quote('Deleted.')}", 303)
 
 
@@ -328,7 +354,7 @@ async def search_saved_propose(req: Request, sid: int):
             raise HTTPException(404)
         N.propose(conn, sid, u, int(f.get("interval_m", 60)) * 60, int(f.get("threshold", 1)), str(f.get("severity", "medium")))
     except (N.SpecError, ValueError) as ex:
-        raise HTTPException(400, str(ex))
+        raise HTTPException(400, _hint(ex, "Check the interval, threshold and severity."))
     return RedirectResponse(f"{PATH}?msg={quote('Proposed. An admin reviews it before it runs.')}", 303)
 
 
@@ -372,7 +398,7 @@ async def search_saved_approve(req: Request, sid: int):
     try:
         N.approve(conn, sid, u, str(f.get("note", "")))
     except N.SpecError as ex:
-        raise HTTPException(400, str(ex))
+        raise HTTPException(400, _hint(ex, "Check the proposal status and detection limit."))
     return RedirectResponse(f"{PATH}?msg={quote('Approved: the detection runs from the next detector cycle.')}", 303)
 
 

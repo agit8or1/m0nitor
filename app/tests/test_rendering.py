@@ -216,3 +216,82 @@ def test_response_summary_omits_trigger_exceptions(monkeypatch):
     result = responder.run_once(force_dry=True)
     assert result["errors"] and "fixture/" in str(result["errors"])
     assert "private query detail" not in str(result) and result["candidates"] == 0
+
+
+def test_search_errors_hide_backend_details():
+    from unittest.mock import patch
+    from netmon import search_views as view
+
+    viewer = client("viewer1", VIEWPW)
+    marker = "synthetic-private-search-detail"
+    params = {"f": "1", "source": "traffic", "range": "24h", "country": "RU", "group": "device"}
+    for method in ("validate", "run"):
+        with patch.object(view.N, method, side_effect=view.N.SpecError(marker)) as operation:
+            response = viewer.get(view.PATH, params=params)
+        assert operation.called and response.status_code == 200
+        assert marker not in response.text and "Check the filters" in response.text
+        assert 'action="/netmon/search/save"' not in response.text
+    with patch.object(view.N, "run", side_effect=RuntimeError(marker)):
+        body = viewer.get(view.PATH, params=params).text
+    assert "could not be read" in body and "RuntimeError" not in body and marker not in body
+    body = viewer.get(view.PATH, params={**params, "port": "70000"}).text
+    assert "port out of range" in body
+
+
+def test_search_mutations_keep_errors_private():
+    from unittest.mock import patch
+    from netmon import search_views as view
+
+    viewer = client("viewer1", VIEWPW)
+    data = {"csrf": web.csrf_token(sid(viewer)), "q": "example"}
+    marker = "synthetic-private-service-detail"
+    with patch.object(view.N, "ai_interpret", side_effect=view.N.SpecError(marker)):
+        result = viewer.post("/netmon/search/ai/run", data=data, follow_redirects=False)
+    assert result.status_code == 303 and result.headers["location"].startswith(view.PATH + "?")
+    assert marker not in result.headers["location"]
+    with patch.object(view.N, "validate", side_effect=view.N.SpecError(marker)):
+        result = viewer.post("/netmon/search/save", data=data)
+    assert result.status_code == 400 and marker not in result.text
+    with patch.object(view.N, "delete", side_effect=PermissionError(marker)):
+        result = viewer.post("/netmon/search/saved/1/delete", data=data)
+    assert result.status_code == 403 and marker not in result.text
+    from test_web import ADMINPW
+    admin = client("admin", ADMINPW)
+    data = {"csrf": web.csrf_token(sid(admin))}
+    with (patch.object(view.N, "get", return_value={"owner": "admin"}), patch.object(view.N, "can_see", return_value=True),
+          patch.object(view.N, "propose", side_effect=view.N.SpecError(marker)) as propose,
+          patch.object(view.N, "approve", side_effect=view.N.SpecError(marker)) as approve):
+        for action, operation in [("propose", propose), ("approve", approve)]:
+            response = admin.post("/netmon/search/saved/1/" + action, data=data)
+            operation.assert_called_once()
+            assert response.status_code == 400 and marker not in response.text
+    assert viewer.post("/netmon/search/saved/1/approve", data={"csrf": web.csrf_token(sid(viewer))}).status_code == 403
+
+
+def test_firewall_failures_keep_private_responses_out_of_html():
+    from unittest.mock import patch
+    from test_web import ADMINPW
+
+    admin = client("admin", ADMINPW)
+    address = "192.0.2.40"
+    marker = "synthetic-private-firewall-detail"
+    data = {"csrf": web.csrf_token(sid(admin)), "address": address, "confirm": address, "reason": "test", "sites": "site-a"}
+    block = web.conn.execute(
+        "INSERT INTO blocks(address,alias,reason,requested_by,requested_at,status,impact,site,result) VALUES (?,?,?,?,?,?,?,?,?)",
+        (address, "fixture", "test", "admin", 1700000000, "failed", "[]", "site-a", marker),
+    ).lastrowid
+    web.conn.commit()
+    try:
+        url = f"/netmon/block/{block}"
+        for method, target, title in (("request_block", "/netmon/blocks", "Block refused"),
+                                      ("apply_block", url + "/apply", "Block failed"),
+                                      ("remove_block", url + "/remove", "Remove failed")):
+            with patch.object(web.blk, method, side_effect=web.blk.BlockError(marker)) as operation:
+                response = admin.post(target, data=data, follow_redirects=False)
+            operation.assert_called_once()
+            assert title in response.text and marker not in response.text
+        detail = admin.get(url)
+        assert detail.status_code == 200 and "failed" in detail.text and marker not in detail.text
+    finally:
+        web.conn.execute("DELETE FROM blocks WHERE id=?", (block,))
+        web.conn.commit()
