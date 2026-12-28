@@ -3,6 +3,14 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.03 — 2026-12-28
+
+### Security
+- Change comparisons, onboarding and firewall permission checks now keep backend
+  error details private. A failed probe no longer labels a privilege as missing.
+- Auto-response redirects encode the selected firewall anchor and keep invalid
+  form input out of browser history.
+
 ## v2.02 — 2026-12-28
 
 ### Security

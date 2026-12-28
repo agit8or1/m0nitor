@@ -65,12 +65,12 @@ def changes_page(req: Request, mode: str = "day", site: str = "all", span: str =
         a, b = (_ts(a0, tz), _ts(a1, tz)), (_ts(b0, tz), _ts(b1, tz))
     try:
         per = periods(mode, time.time(), sites[0], span, a, b, weeks)
-    except ValueError as ex:
-        raise HTTPException(400, str(ex))
+    except ValueError:
+        raise HTTPException(400, "Each period must end after its start and last at most 31 days.") from None
     try:
         res = ENGINE.compute(sites, per)
-    except Exception as ex:
-        return _page(req, mode, site, span, a0, a1, b0, b1, weeks, None, f"The comparison could not run: {type(ex).__name__}: {str(ex)[:200]}")
+    except Exception:
+        return _page(req, mode, site, span, a0, a1, b0, b1, weeks, None, "The comparison could not run. Check the data sources and try again.")
     return _page(req, mode, site, span, a0, a1, b0, b1, weeks, res)
 
 
@@ -179,8 +179,8 @@ def api_changes_top(req: Request):
                 top.update(t=time.time(), v={"items": [{k: x[k] for k in ("kind", "title", "detail", "confidence", "link")}
                                                      | {"device": (x.get("device") or {}).get("name")} for x in summarize(res["items"])[:3]],
                                            "total": len(res["items"]), "complete": res["complete"], "notes": res["notes"][:2]})
-            except Exception as ex:
-                top.update(t=time.time(), v={"error": f"{type(ex).__name__}"})
+            except Exception:
+                top.update(t=time.time(), v={"error": "Comparison unavailable."})
             finally:
                 top["busy"] = False
         access.spawn(run)       # keeps this request's firewall restriction

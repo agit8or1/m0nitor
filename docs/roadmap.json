@@ -1673,7 +1673,7 @@
   },
   {
    "id": "sec.web",
-   "note": "v1.94 adds synthetic regression tests for report intervals, incident links and search previews. v1.95 covers saved detection, wallboard and finding identifiers and search query encoding. v1.96 covers block actions and detection review output. v2.01 adds synthetic dashboard error privacy tests for filters, data queries, policy fallbacks, AI and health panels. v2.02 adds synthetic tests for inventory edits, firewall imports, interface suggestions and capacity errors. Prior validation does not cover these changes.",
+   "note": "v1.94 adds synthetic regression tests for report intervals, incident links and search previews. v1.95 covers saved detection, wallboard and finding identifiers and search query encoding. v1.96 covers block actions and detection review output. v2.01 adds synthetic dashboard error privacy tests for filters, data queries, policy fallbacks, AI and health panels. v2.02 adds synthetic tests for inventory edits, firewall imports, interface suggestions and capacity errors. v2.03 adds synthetic tests for change comparisons, onboarding, firewall permissions and auto-response redirects. Prior validation does not cover these changes.",
    "category": "security",
    "title": "CSRF protection, escaping and TLS front end",
    "release": "current",
