@@ -29,13 +29,13 @@ jobs:
           persist-credentials: false
       - name: install pip-audit (pinned)
         run: |
-          python3.12 -m venv /tmp/pa
-          /tmp/pa/bin/python -m pip install --require-hashes --only-binary=:all: -r scripts/advisory-requirements.txt
-          /tmp/pa/bin/python -m pip check
+          python3.12 -m venv "$RUNNER_TEMP/pa"
+          "$RUNNER_TEMP/pa/bin/python" -m pip install --require-hashes --only-binary=:all: -r scripts/advisory-requirements.txt
+          "$RUNNER_TEMP/pa/bin/python" -m pip check
       - name: audit ${{ matrix.lockfile }} (${{ matrix.service }})
         env:
           LOCKFILE: ${{ matrix.lockfile }}
           SERVICE: ${{ matrix.service }}
         run: |
-          /tmp/pa/bin/pip-audit -r "$LOCKFILE" --require-hashes --disable-pip \
+          "$RUNNER_TEMP/pa/bin/pip-audit" -r "$LOCKFILE" --require-hashes --disable-pip \
             --vulnerability-service "$SERVICE" --progress-spinner off --desc on

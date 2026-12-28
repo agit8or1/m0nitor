@@ -10,9 +10,10 @@ LOCK = "scripts/advisory-requirements.txt"
 class AdvisoryLock(unittest.TestCase):
     def test_install_requires_verified_wheels(self):
         workflow = (ROOT / ".github/workflows/advisories.yml").read_text()
+        self.assertIn('python3.12 -m venv "$RUNNER_TEMP/pa"', workflow)
         installs = [line.strip() for line in workflow.splitlines() if "pip install" in line]
-        self.assertEqual(installs, [f"/tmp/pa/bin/python -m pip install --require-hashes --only-binary=:all: -r {LOCK}"])
-        self.assertIn("/tmp/pa/bin/python -m pip check", workflow)
+        self.assertEqual(installs, [f'"$RUNNER_TEMP/pa/bin/python" -m pip install --require-hashes --only-binary=:all: -r {LOCK}'])
+        self.assertIn('"$RUNNER_TEMP/pa/bin/python" -m pip check', workflow)
 
     def test_both_services_cover_all_locks(self):
         workflow = (ROOT / ".github/workflows/advisories.yml").read_text()
@@ -22,7 +23,7 @@ class AdvisoryLock(unittest.TestCase):
             self.assertIn(LOCK, line)
         self.assertIn(f"lockfile: [app/requirements.lock, app/requirements-dev.lock, {LOCK}]", workflow)
         self.assertIn("service: [pypi, osv]", workflow)
-        self.assertIn('pip-audit -r "$LOCKFILE" --require-hashes --disable-pip', workflow)
+        self.assertIn('"$RUNNER_TEMP/pa/bin/pip-audit" -r "$LOCKFILE" --require-hashes --disable-pip', workflow)
 
     def test_every_record_is_exact_and_hashed(self):
         pins = set()
