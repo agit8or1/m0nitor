@@ -1721,7 +1721,7 @@
   },
   {
    "id": "sec.repo",
-   "note": "v2.06 separates read-only snapshot generation from submission. Offline regression tests cover permissions and both lockfiles. Live submission requires a main run.",
+   "note": "Dependency submission passed on main after #62. v2.10 verifies the CI scanner wheel hashes and adds its own lock to the PyPI and OSV checks. Offline tests cover installation and audit coverage.",
    "category": "security",
    "title": "Secret scanning, push protection and dependency advisories",
    "kind": "tooling",

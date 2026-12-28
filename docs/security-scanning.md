@@ -11,7 +11,7 @@ described in [TESTING.md](TESTING.md).
 | Gitleaks 8.30.1 | `ci` / secrets | full git history | any secret |
 | Ruff 0.8.4 | `ci` / lint | `app`, `scripts` | any lint error |
 | Tests (pytest) with coverage.py 7.18.0 | `ci` / test | synthetic fixtures, line + branch coverage of `app/netmon`; NAT and dedup scenarios against a throwaway ClickHouse | any failure, missing results, or coverage below the floors in `scripts/test_report.py` |
-| pip-audit 2.9.0 | `advisories` | runtime and dev lockfiles, PyPI and OSV databases | any advisory |
+| pip-audit 2.10.1 | `advisories` | runtime, dev and scanner lockfiles, PyPI and OSV databases | any advisory |
 | CodeQL (security-extended) | `codeql` | Python, browser JavaScript, GitHub Actions | analysis failure; results go to code-scanning alerts |
 | Semgrep 1.189.0 | `security` / semgrep | rulesets `p/python`, `p/security-audit`, `p/dockerfile`, `p/github-actions` | any finding, rule timeout or parse error |
 | Bandit 1.9.4 | `security` / bandit | `app/netmon`, `scripts`, `bench`, host Python scripts | medium or high severity not in the reviewed baseline |
@@ -45,6 +45,22 @@ therefore fail a run on unchanged code, which is intended.
 
 Report-only output, which never fails a job: Bandit low-severity findings, Trivy image vulnerabilities of every
 severity and vulture's lower-confidence candidates, so the full picture stays visible in the job logs.
+
+## Advisory scanner lock
+
+The scanner runs in its own Python 3.12 environment on Ubuntu x86_64. The initial
+[`scripts/advisory-requirements.txt`](../scripts/advisory-requirements.txt) uses the pip-audit dependency
+subset of the [verified scanner pins](https://github.com/agit8or1/clientst0r/blob/621c72937f8d0cb2cbc465a09a7f275518c1cf9d/scripts/ci/scanner-requirements.txt).
+It excludes unrelated tools and optional CycloneDX validation extras. No application image uses this lock.
+
+To refresh, review the desired pip-audit version, then regenerate the lock on that platform using an approved
+local uv installation. Review all version and hash changes before submitting. Require the clean wheel-only
+install, `pip check` and all six advisory jobs to pass.
+
+```sh
+echo 'pip-audit==2.10.1' | uv pip compile - --python-version 3.12 --generate-hashes --no-annotate --no-header -o scripts/advisory-requirements.txt
+python3 -m unittest scripts.test_advisory_lock
+```
 
 ## Running them locally
 

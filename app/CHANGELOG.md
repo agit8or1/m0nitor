@@ -3,6 +3,12 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.10 — 2026-12-28
+
+### Security
+- Verify the advisory scanner and its dependencies against pinned wheel hashes.
+  Check the scanner lock against PyPI and OSV alongside both application locks.
+
 ## v2.09 — 2026-12-28
 
 ### Security
