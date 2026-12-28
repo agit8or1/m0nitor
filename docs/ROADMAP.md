@@ -9,7 +9,7 @@ Not commitments; items are ordered roughly by value within each category. m0nito
   <img src="dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 63%" width="880">
 </picture>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v2.06, roadmap as of 2026-12-28). 21 future-release items and 10 verification tasks are listed but not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v2.07, roadmap as of 2026-12-28). 21 future-release items and 10 verification tasks are listed but not counted.
 
 Related: [how progress is measured](roadmap-methodology.md) · [vendor compatibility matrix](vendor-compatibility.md) · [field validation](field-validation.md) · [changelog](../CHANGELOG.md) · machine-readable: [roadmap.json](roadmap.json), [dev-status.json](dev-status.json)
 
@@ -243,8 +243,8 @@ Future releases (not counted): Guided Zeek sensor setup from the UI (`zeek.guide
 
 | Item | Implementation | Testing | Ready | Since | Notes |
 |---|---|---|---|---|---|
-| ExploitHound Threat Radar fetch (CISA KEV, EPSS, new CVEs) <sub>`ti.radar`</sub> | Implemented | Verified (production) | Ready |  |  |
-| IDS findings that cite exploited CVEs are marked <sub>`ti.ids-cve`</sub> | Implemented | Automated tests | Not yet |  | No IDS finding on the reference deployment has cited a radar CVE yet. Tests: `test_threatradar.py`. |
+| ExploitHound Threat Radar fetch (CISA KEV, EPSS, new CVEs) <sub>`ti.radar`</sub> | Implemented | Verified (production) | Ready |  | The dashboard uses fixed status messages for cached and manual fetch failures. Refresh audits record success or failure without exception text. |
+| IDS findings that cite exploited CVEs are marked <sub>`ti.ids-cve`</sub> | Implemented | Automated tests | Not yet |  | No IDS finding on the reference deployment has cited a radar CVE yet. Query failures show a warning without backend details or a false zero count. Tests: `test_threatradar.py`. |
 | Server software matched against current CVEs <sub>`ti.software`</sub> | Implemented | Automated tests | Not yet |  | Name matching only, no versions. Tests: `test_threatradar.py`. |
 | Retrospective threat hunt against indicator lists <sub>`ti.hunt`</sub> | Implemented | Verified (staging) | Ready | v1.45 | Staging: a 7-day hunt over 4 indicators took 12–18 s with matches tied to named devices. |
 | Optional address and domain reputation feeds for hunts <sub>`ti.feeds`</sub> | Implemented | Automated tests | Not yet |  | Admins add HTTPS indicator feeds (hunt.py feed_loop: HTTPS only, size-limited, replaced lists marked inactive); used by hunts, never by a finding alone. Tests: `test_hunt.py`. |

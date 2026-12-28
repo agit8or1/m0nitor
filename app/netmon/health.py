@@ -361,13 +361,13 @@ class Health:
         st = tr.data(self.conn)
         if not st.get("fetched"):
             return check("threatintel", "Enrichment", "Threat intelligence (ExploitHound Threat Radar)", "fail" if st.get("error") else "warn",
-                         "never fetched" + (f": {st['error']}" if st.get("error") else " yet"), limits=lim, action="Security → Threat intel")
+                         "last fetch failed, no data yet" if st.get("error") else "never fetched yet", limits=lim, action="Security → Threat intel")
         c = st.get("counts", {})
         stale = time.time() - st["fetched"] > 2 * ts["interval_hours"] * 3600 + 1800
         return check("threatintel", "Enrichment", "Threat intelligence (ExploitHound Threat Radar)", "warn" if stale or st.get("error") else "ok",
                      f"{sum(c.values()):,} CVEs ({c.get('confirmed', 0)} confirmed exploited, {c.get('predicted', 0)} predicted, "
                      f"{c.get('disclosed', 0)} new) · fetched {_age(st['fetched'])}", st["fetched"],
-                     f"last fetch failed: {st['error']}" if st.get("error") else "", lim, "Security → Threat intel")
+                     "last fetch failed" if st.get("error") else "", lim, "Security → Threat intel")
 
     def c_secrets(self, s):
         """Secrets at rest (netmon.secretbox): where the master key is, and anything still plaintext or unreadable."""
