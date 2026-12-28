@@ -28,6 +28,10 @@ described in [TESTING.md](TESTING.md).
 | actionlint 1.7.9 | `security` / workflows | workflow syntax, expressions and embedded shell | any error |
 | Dependabot | repository settings + `.github/dependabot.yml` | Python security updates; Actions updates; base-image digest and patch updates only, minor/major moves by hand (7-day cooldown) | — |
 
+Dependency submission runs on main. A read-only job checks the pins and builds a compact JSON snapshot.
+A separate job with the write access required by the dependency graph API checks the commit, ref, run ID and
+both manifests before submitting. It checks out no code and consumes the snapshot only as data.
+
 Required to merge into `main` (branch protection): `lint`, `test`, `secrets`, `bandit`, `semgrep`, `osv-scanner`,
 `trivy`, `shellcheck`, `workflows` and the three CodeQL `analyze` jobs. `pip-audit` is not required because it runs
 only when the lockfiles change; the `quality` jobs and `dependency-review` run on every pull request but are not yet

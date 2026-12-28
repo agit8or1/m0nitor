@@ -3,6 +3,13 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.06 — 2026-12-28
+
+### Security
+- Build the dependency snapshot with read-only permissions. Only the separate
+  submission job can write to the dependency graph. It checks the commit,
+  branch, run and both lockfiles without checking out repository code.
+
 ## v2.05 — 2026-12-28
 
 ### Security
