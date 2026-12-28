@@ -3,6 +3,7 @@
 Pages are thin: static/capacity.js renders from the JSON APIs below. Reads need the viewer role; saving a plan needs
 analyst; hardware corrections, discovery and manual device values need admin (all audited)."""
 import glob
+import re
 import json
 import os
 import threading
@@ -14,7 +15,8 @@ from urllib.parse import quote
 
 from . import capacity as C
 from . import fwres
-from .core import DATA_DIR, audit, get_setting, get_state, put_setting
+from .core import DATA_DIR, SITE_ID, audit, get_setting, get_state, put_setting
+from .navigation import message_redirect
 from .web import need_all_sites, app, cfg, check_csrf, conn, csrf_field, dash, e, need, page, user_of
 
 C.init(conn)
@@ -427,14 +429,14 @@ async def device_discover(req: Request, did: str):
     form = dict(await req.form())
     check_csrf(req, form.get("csrf", ""))
     d = dv.device(cfg, did)
-    if not d:
+    if not re.fullmatch(SITE_ID, did) or not d:
         raise HTTPException(404, "no such device")
     fields, steps = fwres.Refresher(cfg, None).refresh(conn, d)
     ok = sum(1 for s in steps if s[1])
     audit(conn, u, "device_resources_discovered", {"device": did, "fields": sorted(fields), "steps_ok": ok})
     C._cache.clear()
-    return RedirectResponse(f"/netmon/settings/devices/{did}/hardware?msg=" + quote(f"Discovery finished: {len(fields)} fields read, "
-                                                                                    f"{ok} of {len(steps)} steps answered."), 303)
+    msg = f"Discovery finished: {len(fields)} fields read, {ok} of {len(steps)} steps answered."
+    return message_redirect(app.url_path_for("device_hw_page", did=did), msg)
 
 
 @app.post("/netmon/settings/devices/{did}/hardware/manual")
@@ -443,8 +445,9 @@ async def device_manual(req: Request, did: str):
     u = need(req, "admin")
     form = dict(await req.form())
     check_csrf(req, form.get("csrf", ""))
-    if not dv.device(cfg, did):
+    if not re.fullmatch(SITE_ID, did) or not dv.device(cfg, did):
         raise HTTPException(404, "no such device")
+    target = app.url_path_for("device_hw_page", did=did)
     vals = {}
     for k, _, kind in fwres.MANUAL_FIELDS:
         raw = str(form.get(k, "")).strip()[:120]
@@ -454,9 +457,9 @@ async def device_manual(req: Request, did: str):
             try:
                 x = float(raw)
             except ValueError:
-                return RedirectResponse(f"/netmon/settings/devices/{did}/hardware?msg=" + quote(f"{k}: not a number"), 303)
-            if x < 0 or x > 1e7:
-                return RedirectResponse(f"/netmon/settings/devices/{did}/hardware?msg=" + quote(f"{k}: out of range"), 303)
+                return message_redirect(target, f"{k}: not a number")
+            if not 0 <= x <= 1e7:  # excludes NaN and infinities before conversion
+                return message_redirect(target, f"{k}: out of range")
             vals[k] = int(x * 1024 ** 3) if kind == "gb" else x
         elif kind.startswith("select:"):
             vals[k] = raw if raw in kind[7:].split(",") and raw != "unknown" else None
@@ -465,7 +468,7 @@ async def device_manual(req: Request, did: str):
     fwres.save_manual(conn, did, vals)
     audit(conn, u, "device_resources_manual", {"device": did, "fields": sorted(k for k, x in vals.items() if x is not None)})
     C._cache.clear()
-    return RedirectResponse(f"/netmon/settings/devices/{did}/hardware?msg=" + quote("Manual values saved. Discovered values are kept beside them."), 303)
+    return message_redirect(target, "Manual values saved. Discovered values are kept beside them.")
 
 
 # ------------------------------------------------------------------------------------------------ helpers

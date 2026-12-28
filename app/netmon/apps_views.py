@@ -3,10 +3,11 @@ new dependencies and outage impact. A list first; the picture is optional. Viewi
 from urllib.parse import quote, urlencode
 
 from fastapi import HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse
 
 from . import apps as A
 from .ux import DEVICE_TABS, ago, empty_state, fmt_local, tabs
+from .navigation import message_redirect
 from .web import ROLES, app, cfg, ch, check_csrf, conn, csrf_field, e, human_bytes, need, page, user_of
 
 CONF_TEXT = {"high": "seen regularly", "medium": "seen sometimes", "low": "seen once or rarely", "confirmed": "confirmed, not seen in this period"}
@@ -18,7 +19,7 @@ def _site(site):
 
 
 def _back(path, msg):
-    return RedirectResponse(f"{path}{'&' if '?' in path else '?'}msg={quote(msg)}", 303)
+    return message_redirect(path, msg)
 
 
 def _label(ip):

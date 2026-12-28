@@ -6,6 +6,7 @@ from urllib.parse import quote, urlencode
 
 from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
+from starlette.datastructures import URL
 
 from . import nlsearch as N
 from .ux import INVESTIGATE_TABS, empty_state, evidence_details, fmt_local, tabs
@@ -54,10 +55,10 @@ def _spec_from_query(qp):
     return spec
 
 
-def _qs(spec):
-    items = [(k, v) for k, v in spec.items() if k != "sites" and not k.startswith("_")]
+def _qs(spec, question):
+    items = [(k, v) for k, v in spec.items() if k not in ("sites", "f", "ai", "q", "msg") and not k.startswith("_")]
     items += [("sites", x) for x in spec.get("sites", [])]
-    return urlencode([("f", "1")] + items)
+    return urlencode([("f", "1"), *items, ("ai", "1"), ("q", question)])
 
 
 def _dev_html(ip):
@@ -313,7 +314,7 @@ async def search_ai_run(req: Request):
     except N.SpecError:
         # Never copy the failed question or service response into the Location header.
         return RedirectResponse(PATH + "?msg=AI+search+failed.+Preview+again+or+use+the+filters.", 303)
-    return RedirectResponse(f"{PATH}?{_qs(spec)}&ai=1&q={quote(q)}", 303)
+    return RedirectResponse(URL(path=PATH, query=_qs(spec, q)), 303)
 
 
 @app.post("/netmon/search/save")

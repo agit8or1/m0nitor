@@ -12,6 +12,7 @@ from . import identity as idn
 from . import incidents as inc
 from .notify import category
 from .ux import INVESTIGATE_TABS, conf_badge, device_html, empty_state, evidence_details, fmt_local, monitored, tabs
+from .navigation import message_redirect
 from .web import (RULE_LABEL, ROLES, app, cfg, ch, check_csrf, conn, csrf_field, e, need, page, sev, site_name, user_of)
 
 STATUS_LABEL = {"open": "Open", "investigating": "Investigating", "resolved": "Resolved"}
@@ -46,7 +47,7 @@ def _msg(msg):
 
 
 def _back(path, msg):
-    return RedirectResponse(f"{path}{'&' if '?' in path else '?'}msg={quote(msg)}", 303)
+    return message_redirect(path, msg)
 
 
 def _safe_back(back, iid):
