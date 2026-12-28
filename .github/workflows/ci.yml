@@ -43,6 +43,8 @@ jobs:
         run: node --test scripts/test_wallboard_navigation.cjs
       - name: dependency pins match the lockfiles the image installs
         run: python3 scripts/dep_snapshot.py --check
+      - name: advisory scanner lock and audit coverage
+        run: python3 -m unittest -v scripts/test_advisory_lock.py
       - name: dependency submission privilege boundary
         run: python3 -m unittest -v scripts/test_dependency_submission.py
       - name: development status is current (docs/roadmap.json -> generated files)

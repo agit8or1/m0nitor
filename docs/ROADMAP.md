@@ -9,7 +9,7 @@ Not commitments; items are ordered roughly by value within each category. m0nito
   <img src="dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 63%" width="880">
 </picture>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v2.09, roadmap as of 2026-12-28). 21 future-release items and 10 verification tasks are listed but not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v2.10, roadmap as of 2026-12-28). 21 future-release items and 10 verification tasks are listed but not counted.
 
 Related: [how progress is measured](roadmap-methodology.md) · [vendor compatibility matrix](vendor-compatibility.md) · [field validation](field-validation.md) · [changelog](../CHANGELOG.md) · machine-readable: [roadmap.json](roadmap.json), [dev-status.json](dev-status.json)
 
@@ -350,7 +350,7 @@ Future releases (not counted): Several collectors or ClickHouse shards for large
 | AI requests pseudonymize internal addresses; preview before sending <sub>`sec.ai-privacy`</sub> | Implemented | Verified (production) | Ready | v1.05 |  |
 | Patched third-party images <sub>`sec.images`</sub> | Implemented | Verified (production) | Ready | v1.25 |  |
 | Encrypted backup of data and secrets <sub>`sec.backup`</sub> | Implemented | Verified (production) | Ready | v1.27 |  |
-| Secret scanning, push protection and dependency advisories <sub>`sec.repo`</sub> | Implemented | Verified (ci) | Ready | v1.26 | v2.06 separates read-only snapshot generation from submission. Offline regression tests cover permissions and both lockfiles. Live submission requires a main run. |
+| Secret scanning, push protection and dependency advisories <sub>`sec.repo`</sub> | Implemented | Verified (ci) | Ready | v1.26 | Dependency submission passed on main after #62. v2.10 verifies the CI scanner wheel hashes and adds its own lock to the PyPI and OSV checks. Offline tests cover installation and audit coverage. |
 | Static analysis, dependency, container, shell and workflow scanners in CI (CodeQL, Semgrep, Bandit, OSV-Scanner, Trivy, ShellCheck, zizmor, actionlint) with an SBOM <sub>`sec.scanning`</sub> | Implemented | Verified (ci) | Ready | v1.75 | First CI run on pull request #27: every scanner executed and passed (Semgrep 239 rules on 204 files, CodeQL 0 alerts, SBOM uploaded); reviewed exceptions in docs/security-scanning.md. |
 | Weekly audit report, test coverage with floors, and a code quality ratchet (complexity, size, duplication, silent exception handlers, mypy, dead code) <sub>`sec.quality-audit`</sub> | Implemented | Automated tests | Not yet | v1.78 | Scripts are unit-tested and the baselines were measured locally (coverage 70.5 %, 167 complex functions, 63 mypy errors); the workflows have not yet run in CI. Tests: `test_quality_metrics.py`. |
 | Abuse list: repeated blocked scanners and attackers from findings, with dated reasons, review, export and a firewall feed <sub>`sec.abuse-list`</sub> | Implemented | Automated tests | Not yet | v1.80 | Unit and web tests; a dry run on a production database copy (read-only ClickHouse) listed about 10,600 addresses and held back about 1,200 in under 5 s. The OPNsense URL Table alias has not been tested against the feed yet. Tests: `test_abuse.py`. |
