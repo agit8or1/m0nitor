@@ -3,6 +3,14 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.12 — 2026-12-28
+
+### Security
+- Return to registered local routes after finding, firewall, hunt, identity,
+  replay and incident actions. Accept only the incident list filters the page
+  offers. Check replay identifiers before cancellation and keep inventory
+  messages in the query even when a fragment includes a question mark.
+
 ## v2.11 — 2026-12-28
 
 ### Security

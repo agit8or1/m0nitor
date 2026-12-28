@@ -2,6 +2,7 @@
 preview rule changes on synthetic scenarios and on retained data. Nothing here records, notifies or blocks.
 Running tests: analyst. Previewing rule changes: admin (the rules page)."""
 import json
+import re
 import time
 from urllib.parse import quote
 
@@ -207,7 +208,7 @@ async def dtest_replay_start(req: Request):
         jid = T.start_replay(cfg, ch, db_connect, s, rules_ov, det_ov, int(f.get("span", 86400)), u)
     except (ValueError, TypeError, OverflowError):
         raise HTTPException(400, "Check the proposed changes, the replay period and whether another replay is running.") from None
-    return RedirectResponse(f"{PATH}/replay/{jid}", 303)
+    return RedirectResponse(app.url_path_for("dtest_replay_page", jid=jid), 303)
 
 
 def _replay_html(st, live):
@@ -263,11 +264,14 @@ async def dtest_replay_cancel(req: Request, jid: str):
     need(req, "admin")
     f = await req.form()
     check_csrf(req, str(f.get("csrf", "")))
+    # Only the server-generated replay identifier is valid for cancellation.
+    if not re.fullmatch(r"r[0-9]+", jid):
+        raise HTTPException(404)
     j = T.job(jid)
     if not j:
         raise HTTPException(404)
     j.cancel.set()
-    return RedirectResponse(f"{PATH}/replay/{jid}", 303)
+    return RedirectResponse(app.url_path_for("dtest_replay_page", jid=jid), 303)
 
 
 def _last_replay(site):

@@ -1070,7 +1070,7 @@ async def alert_normal(req: Request, aid: int):
             audit(conn, u, "alert_status", {"ids": closed, "status": "closed", "reason": "marked normal"})
     conn.commit()
     # closed: back to the list it came from (it is gone from there now); otherwise stay on the finding
-    return RedirectResponse(safe_next(back) if closed and back else f"/netmon/alert/{aid}", 303)
+    return RedirectResponse(safe_next(back) if closed and back else app.url_path_for("alert_view", aid=aid), 303)
 
 
 def _normal_preview(req, a, exc, scope, form):
@@ -1124,7 +1124,7 @@ def alert_status(req: Request, aid: int, status: str = Form(...), back: str = Fo
         return JSONResponse({"ok": True, "id": aid, "status": status})
     # acked/closed drop off the open lists, so return to the list rather than leaving the user on the finding;
     # reopening from the finding page stays there, from a list button (Unack) it returns to that list
-    return RedirectResponse(safe_next(back) if back and (status != "open" or list) else f"/netmon/alert/{aid}", 303)
+    return RedirectResponse(safe_next(back) if back and (status != "open" or list) else app.url_path_for("alert_view", aid=aid), 303)
 
 
 @app.post("/netmon/alerts/ack")
@@ -1385,7 +1385,7 @@ def request_block(req: Request, address: str = Form(...), reason: str = Form(...
         bid = blk.request_block(conn, det, u, address, reason, int(alert_id) if alert_id.isdigit() else None, sites)
     except blk.BlockError:
         return page(req, "Block refused", "<div class='banner bad'>Check the address, allowed range, reason and firewall selection.</div>", "/netmon/security", scoped=False)
-    return RedirectResponse(f"/netmon/block/{bid}", 303)
+    return RedirectResponse(app.url_path_for("block_view", bid=bid), 303)
 
 
 @app.get("/netmon/block/{bid}", response_class=HTMLResponse)
@@ -1434,7 +1434,7 @@ def block_apply(req: Request, bid: int, confirm: str = Form(...), csrf: str = Fo
         blk.apply_block(conn, cfg, u, bid)
     except blk.BlockError:
         return page(req, "Block failed", "<div class='banner bad'>Check the block and firewall state before retrying.</div>", "/netmon/security", scoped=False)
-    return RedirectResponse(f"/netmon/block/{bid}", 303)
+    return RedirectResponse(app.url_path_for("block_view", bid=bid), 303)
 
 
 @app.post("/netmon/block/{bid}/remove")
@@ -1445,7 +1445,7 @@ def block_remove(req: Request, bid: int, csrf: str = Form("")):
         blk.remove_block(conn, cfg, u, bid)
     except blk.BlockError:
         return page(req, "Remove failed", "<div class='banner bad'>Verify removal on the firewall before retrying.</div>", "/netmon/security", scoped=False)
-    return RedirectResponse(f"/netmon/block/{bid}", 303)
+    return RedirectResponse(app.url_path_for("block_view", bid=bid), 303)
 
 
 # ---- users & audit ----------------------------------------------------------

@@ -3,8 +3,9 @@ labels for external addresses (labels:db: name, notes). config.yaml `assets:` on
 import ipaddress
 import re
 import time
-from urllib.parse import quote
+from urllib.parse import parse_qsl, quote, urlencode
 
+from starlette.datastructures import URL
 from fastapi import Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
@@ -272,13 +273,11 @@ def vip_sync_now(req: Request, csrf: str = Form("")):
 
 
 def back_to(url, msg):
-    url = safe_next(url or "/netmon/settings/inventory")
-    sep = "&" if "?" in url else "?"
-    frag = ""
-    if "#" in url:
-        url, frag = url.split("#", 1)
-        frag = "#" + frag
-    return RedirectResponse(f"{url}{sep}msg={quote(msg)}{frag}", 303)
+    target = URL(safe_next(url or "/netmon/settings/inventory"))
+    # Keep repeated filters, but only the current operation may supply the banner.
+    fields = [(k, v) for k, v in parse_qsl(target.query, keep_blank_values=True) if k != "msg"]
+    fields.append(("msg", msg))
+    return RedirectResponse(target.replace(query=urlencode(fields, quote_via=quote)), 303)
 
 
 @app.post("/netmon/names")
