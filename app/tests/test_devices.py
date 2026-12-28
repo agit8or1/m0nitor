@@ -132,3 +132,39 @@ def test_log_activity_attributes_rows_without_device_to_site_firewall():
     ch = CH()
     assert devices.log_activity(ch) == {"site-a": 1793448000}
     assert ch.sql.count("if(device = '', site, device)") == 5      # all five event tables
+
+
+def test_snmp_redirect_privacy():
+    from unittest.mock import patch
+    from netmon import counters
+
+    a = client("admin", ADMINPW)
+    v = client("viewer1", VIEWPW)
+    path = "/netmon/settings/devices/site-a"
+    target = path + "/snmp-test"
+    marker = "synthetic-private-snmp"
+    fixture = {"id": "site-a", "snmp": {"host": "192.0.2.25"}}
+    with patch.object(devices, "device", return_value=fixture), patch.object(counters, "snmp_get") as read:
+        assert post(v, target, {}).status_code == 403
+        assert a.post(target, data={"csrf": "wrong"}).status_code == 403
+        read.assert_not_called()
+        read.return_value = [marker, "private-uptime"]
+        for failure, message in [(None, "SNMP OK"), (RuntimeError(marker), "SNMP failed")]:
+            read.side_effect = failure
+            response = post(a, target, {})
+            location = unquote(response.headers["location"])
+            assert response.status_code == 303 and location.startswith(path + "?msg=" + message)
+            assert marker not in location and "private-uptime" not in location
+        assert read.call_count == 2
+
+
+def test_device_redirect_rejects_invalid_ids():
+    from unittest.mock import patch
+    from netmon import counters
+
+    a = client("admin", ADMINPW)
+    with patch.object(devices, "device", return_value={"id": "bad?id", "snmp": {"host": "192.0.2.25"}}), \
+            patch.object(counters, "snmp_get") as read:
+        response = post(a, "/netmon/settings/devices/bad%3Fid/snmp-test", {})
+        assert response.status_code == 404 and "location" not in response.headers
+        read.assert_not_called()
