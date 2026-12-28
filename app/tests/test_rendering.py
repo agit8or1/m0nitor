@@ -295,3 +295,63 @@ def test_firewall_failures_keep_private_responses_out_of_html():
     finally:
         web.conn.execute("DELETE FROM blocks WHERE id=?", (block,))
         web.conn.commit()
+
+
+def test_incident_returns_only_to_known_filters():
+    from netmon.incident_views import _safe_back
+
+    for status in ("all", "open", "resolved", "active", "investigating"):
+        for suffix in ("", "&mine=1"):
+            back = "/netmon/incidents?status=" + status + suffix
+            assert _safe_back(back, 42) == back
+    for back in ("//example.invalid", "/netmon/incidents?status=all&msg=Saved", "/netmon/incidents?mine=2",
+                 "/netmon/incidents?status=open&status=resolved", "/netmon/incidents?status=unknown"):
+        assert _safe_back(back, 42) == "/netmon/incidents/42"
+
+
+def test_inventory_message_precedes_fragment():
+    from netmon.inventory import back_to
+
+    assert back_to("/netmon/settings/inventory#add?x", "a&b").headers["location"] == "/netmon/settings/inventory?msg=a%26b#add?x"
+    assert back_to("/netmon/servers?q=a#labels", "ok").headers["location"] == "/netmon/servers?q=a&msg=ok#labels"
+    assert back_to("//example.invalid", "ok").headers["location"] == "/?msg=ok"
+
+
+def test_cancel_redirects_use_local_records():
+    from unittest.mock import Mock, patch
+    from netmon import dtest_views as replay, hunt_views as hunt
+    from test_web import ADMINPW
+
+    admin = client("admin", ADMINPW)
+    data = {"csrf": web.csrf_token(sid(admin))}
+    job = Mock()
+    with patch.object(replay.T, "job", return_value=job):
+        invalid = admin.post(replay.PATH + "/replay/bad%3Fid/cancel", data=data, follow_redirects=False)
+        assert invalid.status_code == 404
+        job.cancel.set.assert_not_called()
+        url = replay.PATH + "/replay/r12345"
+        result = admin.post(url + "/cancel", data=data, follow_redirects=False)
+        assert result.status_code == 303 and result.headers["location"] == url
+        job.cancel.set.assert_called_once()
+    with patch.object(hunt, "_run") as lookup, patch.object(hunt.H, "cancel") as cancel:
+        result = admin.post("/netmon/hunt/31/cancel", data=data, follow_redirects=False)
+        assert result.status_code == 303 and result.headers["location"] == "/netmon/hunt/31"
+        lookup.assert_called_once_with(31, "id")
+        cancel.assert_called_once()
+
+
+def test_local_mutation_destinations():
+    from unittest.mock import patch
+    from netmon import identity_views
+    from test_web import ADMINPW
+
+    admin = client("admin", ADMINPW)
+    data = {"csrf": web.csrf_token(sid(admin))}
+    with patch.object(identity_views.idn, "rename") as rename:
+        result = admin.post("/netmon/identities/21/rename", data={**data, "name": "fixture"}, follow_redirects=False)
+        assert result.status_code == 303 and result.headers["location"] == "/netmon/identities/21?msg=Saved."
+        rename.assert_called_once()
+    with patch.object(web.blk, "remove_block") as remove:
+        result = admin.post("/netmon/block/32/remove", data=data, follow_redirects=False)
+        assert result.status_code == 303 and result.headers["location"] == "/netmon/block/32"
+        remove.assert_called_once()

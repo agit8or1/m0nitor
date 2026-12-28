@@ -173,7 +173,8 @@ def identity_page(req: Request, iid: int, msg: str = ""):
     return page(req, f"Device #{iid}", body, "/netmon/servers", scoped=False)
 
 
-def _back(path, msg):
+def _back(iid, msg):
+    path = app.url_path_for("identity_page", iid=iid) if iid is not None else app.url_path_for("identities_page")
     return RedirectResponse(f"{path}?msg={quote(msg)}", 303)
 
 
@@ -185,7 +186,7 @@ def post_merge(req: Request, keep: int = Form(...), gone: int = Form(...), reaso
         n = idn.merge(conn, keep, gone, u, reason[:200])
     except ValueError as ex:
         raise HTTPException(400, str(ex))
-    return _back(f"/netmon/identities/{idn.resolve(conn, keep)}", f"Merged device #{gone} ({n} records). You can undo it from #{gone}.")
+    return _back(idn.resolve(conn, keep), f"Merged device #{gone} ({n} records). You can undo it from #{gone}.")
 
 
 @app.post("/netmon/identities/{iid}/unmerge")
@@ -196,7 +197,7 @@ def post_unmerge(req: Request, iid: int, csrf: str = Form("")):
         idn.unmerge(conn, iid, u)
     except ValueError as ex:
         raise HTTPException(400, str(ex))
-    return _back(f"/netmon/identities/{iid}", "Merge undone.")
+    return _back(iid, "Merge undone.")
 
 
 @app.post("/netmon/identities/{iid}/separate")
@@ -209,7 +210,7 @@ async def post_separate(req: Request, iid: int):
         new = idn.separate(conn, iid, rows, u, str(form.get("reason", ""))[:200])
     except ValueError as ex:
         raise HTTPException(400, str(ex))
-    return _back(f"/netmon/identities/{new}", f"Separated into a new device #{new}.")
+    return _back(new, f"Separated into a new device #{new}.")
 
 
 @app.post("/netmon/identities/{iid}/rename")
@@ -217,7 +218,7 @@ def post_rename(req: Request, iid: int, name: str = Form(""), csrf: str = Form("
     u = need(req, "admin")
     check_csrf(req, csrf)
     idn.rename(conn, iid, name, u)
-    return _back(f"/netmon/identities/{iid}", "Saved.")
+    return _back(iid, "Saved.")
 
 
 @app.post("/netmon/identities/suggestion/{sid}")
@@ -228,4 +229,4 @@ def post_suggestion(req: Request, sid: int, status: str = Form(...), csrf: str =
         idn.decide(conn, sid, status, u)
     except ValueError as ex:
         raise HTTPException(400, str(ex))
-    return _back("/netmon/identities", "Recorded.")
+    return _back(None, "Recorded.")

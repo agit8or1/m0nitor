@@ -51,9 +51,12 @@ def _back(path, msg):
 
 def _safe_back(back, iid):
     """Only return to the incidents list or this incident (never an arbitrary URL)."""
-    if back.startswith("/netmon/incidents?") and all(c.isalnum() or c in "/?=&_" for c in back):
-        return back
-    return f"/netmon/incidents/{iid}"
+    for status in ("active", "open", "investigating", "resolved", "all"):
+        for suffix in ("", "&mine=1"):
+            target = f"/netmon/incidents?status={status}{suffix}"
+            if back == target:
+                return target
+    return str(app.url_path_for("incident_page", iid=iid))
 
 
 def _quick_form(req, i, back):
@@ -290,7 +293,7 @@ def incident_update(req: Request, iid: int, status: str = Form(""), assignee: st
                          note=note.strip() or None, close_findings=bool(close_findings))
     except ValueError as ex:
         raise HTTPException(400, str(ex))
-    return _back(f"/netmon/incidents/{iid}", "Saved." if ch_ or note.strip() else "Nothing changed.")
+    return _back(app.url_path_for("incident_page", iid=iid), "Saved." if ch_ or note.strip() else "Nothing changed.")
 
 
 @app.post("/netmon/incidents/{iid}/dismiss")
@@ -329,7 +332,7 @@ def incident_add(req: Request, iid: int, alert_id: str = Form(...), reason: str 
         inc.link(conn, iid, _int(alert_id), u, (reason.strip() or f"added by {u}")[:200])
     except ValueError as ex:
         raise HTTPException(400, str(ex))
-    return _back(f"/netmon/incidents/{iid}", f"Finding #{_int(alert_id)} added.")
+    return _back(app.url_path_for("incident_page", iid=iid), f"Finding #{_int(alert_id)} added.")
 
 
 @app.post("/netmon/incidents/{iid}/remove")
@@ -341,7 +344,7 @@ def incident_remove(req: Request, iid: int, alert_id: str = Form(...), csrf: str
         inc.unlink(conn, iid, _int(alert_id), u)
     except ValueError as ex:
         raise HTTPException(400, str(ex))
-    return _back(f"/netmon/incidents/{iid}", f"Finding #{_int(alert_id)} split out. It stays a separate finding.")
+    return _back(app.url_path_for("incident_page", iid=iid), f"Finding #{_int(alert_id)} split out. It stays a separate finding.")
 
 
 @app.post("/netmon/incidents/{iid}/merge")
@@ -354,7 +357,7 @@ def incident_merge(req: Request, iid: int, other: str = Form(...), csrf: str = F
         inc.merge(conn, iid, _int(other), u)
     except ValueError as ex:
         raise HTTPException(400, str(ex))
-    return _back(f"/netmon/incidents/{iid}", f"Incident #{_int(other)} merged into this one.")
+    return _back(app.url_path_for("incident_page", iid=iid), f"Incident #{_int(other)} merged into this one.")
 
 
 @app.post("/netmon/incidents/new")
@@ -368,9 +371,9 @@ def incident_new(req: Request, alert_id: str = Form(...), csrf: str = Form("")):
     _not_in_hidden(a["id"])
     old = inc.incident_of(conn, a["id"])
     if old:
-        return RedirectResponse(f"/netmon/incidents/{old}", 303)
+        return RedirectResponse(app.url_path_for("incident_page", iid=old), 303)
     iid = inc.create(conn, cfg, [a], u, f"started by {u}")
-    return _back(f"/netmon/incidents/{iid}", "Incident started. Add related findings under Group or merge.")
+    return _back(app.url_path_for("incident_page", iid=iid), "Incident started. Add related findings under Group or merge.")
 
 
 @app.get("/netmon/incidents/{iid}/export.json")

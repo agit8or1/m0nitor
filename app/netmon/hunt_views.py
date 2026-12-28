@@ -192,7 +192,7 @@ async def run_hunt(req: Request):
     except ValueError as ex:
         raise HTTPException(409, str(ex))
     H.start(cfg, ch, rid)
-    return RedirectResponse(f"/netmon/hunt/{rid}", 303)
+    return RedirectResponse(app.url_path_for("hunt_result", rid=rid), 303)
 
 
 @app.post("/netmon/hunt/{rid}/cancel")
@@ -201,7 +201,7 @@ def cancel_hunt(req: Request, rid: int, csrf: str = Form("")):
     check_csrf(req, csrf)
     _run(rid, "id")
     H.cancel(conn, rid, u)
-    return RedirectResponse(f"/netmon/hunt/{rid}", 303)
+    return RedirectResponse(app.url_path_for("hunt_result", rid=rid), 303)
 
 
 @app.get("/netmon/api/hunt/{rid}")
