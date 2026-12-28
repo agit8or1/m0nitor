@@ -20,6 +20,7 @@ import ipaddress
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -150,28 +151,19 @@ def render_caddy(text, mon):
 
 def apply_caddy(new):
     """Validate the new Caddyfile in a throwaway container, swap it in, restart Caddy; restore the old file on failure."""
-    old = open(CADDYFILE).read()
+    old, st = read_config(CADDYFILE)
     if new is None or new == old:
         return False
-    image = re.search(r"(?m)^\s*image:\s*(\S+)", open(CADDY_DIR + "/docker-compose.yml").read()).group(1)
-    st = os.stat(CADDYFILE)
-    tmp = CADDYFILE + ".netmon-new"
-    with open(tmp, "w") as f:
-        f.write(new)
-    os.chmod(tmp, st.st_mode & 0o777)
-    os.chown(tmp, st.st_uid, st.st_gid)
-    try:
+    with open(CADDY_DIR + "/docker-compose.yml") as compose:
+        image = re.search(r"(?m)^\s*image:\s*(\S+)", compose.read()).group(1)
+    with staged_config(CADDYFILE, new, st) as tmp:
         run(["docker", "run", "--rm", "--network", "none", "-v", f"{tmp}:/etc/caddy/Caddyfile:ro", image,
              "caddy", "validate", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"])
-    except RuntimeError:
-        os.unlink(tmp)
-        raise
-    os.replace(tmp, CADDYFILE)   # new inode: the single-file bind mount needs a container restart to see it
+        os.replace(tmp, CADDYFILE)   # a single-file bind mount needs a restart to see the new inode
     try:
         run(["docker", "compose", "restart", "caddy"], cwd=CADDY_DIR)
     except RuntimeError:
-        write_if_changed(CADDYFILE, old, st.st_mode & 0o777)
-        os.chown(CADDYFILE, st.st_uid, st.st_gid)
+        write_if_changed(CADDYFILE, old)
         run(["docker", "compose", "restart", "caddy"], cwd=CADDY_DIR, check=False)
         raise
     return True
@@ -317,15 +309,48 @@ def ufw_syslog(sites, devices=()):
     return changed
 
 
-def write_if_changed(path, text, mode=0o644):
-    old = open(path).read() if os.path.exists(path) else None
+def read_config(path):
+    """Read content and permissions from the same regular file in a trusted host directory."""
+    def no_links(name, flags):
+        return os.open(name, flags | os.O_NOFOLLOW | os.O_NONBLOCK)
+
+    with open(path, opener=no_links) as f:
+        st = os.fstat(f.fileno())
+        if not stat.S_ISREG(st.st_mode):
+            raise Invalid("expected a regular configuration file")
+        if "system.posix_acl_access" in os.listxattr(f.fileno()):
+            raise Invalid("custom configuration ACL requires manual review")
+        return f.read(), st
+
+
+@contextlib.contextmanager
+def staged_config(path, text, st, ceiling=0o644):
+    """New files stay private. Replacements may retain existing service readers, never add them."""
+    tmp = tempfile.NamedTemporaryFile(mode="w", dir=os.path.dirname(path), delete=False)
+    try:
+        with tmp:
+            tmp.write(text)
+            tmp.flush()
+            if st is not None:
+                if "system.posix_acl_access" in os.listxattr(tmp.fileno()):
+                    raise Invalid("inherited configuration ACL requires manual review")
+                os.fchown(tmp.fileno(), st.st_uid, st.st_gid)
+                os.fchmod(tmp.fileno(), stat.S_IMODE(st.st_mode) & ceiling)
+        yield tmp.name
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(tmp.name)
+
+
+def write_if_changed(path, text, ceiling=0o644):
+    try:
+        old, st = read_config(path)
+    except FileNotFoundError:
+        old, st = None, None
     if old == text:
         return False
-    tmp = path + ".netmon-tmp"
-    with open(tmp, "w") as f:
-        f.write(text)
-    os.chmod(tmp, mode)
-    os.replace(tmp, path)
+    with staged_config(path, text, st, ceiling) as tmp:
+        os.replace(tmp, path)
     return True
 
 

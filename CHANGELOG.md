@@ -3,6 +3,13 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.00 — 2026-12-27
+
+### Security
+- The site helper stages configuration updates in private temporary files. Replacing
+  a file preserves its owner and group without adding readers. New files are private.
+  Caddy validation and rollback use the same safeguards. Update the installed helper.
+
 ## v1.99 — 2026-12-27
 
 ### Security

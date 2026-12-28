@@ -232,7 +232,7 @@
    "testing": "verified",
    "evidence": "production",
    "readiness": "ready",
-   "note": "Host firewall rendered from the configured sites (netmon-apply-sites). v1.99 tests owner-only status writes in scripts/test_output_permissions.py with synthetic files only."
+   "note": "Host firewall rendered from the configured sites (netmon-apply-sites). v1.99 tests owner-only status writes in scripts/test_output_permissions.py with synthetic files only. v2.00 adds synthetic tests for configuration permissions and Caddy rollback. No live validation."
   },
   {
    "id": "col.multi-site",

@@ -36,6 +36,11 @@ Ubuntu 24.04 with Docker Engine + compose plugin, ufw and rsyslog. Paths assume 
    `0600` for the app (UID and GID 10001). Update the installed helpers on upgrade. Existing files
    keep their previous permissions until each helper next writes successfully. Check ownership
    and mode after that write. A custom `NETMON_HOSTINFO` destination retains the caller's ownership.
+   From v2.00, use regular configuration files in trusted host directories. The site helper
+   rejects symbolic links on replacement. New configuration files are private to the helper
+   owner. Replacements retain the existing owner, group and read access up to mode `0644`
+   (`0640` for ufw). Review existing permissions separately. If a service runs as a different
+   user, verify its group can read the required files. The helper stops on custom POSIX access ACLs during replacement to avoid changing their meaning.
 7. **ufw:** allow 22 and 443 from management networks only; the helper adds the per-device flow (2055, 4739, 6343) and syslog (5514) rules.
 8. **Firewall side:** [opnsense-setup.md](opnsense-setup.md). Then check the Coverage page.
 9. **2FA:** TOTP 2FA is optional by default (`require_2fa` is off). Enroll your own account, then click

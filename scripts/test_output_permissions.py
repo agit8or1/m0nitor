@@ -162,3 +162,94 @@ class HostOutputPermissions(unittest.TestCase):
             self.info()
         handoff.assert_not_called()
         self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), 0o600)
+
+
+class ConfigurationPermissions(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.config = self.root / "config"
+        helper = Path(__file__).resolve().parents[1] / "host" / "netmon-apply-sites"
+        self.write = runpy.run_path(str(helper))["write_if_changed"]
+        self.apply = self.write.__globals__["apply_caddy"]
+
+    def test_new_file_private_even_under_permissive_umask(self):
+        old = os.umask(0)
+        try:
+            self.assertTrue(self.write(str(self.config), "new"))
+        finally:
+            os.umask(old)
+        self.assertEqual(stat.S_IMODE(self.config.stat().st_mode), 0o600)
+
+    def test_replacement_never_adds_readers_or_loses_service_group(self):
+        for mode in (0o600, 0o640, 0o644, 0o400):
+            with self.subTest(mode=mode):
+                self.config.unlink(missing_ok=True)
+                self.config.write_text("old")
+                self.config.chmod(mode)
+                before = self.config.stat()
+                self.assertTrue(self.write(str(self.config), "updated"))
+                after = self.config.stat()
+                self.assertEqual((after.st_uid, after.st_gid), (before.st_uid, before.st_gid))
+                self.assertEqual(stat.S_IMODE(after.st_mode), mode)
+                self.assertFalse(self.write(str(self.config), "updated"))
+                self.assertEqual(self.config.stat().st_ino, after.st_ino)
+
+    def test_refuse_to_drop_or_expand_custom_acl(self):
+        self.config.write_text("previous")
+        for acl in ([["system.posix_acl_access"]], [[], ["system.posix_acl_access"]]):
+            with patch.object(os, "listxattr", side_effect=acl), self.assertRaises(self.write.__globals__["Invalid"]):
+                self.write(str(self.config), "updated")
+            self.assertEqual(self.config.read_text(), "previous")
+            self.assertEqual(set(self.root.iterdir()), {self.config})
+
+    def test_firewall_ceiling_cannot_add_group_read(self):
+        self.config.touch(mode=0o600)
+        self.write(str(self.config), "rules", 0o640)
+        self.assertEqual(stat.S_IMODE(self.config.stat().st_mode), 0o600)
+        self.config.chmod(0o644)
+        self.write(str(self.config), "other rules", 0o640)
+        self.assertEqual(stat.S_IMODE(self.config.stat().st_mode), 0o640)
+
+    def test_destination_link_refused_without_touching_target(self):
+        target = self.root / "unrelated"
+        target.write_text("untouched")
+        self.config.symlink_to(target)
+        with self.assertRaises(OSError):
+            self.write(str(self.config), "settings")
+        self.assertEqual(target.read_text(), "untouched")
+        self.assertTrue(self.config.is_symlink())
+
+    def test_legacy_temp_path_is_never_opened(self):
+        target = self.root / "unrelated"
+        target.write_text("untouched")
+        legacy = self.root / "config.netmon-tmp"
+        legacy.symlink_to(target)
+        self.write(str(self.config), "settings")
+        self.assertEqual(target.read_text(), "untouched")
+        self.assertTrue(legacy.is_symlink())
+
+    def test_failed_replace_cleans_up_and_keeps_old_content(self):
+        self.config.write_text("previous")
+        with patch.object(os, "replace", side_effect=PermissionError), self.assertRaises(PermissionError):
+            self.write(str(self.config), "uncommitted")
+        self.assertEqual(self.config.read_text(), "previous")
+        self.assertEqual(set(self.root.iterdir()), {self.config})
+
+    def test_caddy_validation_and_rollback_use_private_files(self):
+        self.config.write_text("previous")
+        self.config.chmod(0o600)
+        compose = self.root / "docker-compose.yml"
+        compose.write_text("image: example.invalid/test")
+        old_name = self.root / "config.netmon-new"
+        old_name.write_text("unrelated")
+        for fail_at in (0, 1):
+            with self.subTest(fail_at=fail_at):
+                run = Mock(side_effect=[None] * fail_at + [RuntimeError("synthetic"), None])
+                with patch.dict(self.apply.__globals__, CADDY_DIR=str(self.root), CADDYFILE=str(self.config), run=run), self.assertRaises(RuntimeError):
+                    self.apply("proposed")
+                self.assertEqual(self.config.read_text(), "previous")
+                self.assertEqual(stat.S_IMODE(self.config.stat().st_mode), 0o600)
+                self.assertEqual(set(self.root.iterdir()), {self.config, compose, old_name})
+                self.assertEqual(old_name.read_text(), "unrelated")
