@@ -1473,8 +1473,8 @@ def api_lan_candidates(req: Request, sid: str):
         raise HTTPException(404)
     try:
         return {"ok": True, "interfaces": lan_candidates(dash.ch, site)}
-    except Exception as ex:   # ClickHouse down: the form still works without suggestions
-        return {"ok": False, "error": str(ex)[:200], "interfaces": []}
+    except Exception:   # ClickHouse down: the form still works without suggestions
+        return {"ok": False, "error": "Interface suggestions unavailable.", "interfaces": []}
 
 
 @app.post("/netmon/settings/sites/{sid}/delete")

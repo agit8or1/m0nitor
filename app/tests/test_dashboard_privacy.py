@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 
 from fastapi import HTTPException
 from netmon import web  # noqa: F401  (load web before views for route registration)
-from netmon import views
+from netmon import admin, capacity, capacity_views, inventory, views
 
 MARKER = "synthetic-internal-detail"
 
@@ -89,3 +89,105 @@ class DashboardPrivacy(unittest.TestCase):
         self.assertIn("errors 1", body)
         self.assertIn("SNMP poll failed.", body)
         self.assertNotIn(MARKER, body)
+
+    def test_inventory_editor_errors_keep_status_and_guards(self):
+        req = SimpleNamespace(headers={"x-nm-fetch": "1"})
+        with (patch.object(inventory, "need_all_sites", return_value="tester") as need,
+              patch.object(inventory, "check_csrf") as csrf, patch.object(inventory, "user_of", return_value=("tester", "admin")),
+              patch.object(inventory, "save") as save):
+            for exc, status in ((PermissionError, 403), (ValueError, 400)):
+                save.side_effect = exc(MARKER)
+                self.check_failure(inventory.post_name(req, ip="10.0.0.1", csrf="token"), status)
+                csrf.assert_called_with(req, "token")
+                self.assertEqual(need.call_args.args[:2], (req, "analyst"))
+
+    def test_form_failures_do_not_reflect_exception_messages(self):
+        req = SimpleNamespace(headers={})
+        with (patch.object(inventory, "need_all_sites", return_value="tester"), patch.object(inventory, "check_csrf"),
+              patch.object(inventory, "user_of", return_value=("tester", "admin")),
+              patch.object(inventory, "save") as save, patch.object(inventory, "assign_role") as assign):
+            for handler, action, args in ((inventory.post_name, save, {"ip": "10.0.0.1", "back": "/netmon/settings/inventory#labels"}),
+                                          (inventory.post_roles, assign, {"ips": "10.0.0.1"})):
+                with self.subTest(handler=handler.__name__):
+                    action.side_effect = PermissionError(MARKER)
+                    with self.assertRaises(HTTPException) as denied:
+                        handler(req, **args)
+                    self.assertEqual(denied.exception.status_code, 403)
+                    self.assertNotIn(MARKER, denied.exception.detail)
+                    action.side_effect = ValueError(MARKER)
+                    result = handler(req, **args)
+                    self.assertEqual(result.status_code, 303)
+                    self.assertIn("Not%20saved", result.headers["location"])
+                    self.assertNotIn(MARKER, result.headers["location"])
+
+    def test_suggestions_preserve_fallbacks(self):
+        with (patch.object(admin, "need") as need, patch.object(admin, "cfg") as cfg,
+              patch.object(admin, "lan_candidates", side_effect=RuntimeError(MARKER))):
+            result = admin.api_lan_candidates(None, "test")
+            need.assert_called_once_with(None, "admin")
+            self.assertIs(result["ok"], False)
+            self.assertEqual(result["interfaces"], [])
+            self.assertNotIn(MARKER, result["error"])
+            cfg.site.return_value = None
+            with self.assertRaises(HTTPException) as unknown:
+                admin.api_lan_candidates(None, "missing")
+            self.assertEqual(unknown.exception.status_code, 404)
+        with (patch.object(inventory, "need_all_sites"), patch.object(inventory, "cfg"),
+              patch.object(inventory, "suggest_role", side_effect=RuntimeError(MARKER))):
+            result = inventory.api_role_suggest(None, "10.0.0.1")
+            self.assertIs(result["ok"], False)
+            self.assertNotIn("RuntimeError", result["error"])
+            self.assertNotIn(MARKER, result["error"])
+
+    def test_firewall_failures_do_not_persist_details(self):
+        from netmon import block
+        fw = Mock(spec=block.OPNsense, enabled=True)
+        with (patch.object(inventory, "cfg", sites=[{"id": "test"}]), patch.object(block, "enforcer", return_value=fw),
+              patch.object(inventory, "get_setting", return_value={}), patch.object(inventory, "put_setting"),
+              patch.object(inventory, "apply_assets"), patch("netmon.core.set_state") as state):
+            for key, calls in (("test", [OSError(MARKER)]), ("test:nat", [{"rows": []}, OSError(MARKER)])):
+                with self.subTest(key=key):
+                    fw._call.side_effect = calls
+                    result = inventory.sync_vips()
+                    self.assertTrue(result[key])
+                    self.assertNotIn(MARKER, str(result))
+                    self.assertEqual(state.call_args.args[2]["sites"], result)
+
+    def test_device_capacity_preserves_device_but_redacts_error(self):
+        device = {"id": "dev", "name": "synthetic"}
+        with (patch("netmon.devices.all_devices", return_value=[device]),
+              patch.object(capacity_views.fwres, "device_capacity", side_effect=OSError(MARKER)),
+              patch.object(capacity_views, "get_state", return_value=({}, None))):
+            data = capacity_views.environment({k: {} for k in ("cpu", "mem", "events", "flows")}, {}, {})
+        row, = data["devices"]
+        self.assertEqual(row["id"], "dev")
+        self.assertTrue(row["error"])
+        self.assertNotIn(MARKER, str(data))
+
+    def test_measurements_stay_unknown_on_provider_failures(self):
+        ch = Mock()
+        ch.query.side_effect = RuntimeError(MARKER)
+        with (patch.object(capacity, "hostinfo", return_value={}), patch.object(capacity, "_read", return_value=None),
+              patch.object(capacity, "disk_type", return_value={}), patch.object(capacity.os, "statvfs", side_effect=OSError()),
+              patch("httpx.get", side_effect=OSError(MARKER))):
+            disk = capacity.server_inventory(ch)["clickhouse_disk_total"]
+            lag = capacity.kafka_lag({"akvorado_metrics": {"outlet": "https://example.invalid"}})
+        for reading in (disk, lag):
+            self.assertEqual(reading["label"], "UNKNOWN")
+            self.assertIsNone(reading["value"])
+            self.assertNotIn(MARKER, str(reading))
+
+    def test_calibration_retains_prediction_without_error_details(self):
+        with patch.object(capacity, "workload_series", side_effect=RuntimeError(MARKER)):
+            result = capacity.series_or_empty(None, {}, 1, 2)
+        self.assertEqual(result[:4], ({}, [], {}, None))
+        self.assertTrue(result[4])
+        self.assertNotIn("RuntimeError", result[4])
+        self.assertNotIn(MARKER, result[4])
+        with (patch.object(capacity, "get_state", return_value=({"pred": {"cpu": 3}}, None)),
+              patch.object(capacity, "observe", side_effect=RuntimeError(MARKER)), patch.object(capacity, "set_state") as state):
+            self.assertIsNone(capacity.record_calibration(None, None, {}))
+        saved = state.call_args.args[2]
+        self.assertEqual(saved["pred"], {"cpu": 3})
+        self.assertTrue(saved["error"])
+        self.assertNotIn(MARKER, str(saved))
