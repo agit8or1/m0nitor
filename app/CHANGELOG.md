@@ -3,6 +3,12 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.07 — 2026-12-28
+
+### Security
+- Keep backend errors out of Threat intel, Coverage, redirects and refresh audit entries.
+  An unavailable IDS query now shows a warning without reporting zero matches.
+
 ## v2.06 — 2026-12-28
 
 ### Security

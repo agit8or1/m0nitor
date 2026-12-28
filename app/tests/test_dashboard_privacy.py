@@ -265,3 +265,76 @@ class GeoPrivacy(unittest.TestCase):
             self.assertTrue(st["error"])
             self.assertFalse(st["ok"])
             self.assertNotIn(MARKER, str(st))
+
+
+class IntelPrivacy(unittest.TestCase):
+    def render(self, query_result, state, msg=""):
+        from netmon import intel
+        with (patch.object(intel, "user_of", return_value=("viewer", "viewer")),
+              patch.object(intel, "cfg", sites=[]), patch.object(intel, "tabs", return_value=""),
+              patch.object(intel.tr, "settings", return_value={"url": "https://example.org"}),
+              patch.object(intel.tr, "data", return_value=state), patch.object(intel.tr, "lookup", return_value=[]),
+              patch("netmon.access.ch_restrict", return_value=("query", {})),
+              patch.object(intel.ch, "query", side_effect=[query_result]) as query,
+              patch.object(intel, "page", side_effect=lambda req, title, body, *a, **kw: body)):
+            body = intel.intel_page(None, msg)
+        query.assert_called_once_with("query", {})
+        return body
+
+    def test_ids_failure_is_private_and_distinct_from_no_matches(self):
+        body = self.render(RuntimeError(MARKER), {})
+        self.assertNotIn(MARKER, body)
+        self.assertIn("IDS alert data is unavailable", body)
+        self.assertNotIn("No IDS alert", body)
+        self.assertNotIn("0 CVE id(s)", body)
+        empty = self.render([], {})
+        self.assertIn("No IDS alert", empty)
+        self.assertIn("0 CVE id(s)", empty)
+        self.assertIn("1 CVE id(s)", self.render([{"c": "CVE-2025-1234"}], {}))
+
+    def test_cached_feed_errors_and_old_redirects_are_private(self):
+        body = self.render([], {"error": MARKER}, "Fetch failed: " + MARKER)
+        self.assertNotIn(MARKER, body)
+        self.assertIn("Last fetch failed", body)
+        self.assertIn("Fetched.", self.render([], {}, "fetched"))
+
+    def test_admin_redirects_and_audit_hide_failure_details(self):
+        from netmon import intel
+        with (patch.object(intel, "need", return_value="tester") as need, patch.object(intel, "check_csrf") as check,
+              patch.object(intel, "audit") as audit, patch.object(intel.tr, "refresh", return_value={"error": MARKER}),
+              patch.object(intel.tr, "save_settings", side_effect=ValueError(MARKER))):
+            for handler, code in [(intel.intel_refresh, "fetch-failed"), (intel.intel_settings, "invalid")]:
+                need.reset_mock()
+                check.reset_mock()
+                response = handler(None, csrf="token", **({"interval_hours": "6"} if code == "invalid" else {}))
+                need.assert_called_once_with(None, "admin")
+                check.assert_called_once_with(None, "token")
+                self.assertEqual(response.status_code, 303)
+                self.assertEqual(response.headers["location"], "/netmon/threat-intel?msg=" + code)
+                self.assertNotIn(MARKER, str(audit.call_args_list))
+        audit.assert_called_once_with(intel.conn, "tester", "threatintel_refresh", {"ok": False})
+
+    def test_successful_admin_actions_keep_status_and_audit(self):
+        from netmon import intel
+        settings = {"interval_hours": 12}
+        with (patch.object(intel, "need", return_value="tester"), patch.object(intel, "check_csrf"),
+              patch.object(intel, "audit") as audit, patch.object(intel.tr, "refresh", return_value={"error": ""}),
+              patch.object(intel.tr, "save_settings", return_value=settings)):
+            response = intel.intel_settings(None, interval_hours="12", csrf="token")
+            self.assertEqual(response.headers["location"], "/netmon/threat-intel?msg=saved")
+            audit.assert_called_once_with(intel.conn, "tester", "threatintel_settings", settings)
+            response = intel.intel_refresh(None, csrf="token")
+            self.assertEqual(response.headers["location"], "/netmon/threat-intel?msg=fetched")
+            audit.assert_called_with(intel.conn, "tester", "threatintel_refresh", {"ok": True})
+
+    def test_health_keeps_failure_and_degraded_states_private(self):
+        from netmon import health, threatradar
+        with (patch.object(threatradar, "settings", return_value={"enabled": True, "interval_hours": 6}),
+              patch.object(threatradar, "data") as data):
+            for fetched, expected in [(0, "fail"), (time.time(), "warn")]:
+                with self.subTest(expected=expected):
+                    data.return_value = {"error": MARKER, "fetched": fetched}
+                    status = health.Health.c_threatintel(SimpleNamespace(conn=None))
+                    self.assertEqual(status["state"], expected)
+                    self.assertNotIn(MARKER, str(status))
+                    self.assertIn("fetch failed", str(status))

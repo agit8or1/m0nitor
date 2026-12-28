@@ -1116,6 +1116,7 @@
    "implementation": "complete",
    "testing": "verified",
    "evidence": "production",
+   "note": "The dashboard uses fixed status messages for cached and manual fetch failures. Refresh audits record success or failure without exception text.",
    "readiness": "ready"
   },
   {
@@ -1129,7 +1130,7 @@
     "app/tests/test_threatradar.py"
    ],
    "readiness": "not_ready",
-   "note": "No IDS finding on the reference deployment has cited a radar CVE yet."
+   "note": "No IDS finding on the reference deployment has cited a radar CVE yet. Query failures show a warning without backend details or a false zero count."
   },
   {
    "id": "ti.software",

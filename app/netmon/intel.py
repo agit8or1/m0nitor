@@ -1,7 +1,6 @@
 """Security → Threat intel: ExploitHound Threat Radar feed status and settings, radar CVEs that name software your
 servers run, and CVEs cited by your IDS alerts. Enrichment only; see threatradar.py."""
 import time
-from urllib.parse import quote
 
 from fastapi import Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -11,6 +10,13 @@ from .admin import SECURITY_TABS, tabs
 from .core import audit
 from .detect import fmt_ts
 from .web import app, cfg, ch, check_csrf, conn, csrf_field, e, need, page, user_of
+
+MESSAGES = {
+    "saved": "Saved.",
+    "invalid": "Not saved. Check the fetch interval and feed settings.",
+    "fetched": "Fetched.",
+    "fetch-failed": "Fetch failed. Check feed availability and retry.",
+}
 
 BADGE = {"confirmed": ("sev s-critical", "KEV · exploited"), "predicted": ("sev s-serious", "EPSS · predicted"),
          "disclosed": ("sev s-warning", "new")}
@@ -42,8 +48,8 @@ def ids_cves(days=30):
               FROM netmon.ids_events WHERE ts > now() - INTERVAL {d:UInt32} DAY AND event_type = 'alert')
             GROUP BY c ORDER BY hits DESC LIMIT 500""", {"d": days}, cfg.sites)
         return ch.query(sql, p), ""
-    except Exception as ex:
-        return [], str(ex)[:200]
+    except Exception:
+        return [], "IDS alert data is unavailable. Try again later."
 
 
 def kev_date(h):
@@ -61,7 +67,8 @@ def intel_page(req: Request, msg: str = ""):
     c = st.get("counts", {})
     status = (f"{sum(c.values()):,} CVEs · {c.get('confirmed', 0)} confirmed exploited · {c.get('predicted', 0)} predicted · "
               f"{c.get('disclosed', 0)} newly disclosed · fetched {fmt_ts(st['fetched'])}" if st.get("fetched") else "Not fetched yet.")
-    err = f"<p class='warnline'>Last fetch failed: {e(st['error'])} (keeping the last good copy)</p>" if st.get("error") else ""
+    msg = MESSAGES.get(msg, "")
+    err = "<p class='warnline'>Last fetch failed. Any previously fetched data is retained.</p>" if st.get("error") else ""
     form = (f"""<form method=post action="/netmon/threat-intel/settings" class="stackform">{csrf_field(req)}
 <label class="check"><input type=checkbox name=enabled value=1 {'checked' if s['enabled'] else ''}> Fetch the radar automatically</label>
 <label>Fetch interval (hours)<input name=interval_hours value="{s['interval_hours']}" inputmode=numeric maxlength=3 class="short"></label>
@@ -102,10 +109,13 @@ the wild; EPSS = a 30-day forecast, not an observation; a match does not mean a 
     irows = cve_rows([dict(radar[tr.norm(x["c"])], hits=x["hits"], sigs=x["sigs"]) for x in seen if tr.norm(x["c"]) in radar],
                      lambda h: f"<td class='num'>{h['hits']:,}</td><td class='small'>{e('; '.join(h['sigs']))}</td>")
     other = len({tr.norm(x["c"]) for x in seen} - set(radar))
+    if ch_err:
+        result = f"<p class='warnline'>{e(ch_err)}</p>"
+    else:
+        result = f"""{table.format('<th>Alerts</th><th>Signatures</th>', irows) if irows else "<p class='muted'>No IDS alert in the last 30 days cites a CVE on the radar.</p>"}
+<p class="muted small">{len(seen)} CVE id(s) cited by IDS alerts in 30 days{f'; {other} of them are not on the radar right now' if other else ''}.</p>"""
     ids = f"""<section class="card wrap"><div class="card-h"><h2>Cited by your IDS alerts</h2><span class="muted small">last 30 days · from Suricata rule metadata</span></div>
-{f"<p class='warnline'>{e(ch_err)}</p>" if ch_err else ''}
-{table.format('<th>Alerts</th><th>Signatures</th>', irows) if irows else "<p class='muted'>No IDS alert in the last 30 days cites a CVE on the radar.</p>"}
-<p class="muted small">{len(seen)} CVE id(s) cited by IDS alerts in 30 days{f'; {other} of them are not on the radar right now' if other else ''}.</p></section>"""
+{result}</section>"""
 
     kev = sorted((dict(v, cve=k) for k, v in st.get("rows", {}).items() if v["section"] == "confirmed"), key=kev_date, reverse=True)
     latest = f"""<section class="card wrap"><div class="card-h"><h2>Recently confirmed exploited</h2><span class="muted small">latest CISA KEV additions on the radar</span></div>
@@ -125,10 +135,10 @@ def intel_settings(req: Request, enabled: str = Form(""), interval_hours: str = 
         s = tr.save_settings(conn, {"enabled": enabled == "1", "interval_hours": int(interval_hours or 6),
                                     "raise_known_exploited": raise_known_exploited == "1"}, u)
         audit(conn, u, "threatintel_settings", s)
-        msg = "Saved."
-    except ValueError as ex:
-        msg = f"Not saved: {ex}"
-    return RedirectResponse(f"/netmon/threat-intel?msg={quote(msg)}", 303)
+        msg = "saved"
+    except ValueError:
+        msg = "invalid"
+    return RedirectResponse(f"/netmon/threat-intel?msg={msg}", 303)
 
 
 @app.post("/netmon/threat-intel/refresh")
@@ -136,6 +146,6 @@ def intel_refresh(req: Request, csrf: str = Form("")):
     u = need(req, "admin")
     check_csrf(req, csrf)
     st = tr.refresh(conn, force=True)
-    audit(conn, u, "threatintel_refresh", {"ok": not st.get("error"), "error": st.get("error", "")})
-    msg = f"Fetch failed: {st['error']}" if st.get("error") else "Fetched."
-    return RedirectResponse(f"/netmon/threat-intel?msg={quote(msg)}", 303)
+    audit(conn, u, "threatintel_refresh", {"ok": not st.get("error")})
+    msg = "fetch-failed" if st.get("error") else "fetched"
+    return RedirectResponse(f"/netmon/threat-intel?msg={msg}", 303)
