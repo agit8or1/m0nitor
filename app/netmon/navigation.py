@@ -1,6 +1,9 @@
 """Return destinations shared by sign-in, inventory and finding triage."""
 import re
-from urllib.parse import unquote
+from urllib.parse import parse_qsl, quote, unquote, urlencode
+
+from starlette.datastructures import URL
+from starlette.responses import RedirectResponse
 
 _UNSAFE = re.compile(r"[\x00-\x1f\x7f\\]")
 
@@ -37,3 +40,12 @@ def safe_next(n: str) -> str:
     if path == "/api/v0/console" or path.startswith("/api/v0/console/"):
         return "/api/v0/console" + n.removeprefix("/api/v0/console")
     return "/"
+
+
+def message_redirect(url: str, msg: str) -> RedirectResponse:
+    """Set one status message on a validated local destination."""
+    target = URL(safe_next(url))
+    # Keep repeated filters, but only the current operation may supply the banner.
+    fields = [(k, v) for k, v in parse_qsl(target.query, keep_blank_values=True) if k != "msg"]
+    fields.append(("msg", msg))
+    return RedirectResponse(target.replace(query=urlencode(fields, quote_via=quote)), 303)

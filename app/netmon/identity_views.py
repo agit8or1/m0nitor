@@ -5,11 +5,12 @@ import time
 from urllib.parse import quote
 
 from fastapi import Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse
 
 from . import access
 from . import identity as idn
 from .ux import DEVICE_TABS, conf_badge, empty_state, fmt_local, tabs
+from .navigation import message_redirect
 from .web import ROLES, app, cfg, check_csrf, conn, csrf_field, e, need, page, site_name, user_of
 
 KIND_LABEL = {"ip": "IP address", "mac": "MAC address", "hostname": "Hostname", "dhcp": "DHCP lease"}
@@ -175,7 +176,7 @@ def identity_page(req: Request, iid: int, msg: str = ""):
 
 def _back(iid, msg):
     path = app.url_path_for("identity_page", iid=iid) if iid is not None else app.url_path_for("identities_page")
-    return RedirectResponse(f"{path}?msg={quote(msg)}", 303)
+    return message_redirect(path, msg)
 
 
 @app.post("/netmon/identities/merge")

@@ -357,3 +357,54 @@ def test_local_mutation_destinations():
         result = admin.post("/netmon/block/32/remove", data=data, follow_redirects=False)
         assert result.status_code == 303 and result.headers["location"] == "/netmon/block/32"
         remove.assert_called_once()
+
+
+def test_device_hardware_rejects_nonfinite_input():
+    from unittest.mock import patch
+    from netmon import fwres
+    from test_web import ADMINPW
+
+    admin = client("admin", ADMINPW)
+    path = "/netmon/settings/devices/site-a/hardware"
+    with patch.object(fwres, "save_manual") as save:
+        for field, value in (("cpu_cores", "NaN"), ("ram_bytes", "nan"), ("ram_bytes", "inf"), ("cpu_cores", "-inf")):
+            result = admin.post(path + "/manual", data={"csrf": web.csrf_token(sid(admin)), field: value}, follow_redirects=False)
+            assert result.status_code == 303 and result.headers["location"].startswith(path + "?msg=")
+            assert "out%20of%20range" in result.headers["location"]
+        save.assert_not_called()
+
+
+def test_dns_redirect_hides_bad_resolver():
+    from test_web import ADMINPW
+
+    admin = client("admin", ADMINPW)
+    marker = "private-resolver-detail"
+    result = admin.post("/netmon/settings/sites/site-a/dns", follow_redirects=False,
+                        data={"csrf": web.csrf_token(sid(admin)), "resolver": marker, "fw_mode": "queries"})
+    location = result.headers["location"]
+    assert location.startswith("/netmon/settings/sites?msg=Not%20saved") and location.endswith("#site-site-a")
+    assert marker not in location
+
+
+def test_action_messages_use_local_routes():
+    from netmon import apps_views, incident_views, identity_views
+
+    for back in (apps_views._back, incident_views._back):
+        assert back("//example.invalid", "ok").headers["location"] == "/?msg=ok"
+        assert back("/netmon/apps/1?msg=x#details", "a&b").headers["location"] == "/netmon/apps/1?msg=a%26b#details"
+    assert identity_views._back(23, "a&b").headers["location"] == "/netmon/identities/23?msg=a%26b"
+
+
+def test_search_success_protects_query_boundaries():
+    from unittest.mock import patch
+    from urllib.parse import parse_qs, urlsplit
+    from netmon import search_views as view
+
+    viewer = client("viewer1", VIEWPW)
+    question = "A&B #1? q=value"
+    data = {"csrf": web.csrf_token(sid(viewer)), "q": question}
+    with patch.object(view.N, "ai_interpret", return_value={"source": "traffic", "sites": ["site-a", "site-b"], "_internal": "hidden"}):
+        result = viewer.post("/netmon/search/ai/run", data=data, follow_redirects=False)
+    dest = urlsplit(result.headers["location"])
+    assert result.status_code == 303 and dest.path == view.PATH and not (dest.scheme or dest.netloc or dest.fragment)
+    assert parse_qs(dest.query) == {"f": ["1"], "source": ["traffic"], "sites": ["site-a", "site-b"], "ai": ["1"], "q": [question]}

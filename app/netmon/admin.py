@@ -10,10 +10,11 @@ from fastapi import Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 from . import access, auth, secretbox
-from .core import apply_overrides, audit, get_setting, get_state, put_setting
+from .core import DATA_DIR, IFNAME, SITE_ID, VENDORS, apply_overrides, apply_sites, audit, get_setting, get_state, lan_ifs, put_setting
 from .detect import fmt_ts
 from .notify import TYPES
 from .views import guard, scope_of
+from .navigation import message_redirect
 from .web import (need_all_sites, ROLES, app, cfg, check_csrf, conn, csrf_field, current, dash, e, need, notifier, page, user_of)
 
 # (name, href, group, admin-only): grouped in this order; admin-only entries are hidden from other roles
@@ -841,7 +842,6 @@ def ids_page(req: Request):
 import hashlib
 import os
 
-from .core import DATA_DIR, IFNAME, SITE_ID, VENDORS, apply_sites, lan_ifs
 from . import block as blk
 from . import devices, vendors
 
@@ -1105,16 +1105,16 @@ def save_site_dns(req: Request, sid: str, fw_mode: str = Form(""), fw_note: str 
                   resolver: str = Form(""), csrf: str = Form("")):
     u = need(req, "admin")
     check_csrf(req, csrf)
-    if not cfg.site(sid):
+    if not re.fullmatch(SITE_ID, sid) or not cfg.site(sid):
         raise HTTPException(404)
     from . import dnsresolve as dr
     try:
         d = dr.save_settings(conn, sid, {"fw_mode": fw_mode, "fw_note": fw_note, "enabled": enabled == "1", "resolver": resolver}, u)
         audit(conn, u, "site_dns_settings", {"site": sid, **{k: d[k] for k in ("fw_mode", "fw_note", "enabled", "resolver")}})
         msg = "DNS settings saved."
-    except ValueError as ex:
-        msg = f"Not saved: {ex}"
-    return RedirectResponse(f"/netmon/settings/sites?msg={quote(msg)}#site-{quote(sid)}", 303)
+    except ValueError:
+        msg = "Not saved. Check the resolver IP address and query log mode."
+    return message_redirect(f"/netmon/settings/sites#site-{sid}", msg)
 
 
 @app.get("/netmon/settings/sites", response_class=HTMLResponse)

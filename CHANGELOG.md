@@ -3,6 +3,14 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.13 — 2026-12-28
+
+### Security
+- Validate local destinations and separate status messages from the URL path.
+  Keep invalid resolver values out of DNS error redirects and encode AI search
+  filters separately from the question. Reject nonfinite hardware corrections
+  before converting or saving them.
+
 ## v2.12 — 2026-12-28
 
 ### Security

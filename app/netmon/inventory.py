@@ -3,15 +3,14 @@ labels for external addresses (labels:db: name, notes). config.yaml `assets:` on
 import ipaddress
 import re
 import time
-from urllib.parse import parse_qsl, quote, urlencode
 
-from starlette.datastructures import URL
 from fastapi import Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from .core import apply_assets, audit, get_setting, put_setting
 from . import access
-from .web import need_all_sites, ROLES, app, cfg, check_csrf, conn, csrf_field, current, e, page, safe_next, user_of
+from .navigation import message_redirect
+from .web import need_all_sites, ROLES, app, cfg, check_csrf, conn, csrf_field, current, e, page, user_of
 
 # no markup or quote characters: names end up in titles, notifications and AI evidence
 NAME_RE = re.compile(r"^[\w .,:;/+()&@#=~-]{1,64}$")
@@ -273,11 +272,7 @@ def vip_sync_now(req: Request, csrf: str = Form("")):
 
 
 def back_to(url, msg):
-    target = URL(safe_next(url or "/netmon/settings/inventory"))
-    # Keep repeated filters, but only the current operation may supply the banner.
-    fields = [(k, v) for k, v in parse_qsl(target.query, keep_blank_values=True) if k != "msg"]
-    fields.append(("msg", msg))
-    return RedirectResponse(target.replace(query=urlencode(fields, quote_via=quote)), 303)
+    return message_redirect(url or "/netmon/settings/inventory", msg)
 
 
 @app.post("/netmon/names")
