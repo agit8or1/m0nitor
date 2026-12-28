@@ -3,6 +3,14 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.04 — 2026-12-28
+
+### Security
+- Detection tests and rule previews keep backend errors private. A failed rule
+  evaluation can no longer make a quiet scenario appear to pass.
+- Replay results distinguish current and proposed evaluation failures without
+  storing exception details. Older error details stay hidden in the dashboard.
+
 ## v2.03 — 2026-12-28
 
 ### Security

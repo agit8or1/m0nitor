@@ -115,3 +115,67 @@ class OperatorPrivacy(unittest.TestCase):
         url = urlsplit(response.headers["location"])
         self.assertIn("Not saved", parse_qs(url.query)["msg"][0])
         self.assertNotIn(MARKER, unquote(url.query))
+
+
+class DetectionPrivacy(unittest.TestCase):
+    def test_rule_failure_cannot_pass_a_quiet_scenario(self):
+        from netmon import dtest as testing
+        config = web.cfg
+        with (patch.object(testing.SandboxDetector, "learning", return_value=7),
+              patch.dict(testing.RULE_FN, {r: Mock(side_effect=RuntimeError(MARKER)) for r in testing.SCENARIOS["normal"]["rules"]})):
+            result = testing.run_scenario(web.conn, config, Mock(), config.sites[0], "normal",
+                                          testing.scenario_params("normal", {}, config))
+        self.assertFalse(result["passed"])
+        self.assertIn("evaluation failed", str(result["errors"]))
+        self.assertNotIn(MARKER, str(result))
+        self.assertNotIn("RuntimeError", str(result))
+
+    def test_scenario_page_and_isolation_error(self):
+        from netmon import dtest as testing, dtest_views as views
+        request = SimpleNamespace(form=AsyncMock(return_value={"scenario": "normal"}))
+        with (patch.object(views, "need"), patch.object(views, "check_csrf"), patch.object(views, "_site", return_value=web.cfg.sites[0]),
+              patch.object(views, "page", body), patch.object(views, "_scenario_form", return_value=""),
+              patch.object(testing, "run_scenario", side_effect=[RuntimeError(MARKER), testing.Isolated(MARKER)])):
+            html = asyncio.run(views.dtest_run(request))
+            self.assertNotIn(MARKER, html)
+            self.assertNotIn("RuntimeError", html)
+            self.assertIn("could not run", html)
+            with self.assertRaises(HTTPException) as blocked:
+                asyncio.run(views.dtest_run(request))
+            self.assertEqual(blocked.exception.status_code, 500)
+            self.assertNotIn(MARKER, blocked.exception.detail)
+
+    def test_replay_errors_are_private_in_memory_and_storage(self):
+        from netmon import core, dtest as testing
+        with (patch.object(testing, "evaluate", side_effect=RuntimeError(MARKER)),
+              patch.object(core, "set_state") as save, patch.object(core, "audit")):
+            replay = testing.Replay(web.cfg, Mock(), Mock(), web.cfg.sites[0], {"fanout": {"min_peers": 997}}, {}, 86400, "fixture")
+            replay.run()
+        for state in (replay.state, save.call_args.args[2]):
+            self.assertTrue(state["errors"])
+            self.assertIn("current:", str(state["errors"]))
+            self.assertIn("proposed:", str(state["errors"]))
+            self.assertNotIn(MARKER, str(state))
+            self.assertNotIn("RuntimeError", str(state))
+
+    def test_legacy_replay_details_are_not_redisplayed(self):
+        from netmon import core, dtest_views as views
+        old = {"errors": [MARKER], "done": 4}
+        with patch.object(core, "get_state", return_value=(old, 123)):
+            state, ts = views._last_replay(SITE)
+        self.assertEqual((state["done"], ts), (4, 123))
+        self.assertTrue(state["errors"])
+        self.assertNotIn(MARKER, str(state))
+        self.assertEqual(old["errors"], [MARKER])
+
+    def test_replay_rejects_invalid_objects_without_reflecting_input(self):
+        from netmon import dtest_views as views
+        with (patch.object(views, "need"), patch.object(views, "check_csrf"), patch.object(views, "_site"),
+              patch.object(views.T, "start_replay") as start):
+            for changes in (json.dumps([MARKER]), json.dumps({"rules": MARKER}), MARKER):
+                req = SimpleNamespace(form=AsyncMock(return_value={"changes": changes}))
+                with self.assertRaises(HTTPException) as bad:
+                    asyncio.run(views.dtest_replay_start(req))
+                self.assertEqual(bad.exception.status_code, 400)
+                self.assertNotIn(MARKER, bad.exception.detail)
+            start.assert_not_called()
