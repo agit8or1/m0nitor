@@ -3,6 +3,15 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.05 — 2026-12-28
+
+### Security
+- GeoIP status and firewall rule lookups report missing data without exposing
+  database paths or backend exceptions. The country database path is no longer
+  returned with the map metadata. Database names and build dates remain available.
+- A failed city refresh retains the previous database and records the months
+  attempted without storing the download error text.
+
 ## v2.04 — 2026-12-28
 
 ### Security

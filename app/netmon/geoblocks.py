@@ -89,9 +89,9 @@ class Geo:
     def provenance(self):
         try:
             m = self._reader().metadata()
-            return {"database": m.database_type, "built": time.strftime("%Y-%m-%d", time.gmtime(m.build_epoch)), "path": self.path}
-        except Exception as ex:
-            return {"database": None, "error": str(ex)[:160], "path": self.path}
+            return {"database": m.database_type, "built": time.strftime("%Y-%m-%d", time.gmtime(m.build_epoch))}
+        except Exception:
+            return {"database": None, "error": "Check the country database file and its permissions."}
 
     def cc(self, ip):
         with self._lock:
@@ -102,8 +102,8 @@ class Geo:
             rec = self._reader().get(ip) or {}
             c = rec.get("country") or rec.get("country_code") or ""
             c = (c.get("iso_code", "") if isinstance(c, dict) else str(c)).upper()   # MaxMind layout / IPinfo layout
-        except Exception as ex:
-            self.error, c = str(ex)[:160], ""
+        except Exception:
+            self.error, c = "Country lookup unavailable.", ""
         with self._lock:
             if len(self._cache) > 400_000:
                 self._cache.clear()
@@ -216,8 +216,8 @@ class Blocks:
                                "enabled": x.get("enabled") in ("1", True)} for x in rows if x.get("uuid")}
             v = {"known": True, "index": idx, "unlogged": [dict(u=u, **r) for u, r in idx.items()
                                                            if r["enabled"] and r["action"] in ("block", "reject") and not r["log"]]}
-        except Exception as ex:
-            v = {"known": False, "index": {}, "unlogged": [], "error": str(ex)[:160]}
+        except Exception:
+            v = {"known": False, "index": {}, "unlogged": [], "error": "Rule list unavailable. Check firewall connectivity and read permissions."}
         with self._lock:
             self._rules[site["id"]] = {"t": time.time(), "v": v}
         return v

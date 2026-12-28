@@ -835,6 +835,7 @@
    "testing": "verified",
    "evidence": "production",
    "readiness": "ready",
+   "note": "v2.05: City metadata and refresh errors omit backend details. Synthetic checks in app/tests/test_dashboard_privacy.py.",
    "since": "v1.05"
   },
   {
@@ -868,6 +869,7 @@
    "testing": "verified",
    "evidence": "production",
    "readiness": "ready",
+   "note": "v2.05: Country database paths and rule lookup errors stay private. Synthetic checks in app/tests/test_dashboard_privacy.py.",
    "since": "v1.61"
   },
   {
