@@ -310,8 +310,9 @@ async def search_ai_run(req: Request):
     q = str(f.get("q", ""))[:300]
     try:
         spec = N.ai_interpret(_ai(), u, q, str(f.get("digest", "")))
-    except N.SpecError as ex:
-        return RedirectResponse(f"{PATH}?q={quote(q)}&msg={quote(_hint(ex))}", 303)
+    except N.SpecError:
+        # Never copy the failed question or service response into the Location header.
+        return RedirectResponse(PATH + "?msg=AI+search+failed.+Preview+again+or+use+the+filters.", 303)
     return RedirectResponse(f"{PATH}?{_qs(spec)}&ai=1&q={quote(q)}", 303)
 
 

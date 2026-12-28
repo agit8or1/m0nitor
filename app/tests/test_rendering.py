@@ -248,7 +248,7 @@ def test_search_mutations_keep_errors_private():
     with patch.object(view.N, "ai_interpret", side_effect=view.N.SpecError(marker)):
         result = viewer.post("/netmon/search/ai/run", data=data, follow_redirects=False)
     assert result.status_code == 303 and result.headers["location"].startswith(view.PATH + "?")
-    assert marker not in result.headers["location"]
+    assert marker not in result.headers["location"] and data["q"] not in result.headers["location"]
     with patch.object(view.N, "validate", side_effect=view.N.SpecError(marker)):
         result = viewer.post("/netmon/search/save", data=data)
     assert result.status_code == 400 and marker not in result.text
