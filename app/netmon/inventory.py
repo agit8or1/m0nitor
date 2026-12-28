@@ -201,8 +201,8 @@ def sync_vips(user="vip-sync"):
             continue
         try:
             rows = fw._call("GET", "/api/interfaces/vip_settings/search_item", params={"rowCount": "-1"}).get("rows", [])
-        except Exception as ex:
-            out[site["id"]] = f"error: {str(ex)[:150]}"
+        except Exception:
+            out[site["id"]] = "error: virtual IPs unavailable"
             continue
         src, seen, fwa = f"vip:{site['id']}", set(), {}
         for v in rows:
@@ -242,8 +242,8 @@ def sync_vips(user="vip-sync"):
                 server = cfg.asset_label(inner)
                 db[ext] = {"name": vip_name(x.get("description")) or (cur or {}).get("name") or f"1:1 NAT {inner}", "source": src,
                            "notes": f"1:1 NAT ↔ {server} · {site['name']}" + (f" · {cur['notes']}" if cur and "1:1" not in cur.get("notes", "") else "")}
-        except Exception as ex:
-            out[site["id"] + ":nat"] = f"1:1 NAT not read: {str(ex)[:120]}"
+        except Exception:
+            out[site["id"] + ":nat"] = "1:1 NAT not read: firewall data unavailable"
         else:
             n11 = get_setting(conn, "nat11:db", {}) or {}
             if n11.get(site["id"]) != nat:
@@ -291,14 +291,15 @@ def post_name(req: Request, ip: str = Form(...), name: str = Form(""), role: str
     js = req.headers.get("x-nm-fetch") == "1"   # the in-page ✎ editor wants JSON, plain forms get a redirect
     try:
         msg = save(ip, "" if clear else name, role, sensitive == "1", notes, u, r, aliases, software, kind)
-    except PermissionError as ex:
+    except PermissionError:
+        msg = "You do not have permission to edit this inventory entry."
         if js:
-            return JSONResponse({"ok": False, "error": str(ex)}, 403)
-        raise HTTPException(403, str(ex))
-    except ValueError as ex:
+            return JSONResponse({"ok": False, "error": msg}, 403)
+        raise HTTPException(403, msg) from None
+    except ValueError:
+        msg = "Not saved. Check the IP address, name, aliases and device fields."
         if js:
-            return JSONResponse({"ok": False, "error": str(ex)}, 400)
-        msg = f"Not saved: {ex}"
+            return JSONResponse({"ok": False, "error": msg}, 400)
     if js:
         return {"ok": True, "message": msg, **name_json(ip, r)}
     return back_to(back, msg)
@@ -456,10 +457,10 @@ def post_roles(req: Request, ips: str = Form(...), role: str = Form(""), only_na
     _, r = user_of(req)
     try:
         msg = assign_role(ips, role, u, r, only_named == "1", kind, keep_role == "1")
-    except PermissionError as ex:
-        raise HTTPException(403, str(ex))
-    except ValueError as ex:
-        msg = f"Not saved: {ex}"
+    except PermissionError:
+        raise HTTPException(403, "Assigning server roles requires admin access.") from None
+    except ValueError:
+        msg = "Not saved. Check the internal addresses, range size, device type and role."
     return back_to("/netmon/settings/inventory#roles", msg)
 
 
@@ -474,8 +475,8 @@ def api_role_suggest(req: Request, ip: str):
         raise HTTPException(400, "roles are for internal servers")
     try:
         return {"ok": True, **suggest_role(ip)}
-    except Exception as ex:   # ClickHouse unavailable: the editor just shows no suggestion
-        return {"ok": False, "error": type(ex).__name__}
+    except Exception:   # ClickHouse unavailable: the editor just shows no suggestion
+        return {"ok": False, "error": "Role suggestion unavailable."}
 
 
 @app.post("/netmon/settings/inventory/discovery")

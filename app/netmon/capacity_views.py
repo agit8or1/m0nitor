@@ -118,8 +118,8 @@ def environment(obs, inv, cap):
     for d in dv.all_devices(cfg):
         try:
             st = fwres.device_capacity(conn, dash.ch, d, 7 * 86400, {k: x["bytes_per_record"] for k, x in wire.items()}, lb)
-        except Exception as ex:
-            devs.append({"id": d["id"], "name": d["name"], "error": str(ex)[:160]})
+        except Exception:
+            devs.append({"id": d["id"], "name": d["name"], "error": "Device capacity unavailable."})
             continue
         hw = st["hardware"]
         srcs = sorted({(x.get("label"), (x.get("source") or "").split(" ")[0]) for x in hw.values()})

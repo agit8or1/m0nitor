@@ -273,8 +273,8 @@ def server_inventory(ch=None, manual=None):
             m = {x["metric"]: float(x["value"]) for x in r}
             out["clickhouse_disk_total"] = v(m.get("FilesystemMainPathTotalBytes"), "MEASURED", "ClickHouse system.asynchronous_metrics")
             out["clickhouse_disk_free"] = v(m.get("FilesystemMainPathAvailableBytes"), "MEASURED", "ClickHouse system.asynchronous_metrics")
-        except Exception as ex:
-            out["clickhouse_disk_total"] = v(None, "UNKNOWN", "ClickHouse", str(ex)[:120])
+        except Exception:
+            out["clickhouse_disk_total"] = v(None, "UNKNOWN", "ClickHouse", "Disk metrics unavailable.")
     for k, val in manual.items():          # manual corrections win, the detected value is kept for comparison
         if k in out and val not in (None, ""):
             out[k] = {**v(val, "MANUAL", "entered by a user"), "detected": out[k].get("value")}
@@ -450,8 +450,8 @@ def series_or_empty(ch, cfg, t0, t1, step=60):
         wl, cats = workload_series(ch, cfg, t0, t1, step)
         res, dev = resource_series(ch, t0, t1, step)
         return wl, cats, res, dev, None
-    except Exception as ex:
-        return {}, [], {}, None, f"ClickHouse query failed: {type(ex).__name__}"
+    except Exception:
+        return {}, [], {}, None, "ClickHouse query failed."
 
 
 def pick_window(ch, want="7d", t0=None, t1=None, now=None):
@@ -648,8 +648,8 @@ def kafka_lag(cfg):
     try:
         return v(msum(prom(httpx.get(url, timeout=5).text), "akvorado_outlet_kafkainput_consumergroup_lag_messages"), "MEASURED",
                  "Akvorado outlet consumer-group lag (messages)")
-    except Exception as ex:
-        return v(None, "UNKNOWN", "Akvorado outlet metrics", str(ex)[:120])
+    except Exception:
+        return v(None, "UNKNOWN", "Akvorado outlet metrics", "Consumer lag unavailable.")
 
 
 def ingest_lag(conn):
@@ -1065,8 +1065,8 @@ def record_calibration(conn, ch, cfg):
         if obs1.get("error"):
             raise RuntimeError(obs1["error"])
         tabs = storage(ch)
-    except Exception as ex:
-        set_state(conn, "capacity:calib", {"ts": now, "error": str(ex)[:200], "pred": (last or {}).get("pred")})
+    except Exception:
+        set_state(conn, "capacity:calib", {"ts": now, "error": "Calibration data unavailable.", "pred": (last or {}).get("pred")})
         return None
     rows = []
     pred = (last or {}).get("pred") or {}

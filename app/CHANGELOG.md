@@ -3,6 +3,13 @@
 Versions are `vMAJOR.MINOR` with two-digit minors (v1.05, v1.06, ... v1.10). Every change ships as a new version
 with its own section here; the running version is in the page footer and on Changelog in the app.
 
+## v2.02 — 2026-12-28
+
+### Security
+- Inventory edits, firewall imports, interface suggestions and capacity reports
+  now show which operation failed without exposing internal error details.
+  Unavailable measurements remain unknown.
+
 ## v2.01 — 2026-12-28
 
 ### Security
