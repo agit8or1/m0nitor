@@ -946,7 +946,7 @@
    "evidence": "staging",
    "readiness": "ready",
    "since": "v1.50",
-   "note": "All six scenarios ran through the real rules on real ClickHouse."
+   "note": "All six scenarios ran through the real rules on real ClickHouse. v2.04 adds synthetic checks for private failure messages and failed rule evaluations in app/tests/test_operator_privacy.py."
   },
   {
    "id": "ids.dtest-more",

@@ -169,8 +169,8 @@ def evaluate(det, rules, now, days=None):
             raw += [dict(f, _rule_group=name) for f in RULE_FN[name](det, now, days)]
         except Isolated:
             raise
-        except Exception as ex:
-            errors.append(f"{name}: {type(ex).__name__}: {str(ex)[:200]}")
+        except Exception:
+            errors.append(f"{name}: evaluation failed. Check the data source and retry.")
     kept, hidden = [], []
     exp = expected_devices(det.conn, now)
     for f in raw:
@@ -178,8 +178,8 @@ def evaluate(det, rules, now, days=None):
             f.update(det.verify_direction(f))
         except Isolated:
             raise
-        except Exception as ex:
-            f.update(direction=None, direction_verified=0, direction_basis=f"direction check failed: {ex}")
+        except Exception:
+            f.update(direction=None, direction_verified=0, direction_basis="direction check failed")
         if f["rule"] == "unexpected_inbound" and f.get("direction") == "outbound" and f.get("direction_verified"):
             hidden.append((f, "the firewall shows the device opened this connection: reply traffic, not exposure"))
             continue
@@ -440,6 +440,11 @@ def _matches(f, exp):
     return f["rule"] == exp["rule"] and exp["asset"] in ("*", f["asset"]) and exp.get("subject") in (None, "*", str(f["subject"]))
 
 
+def _scenario_passed(rows, unexpected, errors):
+    """No findings is a valid result only when the rules actually ran."""
+    return not errors and not unexpected and all(row["ok"] for row in rows)
+
+
 def run_scenario(conn, cfg, ch, site, key, params, rules_ov=None, det_ov=None, now=None):
     """One synthetic scenario against the real rules (current settings, or proposed ones). Never records anything."""
     now = int(now or time.time())
@@ -465,7 +470,7 @@ def run_scenario(conn, cfg, ch, site, key, params, rules_ov=None, det_ov=None, n
     return {"scenario": key, "name": sc["name"], "params": params, "expected": rows, "unexpected": unexpected,
             "hidden": [(f, w) for f, w in hidden if not any(_matches(f, x) for x in expected)], "errors": errors,
             "records": sum(len(v) for v in tables.values()), "queries": len(sch.sql), "ms": int((time.time() - t) * 1000),
-            "passed": all(r["ok"] for r in rows) and not unexpected, "sql": sch.sql[:3]}
+            "passed": _scenario_passed(rows, unexpected, errors), "sql": sch.sql[:3]}
 
 
 # ---- replay of retained data ---------------------------------------------------------------------------------------
@@ -529,8 +534,8 @@ class Replay(threading.Thread):
                 det.site = self.site
                 try:
                     kept, _, errs, _ = evaluate(det, rules, t)
-                except Exception as ex:
-                    errs, kept = [f"{type(ex).__name__}: {ex}"], []
+                except Exception:
+                    errs, kept = ["evaluation failed for this replay window"], []
                 errors += [f"{label}: {x}" for x in errs]
                 for f in kept:
                     key = f"{f['rule']}|{f['asset']}|{f['subject']}"
@@ -542,7 +547,7 @@ class Replay(threading.Thread):
             cur, new = v["current"], v["proposed"]
             out[r] = {"current": len(cur), "proposed": len(new), "added": [dict(x, key=k) for k, x in new.items() if k not in cur][:20],
                       "removed": [dict(x, key=k) for k, x in cur.items() if k not in new][:20]}
-        self.state.update(result=out, errors=errors[:20])
+        self.state.update(result=out, errors=errors[:20], error_format=1)
         if self.state["status"] == "running":
             self.state.update(status="done", finished=time.time())
         from .core import audit, set_state

@@ -101,8 +101,8 @@ async def dtest_run(req: Request):
     results = []
     try:
         dev_params = T.scenario_params(key, f, cfg)
-    except ValueError as ex:
-        raise HTTPException(400, str(ex))
+    except (ValueError, OverflowError):
+        raise HTTPException(400, "Use an internal IP and valid scenario settings.") from None
     t0 = time.time()
     for k in keys:
         if time.time() - t0 > T.SCENARIO_RUNTIME:
@@ -111,10 +111,10 @@ async def dtest_run(req: Request):
         p = dev_params if k == key else T.scenario_params(k, {"device": dev_params["device"]}, cfg)
         try:
             results.append(T.run_scenario(conn, cfg, ch, s, k, p))
-        except T.Isolated as ex:
-            raise HTTPException(500, f"isolation check stopped the test: {ex}")
-        except Exception as ex:
-            results.append({"error": f"{T.SCENARIOS[k]['name']}: {type(ex).__name__}: {str(ex)[:200]}"})
+        except T.Isolated:
+            raise HTTPException(500, "The isolation check stopped the test.") from None
+        except Exception:
+            results.append({"error": f"{T.SCENARIOS[k]['name']}: the scenario could not run. Check the data source and retry."})
     ok = sum(1 for x in results if x and x.get("passed"))
     summary = (f"<p><b>{ok} of {len(results)}</b> scenario(s) behaved as expected.</p>" if len(results) > 1 else "")
     out = "".join(_result_html(x) if x and "error" not in x else
@@ -150,8 +150,8 @@ async def preview_from_form(req, form):
         try:
             a = T.run_scenario(conn, cfg, ch, s, k, p)
             b = T.run_scenario(conn, cfg, ch, s, k, p, rules_ov, det_ov)
-        except Exception as ex:
-            comp += f"<tr><td>{e(T.SCENARIOS[k]['name'])}</td><td colspan=2 class=warnline>{e(type(ex).__name__)}</td></tr>"
+        except Exception:
+            comp += f"<tr><td>{e(T.SCENARIOS[k]['name'])}</td><td colspan=2 class=warnline>Comparison unavailable. Check the data source and retry.</td></tr>"
             continue
 
         def cell(x):
@@ -181,6 +181,20 @@ compares how many findings each would have raised. Exceptions and expected devic
     return page(req, "Preview rule changes", body, "/netmon/investigations", scoped=False)
 
 
+def _replay_changes(text):
+    ch_ = json.loads(text)
+    if not isinstance(ch_, dict):
+        raise ValueError("bad changes")
+    rules_ov, det_ov = ch_.get("rules") or {}, ch_.get("detector") or {}
+    if not isinstance(rules_ov, dict) or not isinstance(det_ov, dict):
+        raise ValueError("bad changes")
+    known = cfg["rules"]
+    rules_ov = {n: {k: v for k, v in ov.items() if k in known.get(n, {}) and isinstance(v, (int, float, bool, list))}
+                for n, ov in rules_ov.items() if n in known and isinstance(ov, dict)}
+    det_ov = {k: int(v) for k, v in det_ov.items() if k in cfg["detector"] and isinstance(v, (int, float))}
+    return rules_ov, det_ov
+
+
 @app.post(f"{PATH}/replay")
 async def dtest_replay_start(req: Request):
     u = need(req, "admin")
@@ -188,18 +202,11 @@ async def dtest_replay_start(req: Request):
     check_csrf(req, str(f.get("csrf", "")))
     s = _site(str(f.get("site", "")))
     try:
-        ch_ = json.loads(str(f.get("changes", "{}")))
-        rules_ov, det_ov = ch_.get("rules") or {}, ch_.get("detector") or {}
-        if not isinstance(rules_ov, dict) or not isinstance(det_ov, dict):
-            raise ValueError("bad changes")
-        known = cfg["rules"]
-        rules_ov = {n: {k: v for k, v in ov.items() if k in known.get(n, {}) and isinstance(v, (int, float, bool, list))}
-                    for n, ov in rules_ov.items() if n in known and isinstance(ov, dict)}
-        det_ov = {k: int(v) for k, v in det_ov.items() if k in cfg["detector"] and isinstance(v, (int, float))}
+        rules_ov, det_ov = _replay_changes(str(f.get("changes", "{}")))
         from .core import db_connect
         jid = T.start_replay(cfg, ch, db_connect, s, rules_ov, det_ov, int(f.get("span", 86400)), u)
-    except (ValueError, TypeError) as ex:
-        raise HTTPException(400, str(ex))
+    except (ValueError, TypeError, OverflowError):
+        raise HTTPException(400, "Check the proposed changes, the replay period and whether another replay is running.") from None
     return RedirectResponse(f"{PATH}/replay/{jid}", 303)
 
 
@@ -266,4 +273,7 @@ async def dtest_replay_cancel(req: Request, jid: str):
 def _last_replay(site):
     from .core import get_state
     st, ts = get_state(conn, f"dtest:replay:{site['id']}", None)
+    # Older results may contain raw exceptions. Do not change the stored record.
+    if st and st.get("errors") and st.get("error_format") != 1:
+        st = dict(st, errors=["Some replay windows failed. Run the replay again for details."])
     return st, ts

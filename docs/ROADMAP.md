@@ -9,7 +9,7 @@ Not commitments; items are ordered roughly by value within each category. m0nito
   <img src="dev-status.svg" alt="Development completion 95%, testing and validation 79%, production readiness 63%" width="880">
 </picture>
 
-**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v2.03, roadmap as of 2026-12-28). 21 future-release items and 10 verification tasks are listed but not counted.
+**Development completion 95%** · **Testing & validation 79%** · **Production readiness 63%** — 140 current-release features (v2.04, roadmap as of 2026-12-28). 21 future-release items and 10 verification tasks are listed but not counted.
 
 Related: [how progress is measured](roadmap-methodology.md) · [vendor compatibility matrix](vendor-compatibility.md) · [field validation](field-validation.md) · [changelog](../CHANGELOG.md) · machine-readable: [roadmap.json](roadmap.json), [dev-status.json](dev-status.json)
 
@@ -205,7 +205,7 @@ Future releases (not counted): GeoIP policy read from other vendors (`geo.policy
 | Blocked-traffic patterns from firewall logs <sub>`ids.fw-rules`</sub> | Implemented | Verified (production) | Ready | v1.05 |  |
 | Every finding carries evidence, query, baseline, alternatives and next steps <sub>`ids.explainable`</sub> | Implemented | Verified (production) | Ready | v1.05 |  |
 | Rules over device events: VPN, interface, routing, HA, configuration, failed logins <sub>`ids.device-events`</sub> | Implemented | Partly verified (production) | Not yet | v1.14 | OPNsense events verified; other vendors' events fixture-only. |
-| Detection tests on synthetic data and rule-change replay <sub>`ids.dtest`</sub> | Implemented | Verified (staging) | Ready | v1.50 | All six scenarios ran through the real rules on real ClickHouse. |
+| Detection tests on synthetic data and rule-change replay <sub>`ids.dtest`</sub> | Implemented | Verified (staging) | Ready | v1.50 | All six scenarios ran through the real rules on real ClickHouse. v2.04 adds synthetic checks for private failure messages and failed rule evaluations in app/tests/test_operator_privacy.py. |
 | Detection-test scenarios for IDS and firewall-log rules <sub>`ids.dtest-more`</sub> | Not started | Not tested | Not yet |  | Carried over from the previous roadmap. Traffic rules are covered today. |
 | Saved-search detections with admin review <sub>`ids.detections`</sub> | Implemented | Verified (staging) | Ready | v1.49 | A staging detection fired once and was not due again within its interval. |
 
